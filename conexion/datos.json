@@ -1,5 +1,5 @@
 {
- "generado": "2026-11-27T21:23:13.097Z",
+ "generado": "2026-11-30T00:13:21.759Z",
  "v": 1,
  "clases": [
   {
@@ -127,6 +127,15 @@
    "tema": "Ordenamiento",
    "publicada": true,
    "conCopias": true
+  },
+  {
+   "id": "u2c5",
+   "tipo": "Clase",
+   "unidad": 2,
+   "n": 5,
+   "tema": "TABLA DINÁMICA",
+   "publicada": true,
+   "conCopias": false
   }
  ],
  "enlaces": {
