@@ -1,0 +1,2099 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- FICHA DEL MATERIAL: esto es lo que ve el alumno en la carpeta de la clase -->
+<meta name="material-titulo" content="El informe del mes: tablas dinámicas">
+<meta name="material-tipo" content="interactivo">
+<meta name="material-descripcion" content="De 40 filas a un resumen en unos clics. Teoría animada para tocar y escribir: de CONTAR.SI a la tabla dinámica, Filas y Valores, resumir por (contar, sumar, promediar), Columnas, Filtros y por qué se llama «dinámica». Después, la hoja de práctica igualita a Google Sheets con el registro de ingresos del mes, por misiones (Base es el mínimo del día). Se guarda tu avance.">
+<title>El informe del mes</title>
+<script src="../../../conexion/aula.js" data-proteger data-sin-barra></script>
+<link rel="icon" type="image/png" href="../../../conexion/img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap">
+<style>
+  :root { --ink: #10231c; --paper: #f6f4ee; --moss: #35513f; --amber: #b3752c; --line: #d8d3c4; --mut: #7c7763; --soft: #ece8dc; --ok: #2f7d4a; --bad: #b3362c;
+          --gs: #188038; --sel: #1a73e8; --gl: #e2e3e3; --hd: #f8f9fa; --hdl: #d3e3fd; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); font-family: "IBM Plex Sans", system-ui, sans-serif; color: var(--ink); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  /* ====== estructura ====== */
+  .app { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 380px; }
+  .hoja { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #fff; font-family: Roboto, Arial, sans-serif; position: relative; border-right: 1px solid var(--line); }
+  .top { display: flex; align-items: center; gap: 10px; padding: 8px 12px 2px; }
+  .logo { width: 30px; height: 38px; border-radius: 4px; background: var(--gs); position: relative; flex: none; }
+  .logo::after { content: ""; position: absolute; left: 7px; right: 7px; top: 13px; bottom: 9px; border: 2px solid #fff; background:
+      linear-gradient(#fff, #fff) 50% 0 / 2px 100% no-repeat, linear-gradient(#fff, #fff) 0 50% / 100% 2px no-repeat; }
+  .titulo-doc { font-size: 18px; color: #1f1f1f; line-height: 1.2; }
+  .menus { display: flex; margin-left: -6px; flex-wrap: wrap; }
+  .menus button { border: 0; background: none; padding: 2px 7px; border-radius: 4px; font-size: 14px; color: #1f1f1f; }
+  .menus button:hover, .menus button.on { background: #e8eaed; }
+  .barra { display: flex; align-items: center; gap: 2px; margin: 6px 10px; padding: 4px 8px; background: #edf2fa; border-radius: 24px; flex-wrap: wrap; }
+  .barra button { border: 0; background: none; min-width: 30px; height: 30px; border-radius: 4px; font-size: 15px; color: #444746; display: grid; place-items: center; padding: 0 5px; position: relative; }
+  .barra button:hover { background: #dfe3eb; }
+  .barra button.on { background: #d3e3fd; color: #041e49; }
+  .barra .sep { width: 1px; height: 20px; background: #c7c7c7; margin: 0 4px; }
+  .barra .fmt { font: 500 14px Roboto, Arial, sans-serif; color: #444746; }
+  .barra .dd { display: flex; align-items: center; padding: 0 2px 0 4px; }
+  .barra .dd i.ic + i.ic { width: 16px; height: 16px; margin-left: -2px; }
+  .barra .fuente { min-width: 96px; justify-content: space-between; font: 14px Roboto, Arial, sans-serif; color: #1f1f1f; }
+  .barra .colorbar { position: absolute; left: 7px; right: 7px; bottom: 4px; height: 3px; border-radius: 2px; }
+  .zoomsel { border: 0; background: none; font: 500 13px Roboto, Arial, sans-serif; color: #444746; height: 30px; border-radius: 4px; padding: 0 4px; cursor: pointer; }
+  .zoomsel:hover { background: #dfe3eb; }
+  .full-hoja { margin-left: auto; align-self: flex-start; border: 1px solid #c4c7c5; background: #fff; border-radius: 18px; padding: 5px 12px; font: 500 13px Roboto, Arial, sans-serif; color: #1f1f1f; }
+  .full-hoja:hover { background: #f1f3f4; }
+  @media (max-width: 700px) { .full-hoja span { display: none; } }
+
+  .fx { display: flex; align-items: stretch; border-top: 1px solid var(--gl); border-bottom: 1px solid var(--gl); height: 30px; }
+  .nombre { width: 90px; border-right: 1px solid var(--gl); font: 14px Roboto, Arial, sans-serif; padding: 0 10px; color: #1f1f1f; display: flex; align-items: center; }
+  .fx i { font: italic 600 15px Georgia, serif; color: #80868b; display: grid; place-items: center; width: 34px; border-right: 1px solid var(--gl); }
+  .fx input { flex: 1; min-width: 0; border: 0; outline: none; font: 14px Roboto, Arial, sans-serif; padding: 0 8px; }
+
+  /* cuadrícula */
+  .wrap { flex: 1; overflow: auto; position: relative; min-height: 0; background: #fff; }
+  table.grid { border-collapse: separate; border-spacing: 0; table-layout: fixed; font: 13px Arial, sans-serif; color: #000; user-select: none; -webkit-user-select: none; }
+  .grid th { background: var(--hd); color: #444746; font: 500 11px Roboto, Arial, sans-serif; border-right: 1px solid #c4c7c5; border-bottom: 1px solid #c4c7c5; padding: 0; position: sticky; z-index: 3; }
+  .grid thead th { top: 0; height: 22px; z-index: 5; }
+  .grid tbody th { left: 0; text-align: center; z-index: 3; }
+  .grid thead th.esq { left: 0; z-index: 6; }
+  .grid th.hl { background: var(--hdl); color: #041e49; font-weight: 700; }
+  .grid td { height: 21px; border-right: 1px solid var(--gl); border-bottom: 1px solid var(--gl); padding: 0 3px; white-space: nowrap; overflow: hidden; cursor: cell; background: #fff; }
+  .grid tr.fz td, .grid tr.fz th { position: sticky; z-index: 4; }
+  .grid tr.fz th { z-index: 5; }
+  .grid tr.fzl td, .grid tr.fzl th { border-bottom: 4px solid #c4c7c5; }
+  .grid td.inr { background-image: linear-gradient(rgba(26,115,232,.12), rgba(26,115,232,.12)); }
+  .grid td.err { position: relative; }
+  .grid td.err::after { content: ""; position: absolute; top: 0; right: 0; border-style: solid; border-width: 0 7px 7px 0; border-color: transparent #d93025 transparent transparent; }
+  .grid td.fh { position: relative; padding-right: 24px; }
+  .grid tr.fz td.fh { position: sticky; }
+  .grid td.fhd { background-color: #e6f4ea; }
+  .sin-lineas .grid td { border-color: transparent; }
+  .fbtn { position: absolute; right: 2px; top: 50%; translate: 0 -50%; width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; color: #188038; cursor: pointer; }
+  .fbtn:hover { background: #ceead6; }
+  .fbtn svg { width: 15px; height: 15px; fill: currentColor; }
+  .fbtn.act { background: #188038; color: #fff; }
+  .ddc { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; height: 17px; padding: 0 2px 0 8px; border-radius: 9px; background: #e8eaed; color: #1f1f1f; font: 12px Roboto, Arial, sans-serif; vertical-align: middle; cursor: pointer; }
+  .ddc span { overflow: hidden; text-overflow: ellipsis; }
+  .ddc svg { width: 14px; height: 14px; flex: none; fill: #444746; }
+  .ddc.vacio { background: none; float: right; padding: 0; }
+  .ddc.vacio:hover { background: #e8eaed; }
+  .cbx { display: block; margin: 0 auto; width: 14px; height: 14px; cursor: pointer; }
+  .selbox { position: absolute; pointer-events: none; z-index: 2; border: 2px solid var(--sel); }
+  .editor { position: absolute; z-index: 7; border: 2px solid var(--sel); outline: none; font: 13px Arial, sans-serif; padding: 0 2px; box-shadow: 0 2px 6px rgba(0,0,0,.25); background: #fff; }
+
+  /* gráficos sobre la hoja */
+  .chart { position: absolute; z-index: 8; background: #fff; border: 1px solid #dadce0; border-radius: 2px; cursor: move; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .chart.on { outline: 2px solid var(--sel); }
+  .chart svg { display: block; }
+  .chart .kebab { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border: 0; border-radius: 50%; background: rgba(255,255,255,.9); display: none; place-items: center; color: #444746; }
+  .chart:hover .kebab, .chart.on .kebab { display: grid; }
+  .chart .kebab:hover { background: #f1f3f4; }
+  .graf text { font-family: Roboto, Arial, sans-serif; fill: #444746; font-size: 11px; }
+  .graf .gt { font-size: 15px; fill: #1f1f1f; font-weight: 500; }
+  .graf.anim .gl-linea { stroke-dasharray: 1; stroke-dashoffset: 1; animation: traza 1.4s ease forwards; }
+  @keyframes traza { to { stroke-dashoffset: 0; } }
+  .graf.anim .gl-pt { opacity: 0; animation: aparecePt .3s ease forwards; }
+  @keyframes aparecePt { to { opacity: 1; } }
+  .graf.anim .gl-bar { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); animation: crece .6s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes crece { to { transform: scaleY(1); } }
+  .graf.anim .gl-tajada { opacity: 0; transform-box: view-box; animation: aparecePt .45s ease forwards; }
+
+  /* pestañas */
+  .pest { display: flex; align-items: center; gap: 4px; height: 38px; background: var(--hd); border-top: 1px solid var(--gl); padding: 0 8px; flex: none; }
+  .pest .mas { border: 0; background: none; width: 30px; height: 30px; border-radius: 50%; color: #444746; display: grid; place-items: center; }
+  .pest .mas:hover { background: #e8eaed; }
+  .pest .tab { border: 0; background: none; padding: 6px 14px; border-radius: 6px 6px 0 0; font: 500 13px Roboto, Arial, sans-serif; color: #444746; }
+  .pest .tab.on { background: #e1e9f7; color: #0b57d0; box-shadow: inset 0 -3px 0 #0b57d0; }
+
+  /* menús */
+  .menu { position: absolute; z-index: 70; background: #fff; border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,.25); padding: 6px 0; min-width: 250px; font: 14px Roboto, Arial, sans-serif; }
+  .menu button { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 0; background: none; padding: 7px 18px; text-align: left; gap: 16px; color: #1f1f1f; }
+  .menu button:hover, .menu button.abre { background: #f1f3f4; }
+  .menu button small { color: #80868b; }
+  .menu button.dis { color: #9aa0a6; }
+  .menu button .mi { display: flex; align-items: center; gap: 10px; }
+  .menu button .mi i.ic { width: 18px; height: 18px; color: #444746; }
+  .menu button.dis .mi i.ic { color: #bdc1c6; }
+  .menu button > i.ic { width: 18px; height: 18px; color: #5f6368; }
+  .menu hr { border: 0; border-top: 1px solid #e0e0e0; margin: 5px 0; }
+
+  /* popovers dentro de la cuadrícula */
+  .flot-g { position: absolute; z-index: 60; background: #fff; border-radius: 8px; box-shadow: 0 4px 18px rgba(0,0,0,.28); font: 13px Roboto, Arial, sans-serif; color: #1f1f1f; }
+  .fpop { width: 270px; padding: 6px 0 10px; cursor: default; }
+  .fpop > button { display: block; width: 100%; border: 0; background: none; text-align: left; padding: 7px 16px; font-size: 13px; }
+  .fpop > button:hover { background: #f1f3f4; }
+  .fpop hr { border: 0; border-top: 1px solid #e0e0e0; margin: 5px 0; }
+  .fpop .fsec { padding: 4px 16px; }
+  .fpop .fsec > b { display: flex; align-items: center; gap: 4px; font-weight: 500; margin-bottom: 6px; cursor: pointer; }
+  .fpop .fsec > b i.ic { width: 18px; height: 18px; transition: transform .2s; }
+  .fpop .fsec.cerrada > b i.ic { transform: rotate(-90deg); }
+  .fpop .fsec.cerrada > div { display: none; }
+  .fpop select, .fpop input[type=text] { width: 100%; font: 13px Roboto, Arial, sans-serif; padding: 6px 8px; border: 1px solid #c4c7c5; border-radius: 4px; margin-bottom: 6px; }
+  .fpop .flinks { font-size: 12px; margin-bottom: 4px; }
+  .fpop .flinks a { color: #0b57d0; cursor: pointer; text-decoration: underline; }
+  .fpop .flist { max-height: 180px; overflow: auto; border-top: 1px solid #eee; padding-top: 4px; }
+  .fpop .flist label { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+  .fpop .flist input { accent-color: #188038; width: 15px; height: 15px; margin: 0; }
+  .fpop .facc { display: flex; justify-content: flex-end; gap: 8px; padding: 8px 16px 0; }
+  .fpop .facc button, .modal .acc button, .lat .acc button { border: 0; border-radius: 18px; padding: 7px 16px; font-weight: 500; font-size: 13px; background: none; color: #0b57d0; }
+  .fpop .facc .ok, .modal .acc .ok, .lat .acc .ok { background: #0b57d0; color: #fff; }
+  .ddlist { padding: 6px; min-width: 150px; display: grid; gap: 4px; }
+  .ddlist button { border: 0; background: none; text-align: left; padding: 4px 6px; border-radius: 4px; }
+  .ddlist button:hover { background: #f1f3f4; }
+  .ddlist .ddc { cursor: pointer; padding-right: 8px; }
+
+  /* panel lateral (formato condicional, validación, editor de gráficos) */
+  .lat { position: absolute; z-index: 50; top: 120px; right: 0; bottom: 38px; width: min(320px, 100%); background: #fff; box-shadow: -4px 0 16px rgba(0,0,0,.18); padding: 16px; overflow: auto; font: 14px Roboto, Arial, sans-serif; color: #1f1f1f; }
+  .lat h3 { margin: 0 0 12px; font: 500 16px Roboto, Arial, sans-serif; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .lat h3 button { border: 0; background: none; color: #5f6368; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; }
+  .lat h3 button:hover { background: #f1f3f4; }
+  .lat label { display: block; font-size: 12px; font-weight: 500; color: #444746; margin: 14px 0 5px; }
+  .lat input, .lat select { width: 100%; font: 14px Roboto, Arial, sans-serif; padding: 8px 10px; border: 1px solid #c4c7c5; border-radius: 4px; }
+  .lat .chips { display: flex; gap: 8px; }
+  .lat .chips button { flex: 1; height: 34px; border-radius: 6px; border: 2px solid transparent; font-weight: 700; }
+  .lat .chips button.on { border-color: var(--sel); }
+  .lat .acc { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+  .lat .regla { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid #e0e0e0; border-radius: 6px; margin-bottom: 6px; font-size: 13px; }
+  .lat .regla i.m { width: 28px; height: 22px; border-radius: 4px; flex: none; font-style: normal; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+  .lat .regla span { flex: 1; }
+  .lat .regla button { border: 0; background: none; color: #5f6368; }
+  .lat .mal { color: #a50e0e; font-size: 13px; min-height: 1.2em; margin-top: 8px; }
+  .lat .op { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .lat .op .dot { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); flex: none; padding: 0; }
+  .lat .op input { flex: 1; }
+  .lat .op .x { border: 0; background: none; color: #5f6368; width: 26px; height: 26px; display: grid; place-items: center; padding: 0; }
+  .lat .mas-op { border: 1px solid #c4c7c5; background: #fff; border-radius: 18px; padding: 6px 14px; font-size: 13px; color: #0b57d0; font-weight: 500; }
+  .lat .tabs { display: flex; border-bottom: 1px solid #e0e0e0; margin: 0 -16px 6px; }
+  .lat .tabs button { flex: 1; border: 0; background: none; padding: 10px; font-weight: 500; color: #444746; border-bottom: 3px solid transparent; }
+  .lat .tabs button.on { color: #0b57d0; border-bottom-color: #0b57d0; }
+  .lat .nota-l { font-size: 12px; color: #5f6368; line-height: 1.4; margin-top: 10px; }
+  .modal-fondo { position: absolute; inset: 0; z-index: 90; background: rgba(0,0,0,.35); display: grid; place-items: center; }
+  .modal { background: #fff; border-radius: 8px; padding: 20px 22px; width: min(420px, 94%); font: 14px Roboto, Arial, sans-serif; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+  .modal h3 { margin: 0 0 14px; font: 400 18px Roboto, Arial, sans-serif; }
+  .modal label { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+  .modal select { font: 14px Roboto, Arial, sans-serif; padding: 6px 8px; border: 1px solid #c4c7c5; border-radius: 4px; }
+  .modal .fila { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; background: #f8f9fa; padding: 10px; border-radius: 6px; margin-top: 8px; }
+  .modal .acc { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+
+  /* ====== panel de misiones ====== */
+  .panel { display: flex; flex-direction: column; min-height: 0; background: var(--paper); }
+  .panel header { padding: 18px 20px 12px; background: var(--moss); color: #fff; }
+  .eti { font: 600 .72rem "IBM Plex Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: #cfe3d3; margin: 0 0 4px; }
+  .panel h1 { font-size: 1.35rem; margin: 0; line-height: 1.15; }
+  .niveles { display: grid; gap: 6px; margin-top: 12px; }
+  .nivel { display: flex; align-items: center; gap: 8px; font-size: .8rem; }
+  .nivel .nom { width: 72px; font-weight: 700; }
+  .nivel .pts { display: flex; gap: 4px; flex: 1; }
+  .nivel .pts button { flex: 1; height: 9px; border-radius: 99px; border: 0; background: rgba(255,255,255,.22); padding: 0; }
+  .nivel .pts button.hecho { background: #8fd19e; }
+  .nivel .pts button.actual { background: #f0c27b; animation: late 1.4s ease-in-out infinite; }
+  @keyframes late { 50% { opacity: .45; } }
+  .nivel .min { font: 600 .66rem "IBM Plex Mono", monospace; background: #f0c27b; color: var(--ink); padding: 1px 6px; border-radius: 99px; }
+  .cuerpo { flex: 1; overflow: auto; padding: 16px 20px; }
+  .tarjeta { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; box-shadow: 0 6px 18px rgba(16,35,28,.06); animation: fade .4s ease both; }
+  .tarjeta .chip { display: inline-block; font: 600 .7rem "IBM Plex Mono", monospace; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; margin-bottom: 6px; }
+  .chip.n0 { background: #e3efe6; color: var(--moss); } .chip.n1 { background: #eceff3; color: #4b5563; }
+  .chip.n2 { background: #fbf1e2; color: #8a5a1f; } .chip.n3 { background: #ece6f5; color: #5b3f86; }
+  .tarjeta h2 { font-size: 1.2rem; margin: 0 0 8px; }
+  .tarjeta p, .tarjeta li { font-size: .95rem; line-height: 1.5; margin: 0 0 8px; }
+  .tarjeta ol { padding-left: 1.2em; margin: 0 0 8px; }
+  .tarjeta code { font: 600 .9em "IBM Plex Mono", monospace; background: var(--soft); padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
+  .ruta-t { font-weight: 700; color: var(--moss); }
+  .fb { margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-size: .9rem; line-height: 1.45; background: #fbf1e2; border-left: 4px solid var(--amber); }
+  .fb.bien { background: #e3efe6; border-color: var(--ok); }
+  .fb.alerta { background: #fce8e6; border-color: var(--bad); }
+  .pistas { margin-top: 10px; }
+  .pistas button { border: 1px dashed var(--amber); background: none; color: #8a5a1f; border-radius: 99px; padding: 4px 12px; font-size: .85rem; font-weight: 600; }
+  .pista { font-size: .9rem; background: #fffaf0; border-radius: 8px; padding: 8px 10px; margin-top: 8px; line-height: 1.45; }
+  .hecha { font: 600 .8rem "IBM Plex Mono", monospace; color: var(--ok); display: flex; align-items: center; gap: 6px; }
+  .banner { border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: .92rem; line-height: 1.45; background: #e3efe6; border: 1px solid #b9d7c2; }
+  .banner b { display: block; font-size: 1rem; margin-bottom: 2px; }
+  .btn-sig { margin-top: 12px; border: 0; border-radius: 10px; padding: 9px 16px; font-weight: 700; background: var(--moss); color: #fff; }
+  .final { text-align: center; padding: 22px 16px; }
+  .final i.ic { width: 56px; height: 56px; color: var(--amber); }
+  .panel footer { display: flex; gap: 8px; padding: 10px 20px 14px; border-top: 1px solid var(--line); }
+  .panel footer button { flex: 1; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 7px 8px; font-size: .8rem; font-weight: 600; color: var(--moss); display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .panel footer button:hover { background: var(--soft); }
+
+  .toast { position: fixed; left: 50%; bottom: 54px; translate: -50% 0; background: #303134; color: #fff; padding: 10px 16px; border-radius: 8px; font: 14px Roboto, Arial, sans-serif; z-index: 500; max-width: min(540px, 92vw); box-shadow: 0 6px 20px rgba(0,0,0,.3); animation: sube .25s ease both; line-height: 1.4; }
+  @keyframes sube { from { opacity: 0; translate: -50% 10px; } }
+  .confeti { position: fixed; top: -20px; z-index: 600; pointer-events: none; width: 9px; height: 14px; border-radius: 2px; animation: cae linear forwards; }
+  @keyframes cae { to { transform: translateY(110vh) rotate(540deg); opacity: .7; } }
+
+  /* ====== íconos SVG (sin emojis) ====== */
+  i.ic { display: inline-flex; width: 1.2em; height: 1.2em; vertical-align: -.25em; font-style: normal; flex: none; }
+  i.ic svg { width: 100%; height: 100%; fill: currentColor; }
+  .barra i.ic { width: 20px; height: 20px; vertical-align: 0; }
+
+  /* ====== introducción (teoría) ====== */
+  .intro { position: fixed; inset: 0; z-index: 400; background: var(--ink); overflow: auto; display: grid; place-items: center; padding: 24px 16px; }
+  .intro .caja { width: min(1000px, 100%); background: var(--paper); border-radius: 18px; padding: clamp(18px, 4vw, 40px); box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+  body.escalar .intro { display: block; overflow: hidden; padding: 0; }
+  body.escalar .intro .caja { position: absolute; left: 50%; top: 50%; width: 1100px; padding: 34px 40px; transform: translate(-50%, -50%) scale(var(--s, 1)); }
+  .intro .eti { color: var(--moss); }
+  .intro h1 { font-size: clamp(1.7rem, 4.4vw, 2.7rem); margin: 0 0 8px; letter-spacing: -.02em; line-height: 1.05; }
+  .intro .lead { font-size: clamp(1rem, 2vw, 1.13rem); line-height: 1.5; margin: 0 0 16px; max-width: 820px; }
+  .slide { display: none; }
+  .slide.on { display: block; animation: entra .5s cubic-bezier(.2,.8,.2,1) both; }
+  .slide.on.atras { animation-name: entraAtras; }
+  @keyframes entra { from { opacity: 0; transform: translateX(46px); } }
+  @keyframes entraAtras { from { opacity: 0; transform: translateX(-46px); } }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } }
+  .navt { display: flex; align-items: center; gap: 10px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .puntos { display: flex; gap: 6px; flex: 1; justify-content: center; flex-wrap: wrap; }
+  .puntos button { width: 10px; height: 10px; border-radius: 99px; border: 0; background: #d8d3c4; padding: 0; transition: width .3s, background .3s; }
+  .puntos button.on { width: 30px; background: var(--moss); }
+  .btn { border: 0; border-radius: 12px; padding: 12px 20px; font-weight: 700; font-size: 1rem; display: inline-flex; align-items: center; gap: 8px; }
+  .btn.pri { background: var(--moss); color: #fff; }
+  .btn.sec { background: #f0c27b; color: var(--ink); }
+  .btn.ghost { background: none; border: 1px solid var(--line); color: var(--moss); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .bfull { padding: 10px 14px; font-size: 1.1rem; }
+  .dos { display: grid; grid-template-columns: 1.05fr .95fr; gap: 22px; align-items: start; }
+  .nota { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; font-size: .95rem; line-height: 1.5; }
+  .nota + .nota, .nota + .ruta, .ruta + .nota, .nota + details { margin-top: 10px; }
+  .nota b.k { color: var(--moss); }
+  .explica.cambia { animation: fade .4s ease both; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .chipb { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 6px 14px; font-weight: 600; font-size: .88rem; transition: background .2s, color .2s, transform .1s; display: inline-flex; align-items: center; gap: 6px; }
+  .chipb:hover { background: var(--soft); }
+  .chipb:active { transform: scale(.95); }
+  .chipb.on { background: var(--moss); color: #fff; border-color: var(--moss); }
+  .chipb.bien { background: #e6f4ea; border-color: #137333; color: #137333; }
+  .chipb.mal { background: #fce8e6; border-color: #a50e0e; color: #a50e0e; animation: sacude .4s; }
+  .chipb.alerta { border-color: var(--bad); color: var(--bad); }
+  @keyframes sacude { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .quiz { background: #fffaf0; border: 1px dashed var(--amber); border-radius: 12px; padding: 10px 14px; margin-top: 14px; }
+  .quiz p { margin: 0; font-weight: 700; }
+  .quiz .btns { margin: 8px 0 0; }
+  .qfb { font-size: .9rem; line-height: 1.45; margin-top: 6px; min-height: 1.2em; }
+  details { margin-top: 10px; border-top: 1px solid var(--soft); padding-top: 8px; }
+  summary { font-weight: 700; font-size: .88rem; color: var(--moss); cursor: pointer; }
+  details p { font-size: .88rem; color: #3d4a43; margin: 8px 0 0; line-height: 1.45; }
+  .peq { font-size: .85rem; color: var(--mut); }
+  /* ruta de menús animada */
+  .ruta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; font: 500 .95rem Roboto, Arial, sans-serif; }
+  .ruta > small { font: 700 .72rem "IBM Plex Sans", sans-serif; color: var(--mut); text-transform: uppercase; letter-spacing: .05em; margin-right: 4px; }
+  .ruta span { padding: 4px 10px; border-radius: 6px; background: #f1f3f4; color: #1f1f1f; transition: background .3s, color .3s, transform .3s; }
+  .ruta span.on { background: #1a73e8; color: #fff; transform: translateY(-2px); }
+  .ruta i.ic { color: #9aa0a6; }
+  /* tablas de la teoría (parecen una hoja) */
+  .mt { border-collapse: separate; border-spacing: 0; width: 100%; font: 14px Arial, sans-serif; background: #fff; border: 1px solid #c4c7c5; border-radius: 8px; overflow: hidden; }
+  .mt th { background: #d9ead3; font-weight: 700; text-align: left; padding: 6px 9px; border-bottom: 1px solid #c4c7c5; border-right: 1px solid #e2e3e3; position: relative; }
+  .mt td { padding: 5px 9px; border-bottom: 1px solid #e2e3e3; border-right: 1px solid #e2e3e3; white-space: nowrap; transition: background .35s, color .35s, opacity .35s; }
+  .mt .n { text-align: right; font-variant-numeric: tabular-nums; }
+  .mt .rn { background: #f8f9fa; color: #5f6368; font: 500 11px Roboto, Arial, sans-serif; text-align: center; width: 34px; padding: 5px 2px; }
+  .mt th.rn { background: #f8f9fa; }
+  .mt tr.fuera td { opacity: 0; }
+  .mt td.fiebre { background: #f4c7c3; color: #a50e0e; font-weight: 700; }
+  .mt td.mal { background: #f4c7c3; color: #a50e0e; font-weight: 700; }
+  .mt td.mira { background: #fff3c4; }
+  .mt tr.ok td { animation: okf 1.2s ease; } @keyframes okf { 0%, 45% { background: #ceead6; } }
+  .mt th .fi { position: absolute; right: 5px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; color: #188038; }
+  .mt th .fi.act { background: #188038; color: #fff; }
+  .mt th .fi svg { width: 14px; height: 14px; fill: currentColor; }
+  .scrollT { max-height: 236px; overflow: auto; border-radius: 8px; border: 1px solid #c4c7c5; }
+  .scrollT .mt { border: 0; border-radius: 0; overflow: visible; }
+  .mt th.conf { padding-right: 30px; }
+  .scrollT.fijo thead th { position: sticky; top: 0; z-index: 2; box-shadow: 0 3px 0 #c4c7c5; }
+  .reloj { font: 600 2.2rem "IBM Plex Mono", monospace; text-align: center; background: var(--ink); color: #f0c27b; border-radius: 14px; padding: 6px; line-height: 1.15; }
+  .reloj small { display: block; font: 600 .8rem "IBM Plex Sans", sans-serif; color: #cfe3d3; }
+  .fakepop { background: #fff; border-radius: 10px; box-shadow: 0 4px 18px rgba(0,0,0,.18); padding: 10px 14px; font: 14px Roboto, Arial, sans-serif; }
+  .fakepop b { display: block; font-weight: 500; margin-bottom: 6px; }
+  .fakepop label { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+  .fakepop input { accent-color: #188038; width: 16px; height: 16px; margin: 0; }
+  .mfx { display: flex; align-items: center; border: 1px solid #c4c7c5; border-radius: 8px; background: #fff; height: 34px; margin-bottom: 8px; overflow: hidden; font: 14px Roboto, Arial, sans-serif; }
+  .mfx .nm { width: 52px; padding: 0 8px; border-right: 1px solid #e2e3e3; height: 100%; display: flex; align-items: center; }
+  .mfx i { font: italic 600 14px Georgia, serif; color: #80868b; padding: 0 8px; border-right: 1px solid #e2e3e3; height: 100%; display: flex; align-items: center; }
+  .mfx span { padding: 0 10px; font-weight: 600; }
+  .mt .ddc { font-size: 13px; height: 20px; }
+  .mt .cbx { width: 16px; height: 16px; }
+  .ddmini { position: absolute; z-index: 5; background: #fff; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.25); padding: 6px; display: grid; gap: 4px; }
+  .ddmini button { border: 0; background: none; text-align: left; padding: 3px 4px; border-radius: 4px; }
+  .ddmini button:hover { background: #f1f3f4; }
+  .grafbox { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 6px; }
+  .grafbox svg { display: block; width: 100%; height: auto; }
+  .tipos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .tipos button { border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 8px 6px; font-weight: 700; font-size: .9rem; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .tipos button i.ic { width: 28px; height: 28px; color: var(--moss); }
+  .tipos button.on { background: var(--moss); color: #fff; border-color: var(--moss); }
+  .tipos button.on i.ic { color: #fff; }
+  .ceros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
+  .cero { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; opacity: 0; transform: translateY(14px); transition: opacity .5s, transform .5s; }
+  .cero.show { opacity: 1; transform: none; }
+  .cero i.ic { width: 34px; height: 34px; color: var(--moss); }
+  .cero b { display: block; margin: 4px 0 2px; }
+  .cero span { font-size: .85rem; color: #3d4a43; }
+
+
+  /* ====== tabla dinámica (simulador) ====== */
+  .grid td.pvh { background-color: #f1f3f4; }
+  .pvedit { position: absolute; z-index: 9; display: flex; align-items: center; gap: 6px; border: 1px solid #c4c7c5; background: #fff; border-radius: 16px; padding: 4px 12px 4px 8px; font: 500 13px Roboto, Arial, sans-serif; color: #0b57d0; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .pvedit:hover { background: #f1f3f4; }
+  .pvedit i.ic { width: 16px; height: 16px; }
+  .lat .pvsec { border-top: 1px solid #e0e0e0; padding: 10px 0 4px; margin-top: 12px; }
+  .lat .pvh { display: flex; justify-content: space-between; align-items: center; }
+  .lat .pvh b { font-weight: 500; font-size: 14px; }
+  .lat .pvadd { border: 1px solid #c4c7c5; background: #fff; border-radius: 16px; padding: 3px 8px 3px 12px; font-size: 13px; font-weight: 500; color: #0b57d0; display: flex; align-items: center; gap: 2px; }
+  .lat .pvadd:hover { background: #f1f3f4; }
+  .lat .pvadd i.ic { width: 18px; height: 18px; }
+  .lat .pvcard { background: #f1f3f4; border-radius: 8px; padding: 6px 10px 10px; margin-top: 8px; position: relative; }
+  .lat .pvct { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+  .lat .pvct b { font-weight: 500; }
+  .lat .pvct button { border: 0; background: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #5f6368; padding: 0; }
+  .lat .pvct button:hover { background: #e0e3e7; }
+  .lat .pvct i.ic { width: 18px; height: 18px; }
+  .lat .pvdos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+  .lat .pvdos small, .lat .pvcard > small { display: block; font-size: 11px; color: #444746; margin-bottom: 3px; }
+  .lat .pvcard select { padding: 5px 4px; font-size: 13px; background: #fff; }
+  .lat label.pvchk { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 13px; font-weight: 400; color: #1f1f1f; cursor: pointer; }
+  .lat label.pvchk input { width: auto; accent-color: #0b57d0; margin: 0; }
+  .lat .pvest { width: 100%; display: flex; justify-content: space-between; align-items: center; border: 1px solid #c4c7c5; background: #fff; border-radius: 4px; padding: 6px 8px; font-size: 13px; text-align: left; }
+  .lat .pvest i.ic { width: 18px; height: 18px; color: #5f6368; }
+  .lat .pvrango { display: flex; align-items: center; gap: 6px; }
+  .lat .pvrango i.ic { width: 20px; height: 20px; color: #188038; flex: none; }
+  .lat .fpop { top: 0; left: 0; }
+  .pest .tab .tcar { display: inline-grid; vertical-align: middle; margin: -2px -6px 0 4px; width: 20px; height: 20px; border-radius: 50%; place-items: center; }
+  .pest .tab .tcar svg { width: 18px; height: 18px; fill: currentColor; }
+  .pest .tab .tcar:hover { background: #d3e3fd; }
+  .modal input[type=text] { width: 100%; font: 14px Roboto, Arial, sans-serif; padding: 8px 10px; border: 1px solid #c4c7c5; border-radius: 4px; }
+  .modal .msec { font-weight: 500; margin: 14px 0 6px; color: #444746; font-size: 13px; }
+  .modal .mal { color: #a50e0e; font-size: 13px; min-height: 1.2em; margin-top: 8px; line-height: 1.4; }
+  .barra .decb { line-height: 1; font: 700 12px Roboto, Arial, sans-serif; color: #444746; flex-direction: column; display: flex; justify-content: center; align-items: center; gap: 1px; }
+  .barra .decb svg { width: 14px; height: 8px; fill: currentColor; }
+
+  /* ====== tabla dinámica (teoría) ====== */
+  .mt.piv { width: auto; min-width: 60%; }
+  .mt.piv th { background: #f1f3f4; font-weight: 500; }
+  .mt.piv td.tr { font-weight: 700; background: #f1f3f4; }
+  .mt.piv td.tc { font-weight: 700; }
+  .mt.piv td.err { color: #a50e0e; }
+  .mt.piv td[data-ex] { cursor: help; }
+  .mt.piv td[data-ex]:hover { outline: 2px solid var(--sel); outline-offset: -2px; }
+  .mt tr.ap > * { animation: apar .45s ease both; animation-delay: inherit; }
+  @keyframes apar { from { opacity: 0; transform: translateY(8px); } }
+  .mt td.flash { animation: flashc 1.4s ease; }
+  @keyframes flashc { 0%, 45% { background: #fff3c4; } }
+  .mt tr.s0 td { background: #fce8b2; } .mt tr.s1 td { background: #c9daf8; } .mt tr.s2 td { background: #d9ead3; } .mt tr.s3 td { background: #f4cccc; }
+  .mt td .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+  .bump { display: inline-block; animation: bump .35s ease; }
+  @keyframes bump { 50% { transform: scale(1.5); color: var(--moss); } }
+  .mini-ed { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 6px 12px; margin-bottom: 10px; }
+  .zrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .zrow + .zrow { border-top: 1px solid var(--soft); }
+  .zlab { width: 104px; font-weight: 700; color: var(--moss); display: flex; align-items: center; gap: 6px; font-size: .9rem; }
+  .zlab i.ic { width: 20px; height: 20px; }
+  .zrow .btns { margin: 6px 0; flex: 1; }
+  .mfx input { flex: 1; min-width: 0; border: 0; outline: none; font: 600 15px "IBM Plex Mono", monospace; padding: 0 10px; height: 100%; background: none; color: var(--ink); }
+  .mfx.grande { height: 44px; border-width: 2px; border-color: var(--sel); }
+  .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .vs > div { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; font-size: .9rem; line-height: 1.35; opacity: 0; transform: translateY(12px); transition: opacity .5s, transform .5s; }
+  .vs > div.show { opacity: 1; transform: none; }
+  .vs b { display: block; font: 600 2.2rem "IBM Plex Mono", monospace; color: var(--bad); line-height: 1.1; }
+  .vs .bien b { color: var(--ok); }
+  .lineas-f { font: 500 .82rem "IBM Plex Mono", monospace; color: #3d4a43; text-align: left; margin-top: 6px; line-height: 1.5; }
+  .celres { display: inline-flex; align-items: center; gap: 8px; margin: 2px 0 8px; font: 14px Arial, sans-serif; }
+  .celres span { border: 2px solid var(--sel); background: #fff; padding: 3px 12px; min-width: 60px; text-align: right; font-weight: 700; }
+  .fakedlg { background: #fff; border-radius: 10px; box-shadow: 0 4px 18px rgba(0,0,0,.18); padding: 14px 16px; font: 14px Roboto, Arial, sans-serif; color: #1f1f1f; }
+  .fakedlg h4 { margin: 0 0 6px; font: 400 17px Roboto, Arial, sans-serif; }
+  .fakedlg small { display: block; color: #444746; font-weight: 500; margin: 10px 0 4px; font-size: 12px; }
+  .fakedlg .inp { border: 1px solid #c4c7c5; border-radius: 4px; padding: 6px 8px; transition: border-color .3s, box-shadow .3s; }
+  .fakedlg .inp.on { border-color: #0b57d0; box-shadow: 0 0 0 1px #0b57d0; }
+  .fakedlg .rad { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+  .fakedlg .rad i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #5f6368; flex: none; }
+  .fakedlg .rad i.on { border-color: #0b57d0; background: radial-gradient(#0b57d0 0 4px, #fff 4.5px); }
+  .fakedlg .accs { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  .fakedlg .accs span { padding: 6px 14px; border-radius: 18px; color: #0b57d0; font-weight: 500; transition: transform .3s; }
+  .fakedlg .accs span.ok { background: #0b57d0; color: #fff; }
+  .fakedlg .accs span.ok.on { transform: scale(1.12); box-shadow: 0 0 0 4px #d3e3fd; }
+  .fakeed { background: #fff; border-radius: 10px; box-shadow: 0 4px 18px rgba(0,0,0,.18); padding: 12px 14px; font: 14px Roboto, Arial, sans-serif; color: #1f1f1f; }
+  .fakeed .fe-t { font: 500 15px Roboto, Arial, sans-serif; margin-bottom: 6px; }
+  .fakeed .fe-z { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e0e0e0; padding: 6px 0; }
+  .fakeed .fe-add { border: 1px solid #c4c7c5; border-radius: 14px; padding: 2px 10px; color: #0b57d0; font-size: 12px; font-weight: 500; }
+  .fakeed .fe-list { background: #fff; border-radius: 6px; box-shadow: 0 3px 12px rgba(0,0,0,.2); padding: 4px 0; margin: 2px 0 6px auto; width: 70%; }
+  .fakeed .fe-list div { padding: 4px 12px; font-size: 13px; transition: background .3s, color .3s; }
+  .fakeed .fe-list div.malo { background: #fce8e6; color: #a50e0e; }
+
+  @media (max-width: 900px) {
+    .dos, .ceros, .vs { grid-template-columns: 1fr; }
+    html, body { overflow: auto; }
+    .app { position: static; display: flex; flex-direction: column; min-height: 100%; }
+    .hoja { height: 78vh; flex: none; border-right: 0; border-bottom: 1px solid var(--line); }
+    .panel { min-height: 60vh; }
+    .titulo-doc { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ TEORÍA ============ -->
+<div class="intro" id="intro" hidden>
+  <div class="caja">
+    <!-- 0 · gancho -->
+    <section class="slide" data-s="gancho">
+      <p class="eti">Unidad 2 · Hojas de cálculo</p>
+      <h1>El informe del mes</h1>
+      <p class="lead">Es fin de mes y la jefa de enfermería te pide: <b>«¿Cuántos pacientes ingresaron a cada servicio?»</b>. Tienes el registro con los 40 ingresos del mes. Antes de ver cómo lo hace la hoja, prueba a contarlos tú.</p>
+      <div class="dos">
+        <div><div class="scrollT fijo" id="gLista" style="max-height:330px"></div></div>
+        <div>
+          <div class="reloj" id="gReloj">0 s<small>llevas contando</small></div>
+          <div id="gResBox" hidden></div>
+          <div class="quiz" id="gQuiz" style="margin-top:12px">
+            <p>¿Cuántos pacientes ingresaron a <b>Pediatría</b>?</p>
+            <div class="btns"><button class="chipb">6</button><button class="chipb">7</button><button class="chipb">8</button><button class="chipb">9</button></div>
+            <div class="qfb" id="gQfb"></div>
+          </div>
+          <div class="nota explica" id="gFb" style="margin-top:12px">Responde arriba… o deja que la hoja haga el resumen.</div>
+          <div class="btns">
+            <button class="btn sec" id="bGancho"><i data-ic="pivote"></i> Que la hoja lo resuma</button>
+            <button class="btn ghost" id="bGanchoOtra" hidden><i data-ic="reiniciar"></i> Otra vez</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1 · de CONTAR.SI a la tabla dinámica -->
+    <section class="slide" data-s="contarsi">
+      <p class="eti">Teoría · 1 de 6</p>
+      <h1>De una fórmula a una tabla dinámica</h1>
+      <p class="lead">Con lo que ya sabes, puedes contar <b>un</b> servicio con <b>CONTAR.SI</b>. En el registro, los servicios están en <b>C2:C41</b>. Escribe la fórmula que cuenta los de Pediatría y presiona <b>Enter</b>:</p>
+      <div class="dos">
+        <div>
+          <div class="mfx grande"><span class="nm">J2</span><i>fx</i><input id="csIn" autocomplete="off" spellcheck="false" placeholder="Escribe aquí la fórmula…"></div>
+          <div class="celres">J2 <span id="csRes">&nbsp;</span></div>
+          <div class="nota explica" id="csFb">Recuerda la forma: <code>=CONTAR.SI(rango,"lo que buscas")</code></div>
+          <div class="vs" id="csVs">
+            <div><b id="csN">0</b>fórmulas para el informe completo
+              <div class="lineas-f">4 × CONTAR.SI, uno por servicio<br>+ 4 fórmulas para sumar los días<br>+ 12 para cruzar servicio con turno</div></div>
+            <div class="bien"><b>0</b>fórmulas con una <b>tabla dinámica</b><div class="lineas-f">Eliges los campos en un editor y la hoja arma el resumen sola.</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="nota"><b class="k">Tabla dinámica</b>: un resumen que <b>agrupa</b> tus datos (por servicio, por turno…) y de cada grupo <b>cuenta, suma o promedia</b>. No escribes fórmulas: eliges los campos en un editor.</div>
+          <div class="nota"><b class="k">Campo</b>: cada título de columna de tus datos (Paciente, Servicio, Turno, Días…). Con los campos armas la tabla.</div>
+          <div class="nota"><b class="k">¿Por qué «dinámica»?</b> Porque la puedes rehacer en segundos: cambias un campo y el resumen se reordena. Y si corriges un dato del registro, se actualiza sola.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 · filas y valores -->
+    <section class="slide" data-s="filas">
+      <p class="eti">Teoría · 2 de 6</p>
+      <h1>Filas y Valores: las dos piezas básicas</h1>
+      <p class="lead">En <b>Filas</b> pones el campo por el que quieres <b>agrupar</b>: la hoja hace una fila por cada servicio, cada turno… En <b>Valores</b>, lo que quieres <b>calcular</b> de cada grupo. Toca los campos y arma la tabla:</p>
+      <div class="dos">
+        <div>
+          <div class="mini-ed">
+            <div class="zrow"><span class="zlab"><i data-ic="filas"></i> Filas</span><div class="btns" id="f2Filas"><button class="chipb" data-f="2">Servicio</button><button class="chipb" data-f="5">Turno</button><button class="chipb" data-f="3">Sexo</button><button class="chipb" data-f="7">Condición</button></div></div>
+            <div class="zrow"><span class="zlab"><i data-ic="funciones"></i> Valores</span><div class="btns" id="f2Vals"><button class="chipb" data-v="1">Paciente</button><button class="chipb" data-v="6">Días</button></div></div>
+          </div>
+          <div id="f2Tabla"></div>
+        </div>
+        <div>
+          <div class="nota explica" id="f2Fb"></div>
+          <div class="nota">La hoja elige sola cómo resumir: si el campo es <b>texto</b> (Paciente), lo <b>cuenta</b> con CONTARA; si son <b>números</b> (Días), los <b>suma</b>.</div>
+          <div class="quiz" data-ok="1" data-bien="¡Exacto! Turno va en Filas: así sale una fila para Mañana, otra para Tarde y otra para Noche. En Valores, Paciente para contarlos." data-mal="Lo que va en Filas es lo que quieres agrupar, no lo que cuentas. ¿Por qué cosa se agrupa la pregunta?">
+            <p>La jefa pregunta: «¿Cuántos ingresaron en cada <b>turno</b>?». ¿Qué campo va en <b>Filas</b>?</p>
+            <div class="btns"><button class="chipb">Paciente</button><button class="chipb">Turno</button><button class="chipb">Días</button></div>
+            <div class="qfb"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 · resumir por -->
+    <section class="slide" data-s="resumir">
+      <p class="eti">Teoría · 3 de 6</p>
+      <h1>Resumir por: contar, sumar o promediar</h1>
+      <p class="lead">Cada campo que pones en Valores tiene la opción <b>Resumir por</b>. Lo que eliges ahí cambia el resultado. Prueba combinaciones y lee qué significa cada una:</p>
+      <div class="dos">
+        <div>
+          <div class="mini-ed">
+            <div class="zrow"><span class="zlab">Campo</span><div class="btns" id="r3Campo"><button class="chipb" data-v="1">Paciente</button><button class="chipb" data-v="4">Edad</button><button class="chipb" data-v="6">Días</button></div></div>
+            <div class="zrow"><span class="zlab">Resumir por</span><div class="btns" id="r3Fn"><button class="chipb" data-fn="CONTARA">CONTARA</button><button class="chipb" data-fn="CONTAR">CONTAR</button><button class="chipb" data-fn="SUMA">SUMA</button><button class="chipb" data-fn="PROMEDIO">PROMEDIO</button><button class="chipb" data-fn="MAX">MAX</button><button class="chipb" data-fn="MIN">MIN</button></div></div>
+          </div>
+          <div id="r3Tabla"></div>
+        </div>
+        <div>
+          <div class="nota explica" id="r3Fb"></div>
+          <div class="ruta" id="rutaR3"><small>Ruta</small><span>Valores</span><i data-ic="der"></i><span>Resumir por</span><i data-ic="der"></i><span>PROMEDIO</span></div>
+          <div class="quiz" data-ok="0" data-bien="¡Correcto! Días con PROMEDIO es la estancia promedio: cuántos días se queda, en promedio, un paciente de cada servicio." data-mal="SUMA da el total de días (días-cama) y CONTARA cuenta pacientes. ¿Cuál reparte entre todos los pacientes?">
+            <p>¿Cómo sacas la <b>estancia promedio</b> (días) de cada servicio?</p>
+            <div class="btns"><button class="chipb">Días con PROMEDIO</button><button class="chipb">Días con SUMA</button><button class="chipb">Paciente con CONTARA</button></div>
+            <div class="qfb"></div>
+          </div>
+          <details><summary>Saber más: CONTAR.UNICOS</summary><p>También está <b>CONTAR.UNICOS</b>: cuenta cuántos valores <b>distintos</b> hay. Con Turno daría 3 (Mañana, Tarde, Noche), aunque haya 40 filas.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 · columnas -->
+    <section class="slide" data-s="columnas">
+      <p class="eti">Teoría · 4 de 6</p>
+      <h1>Columnas: cruzar dos datos</h1>
+      <p class="lead">Si además pones un campo en <b>Columnas</b>, la tabla se vuelve un <b>cuadro de doble entrada</b>: cada casilla es un servicio <b>y</b> un turno a la vez. Elige qué cruzar y pasa el mouse por las casillas:</p>
+      <div class="dos">
+        <div>
+          <div class="mini-ed">
+            <div class="zrow"><span class="zlab"><i data-ic="columnas"></i> Columnas</span><div class="btns" id="c4Cols"><button class="chipb" data-c="-1">Ninguno</button><button class="chipb" data-c="5">Turno</button><button class="chipb" data-c="3">Sexo</button><button class="chipb" data-c="7">Condición</button></div></div>
+          </div>
+          <div id="c4Tabla" style="overflow-x:auto"></div>
+        </div>
+        <div>
+          <div class="nota explica" id="c4Fb"></div>
+          <div class="nota"><b class="k">Suma total</b> aparece dos veces: la <b>última fila</b> suma cada columna y la <b>última columna</b> suma cada fila. La esquina de abajo a la derecha es el total de todo.</div>
+          <div class="quiz" data-ok="0" data-bien="¡Bien! La fila Suma total, en la columna Noche, junta los ingresos de noche de todos los servicios." data-mal="Busca la fila que suma cada columna, y ahí la columna Noche.">
+            <p>En el cuadro Servicio × Turno, ¿dónde lees cuántos ingresaron <b>de noche</b> en total?</p>
+            <div class="btns"><button class="chipb">Fila Suma total, columna Noche</button><button class="chipb">Columna Suma total, fila Medicina</button><button class="chipb">La esquina de abajo a la derecha</button></div>
+            <div class="qfb"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 · filtros y lo dinámico -->
+    <section class="slide" data-s="filtros">
+      <p class="eti">Teoría · 5 de 6</p>
+      <h1>Filtros, y por qué es «dinámica»</h1>
+      <p class="lead">Con <b>Filtros</b>, la tabla solo resume las filas que tú marcas, y en la hoja de datos no se borra nada. Además, si <b>corriges un dato</b> en el registro, la tabla se actualiza sola. Prueba las dos cosas:</p>
+      <div class="dos">
+        <div>
+          <p class="peq" style="margin:0 0 4px">Hoja <b>Ingresos</b> (un pedazo). Lucía tiene 8 años y la registraron en Medicina. <b>Toca su servicio para corregirlo.</b></p>
+          <table class="mt" id="d5Src"></table>
+          <div id="d5Tabla" style="margin-top:12px"></div>
+        </div>
+        <div>
+          <div class="fakepop" id="d5Pop"></div>
+          <div class="nota explica" id="d5Fb" style="margin-top:10px"></div>
+          <div class="quiz" data-ok="0" data-bien="¡Así es! La tabla dinámica lee siempre los datos actuales. No hay que volver a crearla." data-mal="Corrige a Lucía en la tabla de la izquierda y mira qué le pasa al resumen.">
+            <p>Corriges un dato en la hoja Ingresos. ¿Qué pasa con la tabla dinámica?</p>
+            <div class="btns"><button class="chipb">Se actualiza sola</button><button class="chipb">Hay que crearla de nuevo</button><button class="chipb">Nada: se queda con el dato viejo</button></div>
+            <div class="qfb"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 · crearla -->
+    <section class="slide" data-s="crear">
+      <p class="eti">Teoría · 6 de 6</p>
+      <h1>Crearla en Google Sheets</h1>
+      <p class="lead">Primero seleccionas los datos <b>con la fila de títulos</b>. Luego vas a <b>Insertar → Tabla dinámica</b> y eliges <b>Hoja nueva</b>. La tabla se arma en una pestaña nueva, con el editor a la derecha.</p>
+      <div class="dos">
+        <div>
+          <div class="ruta" id="rutaCrear"><small>Ruta</small><span>Selecciona A1:H41</span><i data-ic="der"></i><span>Insertar</span><i data-ic="der"></i><span>Tabla dinámica</span><i data-ic="der"></i><span>Hoja nueva</span><i data-ic="der"></i><span>Crear</span></div>
+          <div class="fakedlg" id="cDlg" style="margin-top:10px">
+            <h4>Crear tabla dinámica</h4>
+            <small>Intervalo de datos</small><div class="inp" id="cInp">Ingresos!A1:H41</div>
+            <small>Insertar en</small>
+            <div class="rad"><i class="on" id="cRad"></i> Hoja nueva</div>
+            <div class="rad"><i></i> Hoja existente</div>
+            <div class="accs"><span>Cancelar</span><span class="ok" id="cOk">Crear</span></div>
+          </div>
+          <div class="btns"><button class="chipb alerta" id="bCrearMal"><i data-ic="alerta"></i> El error clásico: seleccionar sin la fila 1</button></div>
+        </div>
+        <div>
+          <div class="fakeed">
+            <div class="fe-t">Editor de tablas dinámicas</div>
+            <div class="fe-z"><b>Filas</b><span class="fe-add">Agregar +</span></div>
+            <div class="fe-list" id="cLista"></div>
+            <div class="fe-z"><b>Columnas</b><span class="fe-add">Agregar +</span></div>
+            <div class="fe-z"><b>Valores</b><span class="fe-add">Agregar +</span></div>
+            <div class="fe-z"><b>Filtros</b><span class="fe-add">Agregar +</span></div>
+          </div>
+          <div class="nota explica" id="cFb" style="margin-top:10px"></div>
+          <div class="quiz" data-ok="0" data-bien="¡Correcto! La hoja usa la primera fila del intervalo como nombres de los campos." data-mal="Toca el botón rojo de la izquierda y mira la lista de campos del editor.">
+            <p>¿Por qué la selección debe incluir la fila 1?</p>
+            <div class="btns"><button class="chipb">Ahí están los nombres de los campos</button><button class="chipb">Para que se vea más bonito</button><button class="chipb">Da igual</button></div>
+            <div class="qfb"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="navt">
+      <button class="btn ghost" id="bAtras">← Atrás</button>
+      <div class="puntos" id="puntos"></div>
+      <button class="btn ghost bfull" type="button" title="Pantalla completa (F)" data-full><i data-ic="pantalla"></i></button>
+      <button class="btn pri" id="bSig">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SIMULADOR ============ -->
+<div class="app">
+  <section class="hoja" id="hoja">
+    <div class="top">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <div class="titulo-doc">Registro de ingresos · Noviembre</div>
+        <nav class="menus" id="menus">
+          <button data-menu="archivo">Archivo</button><button data-menu="editar">Editar</button><button data-menu="ver">Ver</button><button data-menu="insertar">Insertar</button><button data-menu="formato">Formato</button><button data-menu="datos">Datos</button><button data-menu="herramientas">Herramientas</button><button data-menu="extensiones">Extensiones</button><button data-menu="ayuda">Ayuda</button>
+        </nav>
+      </div>
+      <button class="full-hoja" type="button" title="Pantalla completa" data-full><i data-ic="pantalla"></i> <span>Pantalla completa</span></button>
+    </div>
+    <div class="barra" id="barra">
+      <button data-acc="buscar" title="Menús de búsqueda"><i data-ic="buscar"></i></button>
+      <button data-acc="deshacer" title="Deshacer"><i data-ic="deshacer"></i></button>
+      <button data-acc="rehacer" title="Rehacer"><i data-ic="rehacer"></i></button>
+      <button data-acc="imprimir" title="Imprimir"><i data-ic="imprimir"></i></button>
+      <button data-acc="brocha" title="Copiar formato"><i data-ic="brocha"></i></button>
+      <select id="zoomSel" class="zoomsel" title="Zoom">
+        <option value="auto">Zoom: auto</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="1.75">175%</option>
+      </select>
+      <span class="sep"></span>
+      <button data-acc="moneda" title="Formato de moneda" class="fmt">$</button>
+      <button data-acc="porcentaje" title="Formato de porcentaje" class="fmt">%</button>
+      <button data-acc="decMenos" title="Reducir decimales" class="decb">.0<svg viewBox="0 0 14 8"><path d="M4 0L0 4l4 4V5h10V3H4z"/></svg></button>
+      <button data-acc="decMas" title="Aumentar decimales" class="decb">.00<svg viewBox="0 0 14 8"><path d="M10 0l4 4-4 4V5H0V3h10z"/></svg></button>
+      <button data-acc="masFormatos" title="Más formatos" class="fmt">123</button>
+      <span class="sep"></span>
+      <button data-acc="fuente" title="Fuente" class="dd fuente">Arial <i data-ic="flecha"></i></button>
+      <span class="sep"></span>
+      <button data-acc="negrita" title="Negrita"><i data-ic="negrita"></i></button>
+      <button data-acc="cursiva" title="Cursiva"><i data-ic="cursiva"></i></button>
+      <button data-acc="colorTexto" title="Color del texto"><i data-ic="colorTexto"></i><span class="colorbar" style="background:#000"></span></button>
+      <span class="sep"></span>
+      <button data-acc="relleno" title="Color de relleno"><i data-ic="relleno"></i><span class="colorbar" style="background:#fff59d"></span></button>
+      <button data-acc="bordes" title="Bordes"><i data-ic="bordes"></i></button>
+      <span class="sep"></span>
+      <button data-acc="alinH" title="Alineación horizontal" class="dd"><i data-ic="izq"></i><i data-ic="flecha"></i></button>
+      <span class="sep"></span>
+      <button data-acc="enlace" title="Insertar enlace"><i data-ic="enlace"></i></button>
+      <button data-acc="comentario" title="Insertar comentario"><i data-ic="comentario"></i></button>
+      <button data-acc="grafico" title="Insertar gráfico"><i data-ic="grafico"></i></button>
+      <button data-acc="filtro" title="Crear un filtro"><i data-ic="filtro"></i></button>
+      <button data-acc="funciones" title="Funciones" class="dd"><i data-ic="funciones"></i><i data-ic="flecha"></i></button>
+    </div>
+    <div class="fx">
+      <div class="nombre" id="nombre">A1</div>
+      <i>fx</i>
+      <input id="fbar" autocomplete="off" spellcheck="false" aria-label="Barra de fórmulas">
+    </div>
+    <div class="wrap" id="wrap">
+      <table class="grid" id="grid"></table>
+      <div class="selbox" id="selbox"></div>
+      <input class="editor" id="editor" hidden autocomplete="off" spellcheck="false">
+      <button class="pvedit" id="pvEdit" hidden><i data-ic="lapiz"></i> Editar</button>
+      <div id="charts"></div>
+    </div>
+    <div class="pest" id="pest"></div>
+    <div class="lat" id="lat" hidden></div>
+  </section>
+
+  <aside class="panel">
+    <header>
+      <p class="eti">Unidad 2 · Práctica con menús</p>
+      <h1>El informe del mes</h1>
+      <div class="niveles" id="niveles"></div>
+    </header>
+    <div class="cuerpo" id="cuerpo"></div>
+    <footer>
+      <button id="bIntro"><i data-ic="libro"></i> Repasar la teoría</button>
+      <button id="bReiniciar"><i data-ic="reiniciar"></i> Empezar de cero</button>
+    </footer>
+  </aside>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   SIMULADOR DE HOJA DE CÁLCULO · TABLAS DINÁMICAS · U2C5
+   Insertar → Tabla dinámica · Editor (Filas, Columnas, Valores, Filtros)
+   Resumir por · Mostrar como · Ordenar por · Decimales · Gráficos
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const COLS = 16, ROWS = 45;
+const colName = c => String.fromCharCode(65 + c);
+const addr = (c, r) => colName(c) + (r + 1);
+function parseAddr(s) { const m = /^\s*\$?([A-Za-z])\$?(\d+)\s*$/.exec(s || ""); if (!m) return null; return { c: m[1].toUpperCase().charCodeAt(0) - 65, r: +m[2] - 1 }; }
+function parseRange(s) {
+  s = String(s || "").replace(/^.*!/, "").trim(); const p = s.split(":"); if (p.length > 2) return null;
+  const a = parseAddr(p[0]), b = p[1] != null ? parseAddr(p[1]) : a; if (!a || !b) return null;
+  const g = { c1: Math.min(a.c, b.c), r1: Math.min(a.r, b.r), c2: Math.max(a.c, b.c), r2: Math.max(a.r, b.r) };
+  if (g.c1 < 0 || g.r1 < 0 || g.c2 >= COLS || g.r2 >= ROWS) return null; return g;
+}
+const rangoTxt = g => addr(g.c1, g.r1) + (g.c1 === g.c2 && g.r1 === g.r2 ? "" : ":" + addr(g.c2, g.r2));
+const COL = new Intl.Collator("es", { sensitivity: "base", numeric: true });
+const norm = s => String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
+
+/* ---------- íconos ---------- */
+const ICO = {
+  deshacer: "M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z",
+  rehacer: "M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z",
+  imprimir: "M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z",
+  brocha: "M18 4V3c0-.55-.45-1-1-1H5c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1h12c.55 0 1-.45 1-1V6h1v4H9v11c0 .55.45 1 1 1h2c.55 0 1-.45 1-1v-9h8V4h-3z",
+  negrita: "M15.6 10.79c.97-.67 1.65-1.77 1.65-2.79 0-2.26-1.75-4-4-4H7v14h7.04c2.09 0 3.71-1.7 3.71-3.79 0-1.52-.86-2.82-2.15-3.42zM10 6.5h3c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5h-3v-3zm3.5 9H10v-3h3.5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5z",
+  cursiva: "M10 4v3h2.21l-3.42 8H6v3h8v-3h-2.21l3.42-8H18V4z",
+  colorTexto: "M11 3L5.5 17h2.25l1.12-3h6.25l1.12 3h2.25L13 3h-2zm-1.38 9L12 5.67 14.38 12H9.62z",
+  relleno: "M16.56 8.94L7.62 0 6.21 1.41l2.38 2.38-5.15 5.15c-.59.59-.59 1.54 0 2.12l5.5 5.5c.29.29.68.44 1.06.44s.77-.15 1.06-.44l5.5-5.5c.59-.58.59-1.53 0-2.12zM5.21 10L10 5.21 14.79 10H5.21zM19 11.5s-2 2.17-2 3.5c0 1.1.9 2 2 2s2-.9 2-2c0-1.33-2-3.5-2-3.5z",
+  bordes: "M3 3v18h18V3H3zm8 16H5v-6h6v6zm0-8H5V5h6v6zm8 8h-6v-6h6v6zm0-8h-6V5h6v6z",
+  izq: "M15 15H3v2h12v-2zm0-8H3v2h12V7zM3 13h18v-2H3v2zm0 8h18v-2H3v2zM3 3v2h18V3H3z",
+  enlace: "M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z",
+  comentario: "M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18zM18 14H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z",
+  grafico: "M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z",
+  linea: "M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z",
+  circular: "M11 2v20c-5.07-.5-9-4.79-9-10s3.93-9.5 9-10zm2.03 0v8.99H22c-.47-4.74-4.24-8.52-8.97-8.99zm0 11.01V22c4.74-.47 8.5-4.25 8.97-8.99h-8.97z",
+  filtro: "M4.25 5.61C6.27 8.2 10 13 10 13v6c0 .55.45 1 1 1h2c.55 0 1-.45 1-1v-6s3.72-4.8 5.74-7.39c.51-.66.04-1.61-.79-1.61H5.04c-.83 0-1.3.95-.79 1.61z",
+  funciones: "M18 4H6v2l6.5 6L6 18v2h12v-3h-7l5-5-5-5h7z",
+  flecha: "M7 10l5 5 5-5z",
+  der: "M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z",
+  buscar: "M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
+  pantalla: "M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z",
+  ok: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z",
+  libro: "M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z",
+  reiniciar: "M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z",
+  mas: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",
+  lista: "M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z",
+  basura: "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z",
+  cerrar: "M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",
+  alerta: "M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z",
+  medalla: "M17 10.43V2H7v8.43c0 .35.18.68.49.86l4.18 2.51-.99 2.34-3.41.29 2.59 2.24L9.07 22 12 20.23 14.93 22l-.78-3.33 2.59-2.24-3.41-.29-.99-2.34 4.18-2.51c.3-.18.48-.5.48-.86zm-4 1.8l-1 .6-1-.6V3h2v9.23z",
+  kebab: "M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z",
+  hoja: "M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 2v3H5V5h14zm-9 14H5v-9h5v9zm2 0v-9h7v9h-7z",
+  pivote: "M10 8h11V5c0-1.1-.9-2-2-2h-9v5zM3 8h5V3H5c-1.1 0-2 .9-2 2v3zm2 13h3V10H3v9c0 1.1.9 2 2 2zm8 1l-4-4 4-4zm1-9l4-4 4 4zm.58 6H13v-2h1.58c1.33 0 2.42-1.08 2.42-2.42V13h2v1.58c0 2.44-1.98 4.42-4.42 4.42z",
+  filas: "M21 8H3V4h18v4zm0 2H3v4h18v-4zm0 6H3v4h18v-4z",
+  columnas: "M14.67 5v14H9.33V5h5.34zm1 14H21V5h-5.33v14zm-7.34 0V5H3v14h5.33z",
+  lapiz: "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",
+  intervalo: "M3 3v18h18V3H3zm8 16H5v-6h6v6zm0-8H5V5h6v6zm8 8h-6v-6h6v6zm0-8h-6V5h6v6z"
+};
+const ico = n => '<i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICO[n] + '"/></svg></i>';
+const svgI = n => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICO[n] + '"/></svg>';
+function pintarIconos(raiz) { (raiz || document).querySelectorAll("i[data-ic]").forEach(el => { const n = el.dataset.ic; el.removeAttribute("data-ic"); el.className = "ic"; el.innerHTML = svgI(n); }); }
+pintarIconos();
+
+/* ---------- registro de ingresos de noviembre ---------- */
+const HEAD = ["N°", "Paciente", "Servicio", "Sexo", "Edad", "Turno", "Días", "Condición"];
+const ING = [
+  [1, "Rosa Quispe", "Medicina", "F", 67, "Mañana", 6, "Alta"], [2, "Juan Mamani", "Cirugía", "M", 45, "Noche", 4, "Alta"],
+  [3, "Lucía Torres", "Medicina", "F", 8, "Tarde", 3, "Alta"], [4, "Ana Flores", "Medicina", "F", 72, "Noche", 9, "Hospitalizado"],
+  [5, "Carlos Ramos", "Traumatología", "M", 34, "Tarde", 5, "Alta"], [6, "Elena Castro", "Cirugía", "F", 51, "Mañana", 3, "Alta"],
+  [7, "Miguel Huamán", "Medicina", "M", 80, "Noche", 12, "Referido"], [8, "Sofía Paredes", "Pediatría", "F", 5, "Tarde", 2, "Alta"],
+  [9, "Pedro Salazar", "Cirugía", "M", 60, "Mañana", 7, "Hospitalizado"], [10, "Carmen Rojas", "Traumatología", "F", 29, "Noche", 4, "Alta"],
+  [11, "Luis Gutiérrez", "Medicina", "M", 55, "Mañana", 8, "Hospitalizado"], [12, "Valeria Chávez", "Pediatría", "F", 11, "Mañana", 3, "Alta"],
+  [13, "Jorge Mendoza", "Cirugía", "M", 38, "Tarde", 2, "Alta"], [14, "Patricia León", "Medicina", "F", 64, "Tarde", 5, "Alta"],
+  [15, "Raúl Vargas", "Traumatología", "M", 47, "Noche", 10, "Hospitalizado"], [16, "Diana Soto", "Cirugía", "F", 33, "Noche", 3, "Alta"],
+  [17, "Andrés Ríos", "Pediatría", "M", 9, "Noche", 4, "Hospitalizado"], [18, "Gloria Medina", "Medicina", "F", 76, "Mañana", 11, "Hospitalizado"],
+  [19, "Héctor Díaz", "Traumatología", "M", 52, "Mañana", 6, "Referido"], [20, "Natalia Cruz", "Cirugía", "F", 27, "Tarde", 2, "Alta"],
+  [21, "Óscar Ramírez", "Medicina", "M", 69, "Noche", 7, "Alta"], [22, "Teresa Navarro", "Pediatría", "F", 6, "Mañana", 2, "Alta"],
+  [23, "Fernando Ortiz", "Traumatología", "M", 41, "Tarde", 8, "Alta"], [24, "Isabel Campos", "Medicina", "F", 58, "Tarde", 4, "Alta"],
+  [25, "Mateo Silva", "Pediatría", "M", 3, "Noche", 5, "Hospitalizado"], [26, "Rocío Benites", "Cirugía", "F", 44, "Mañana", 4, "Hospitalizado"],
+  [27, "Víctor Paz", "Traumatología", "M", 23, "Noche", 3, "Alta"], [28, "Julia Chumpitaz", "Medicina", "F", 81, "Mañana", 14, "Referido"],
+  [29, "Daniel Cárdenas", "Cirugía", "M", 56, "Tarde", 6, "Alta"], [30, "Camila Reyes", "Pediatría", "F", 12, "Tarde", 3, "Alta"],
+  [31, "Alberto Inga", "Medicina", "M", 62, "Tarde", 6, "Hospitalizado"], [32, "Milagros Ponce", "Traumatología", "F", 36, "Mañana", 5, "Alta"],
+  [33, "Sebastián Rojas", "Pediatría", "M", 7, "Mañana", 2, "Alta"], [34, "Norma Huerta", "Medicina", "F", 70, "Noche", 9, "Alta"],
+  [35, "Ricardo Tello", "Cirugía", "M", 49, "Noche", 5, "Alta"], [36, "Lourdes Vega", "Medicina", "F", 59, "Mañana", 7, "Alta"],
+  [37, "Emilio Choque", "Traumatología", "M", 65, "Tarde", 9, "Hospitalizado"], [38, "Adriana Luna", "Cirugía", "F", 31, "Mañana", 2, "Alta"],
+  [39, "Tomás Quispe", "Pediatría", "M", 10, "Noche", 3, "Alta"], [40, "Beatriz Salas", "Medicina", "F", 74, "Tarde", 10, "Hospitalizado"]
+];
+const vacia = () => Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+const anchos = base => base.concat(Array(Math.max(0, COLS - base.length)).fill(100));
+function hojaIngresos() {
+  const rows = vacia();
+  HEAD.forEach((h, c) => rows[0][c] = { v: h, b: 1, bg: "#d9ead3" });
+  ING.forEach((p, i) => p.forEach((v, c) => rows[i + 1][c] = { v }));
+  return { id: "ing", nombre: "Ingresos", rows, w: anchos([44, 140, 112, 50, 50, 76, 50, 112]), frozen: 0, charts: [] };
+}
+function hojaPivot(n, src) {
+  return { id: "p" + Date.now(), nombre: "Tabla dinámica " + n, rows: vacia(), w: anchos([150, 150, 150, 130, 130, 130, 130]), frozen: 0, charts: [],
+    pivot: { src, filas: [], cols: [], vals: [], filtros: [], ext: null } };
+}
+const CLAVE = "u2c5-m1c5-v1";
+function estadoInicial() { return { v: 1, cur: 0, hojas: [hojaIngresos()], nPiv: 0, hechas: {}, m: 0, intro: false, lineas: true }; }
+let S;
+try { S = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { S = null; }
+if (!S || S.v !== 1 || !Array.isArray(S.hojas) || !S.hojas.length) S = estadoInicial();
+if (S.cur >= S.hojas.length) S.cur = 0;
+let guardarT;
+function guardar() { clearTimeout(guardarT); guardarT = setTimeout(() => { try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch (e) {} }, 250); }
+const H = () => S.hojas[S.cur];
+const ING_H = () => S.hojas[0];
+
+/* ---------- valores ---------- */
+const vDe = x => (x && x.v != null) ? x.v : "";
+const autoNum = v => Number.isInteger(v) ? String(v) : String(+v.toFixed(8));
+function mostrar(x) {
+  const v = vDe(x);
+  if (typeof v === "boolean") return v ? "VERDADERO" : "FALSO";
+  if (typeof v === "number") {
+    if (x && x.pct) return (v * 100).toFixed(x.dec != null ? x.dec : 2) + "%";
+    return x && x.dec != null ? v.toFixed(x.dec) : autoNum(v);
+  }
+  return String(v);
+}
+const decsDe = x => (mostrar(x).replace("%", "").split(".")[1] || "").length;
+const keyOf = v => v === "" || v == null ? "(Vacías)" : typeof v === "number" ? autoNum(v) : typeof v === "boolean" ? (v ? "VERDADERO" : "FALSO") : String(v);
+function tipoOrden(v) { return v === "" || v == null ? 3 : typeof v === "number" ? 0 : typeof v === "boolean" ? 2 : 1; }
+function cmpVal(a, b, asc) {
+  const ta = tipoOrden(a), tb = tipoOrden(b);
+  if (ta === 3 || tb === 3) return ta === tb ? 0 : ta === 3 ? 1 : -1;
+  let r = ta !== tb ? ta - tb : ta === 0 ? a - b : ta === 2 ? (a === b ? 0 : a ? 1 : -1) : COL.compare(a, b);
+  return asc ? r : -r;
+}
+function parseEntrada(t) {
+  const s = String(t).trim();
+  if (s === "") return "";
+  if (/^-?\d+([.,]\d+)?$/.test(s)) return Number(s.replace(",", "."));
+  if (/^verdadero$/i.test(s)) return true;
+  if (/^falso$/i.test(s)) return false;
+  return s;
+}
+
+/* =====================================================================
+   MOTOR DE LA TABLA DINÁMICA (lo usan la hoja y la teoría)
+   ===================================================================== */
+const FNS = ["SUMA", "CONTARA", "CONTAR", "CONTAR.UNICOS", "PROMEDIO", "MAX", "MIN"];
+const COMO = { def: "Predeterminado", fila: "% de fila", col: "% de columna", tot: "% del total general" };
+const redondear = v => +v.toFixed(10);
+function agg(fn, vals) {
+  const nums = vals.filter(x => typeof x === "number"), llenas = vals.filter(x => x !== "" && x != null);
+  const sum = nums.reduce((a, b) => a + b, 0);
+  switch (fn) {
+    case "SUMA": return redondear(sum);
+    case "CONTARA": return llenas.length;
+    case "CONTAR": return nums.length;
+    case "CONTAR.UNICOS": return new Set(llenas.map(keyOf)).size;
+    case "PROMEDIO": return nums.length ? redondear(sum / nums.length) : "#DIV/0!";
+    case "MAX": return nums.length ? Math.max(...nums) : 0;
+    case "MIN": return nums.length ? Math.min(...nums) : 0;
+  }
+  return 0;
+}
+const numO = x => typeof x === "number" ? x : -Infinity;
+/* names: nombres de los campos; recs: filas de datos (arreglos); pv: definición.
+   Devuelve { M } (matriz de celdas {v, t, pvv, pct, err, rk, ck}) o { error } */
+function computePivot(names, recs, pv) {
+  recs = recs.filter(r => (pv.filtros || []).every(f => !(f.ocultos || []).includes(keyOf(r[f.campo]))));
+  const rf = pv.filas[0], cf = pv.cols[0], V = pv.vals;
+  const vn = v => v.fn + " de " + names[v.campo];
+  const A = (v, list) => agg(v.fn, list.map(r => r[v.campo]));
+  function grupos(fld) {
+    const m = new Map();
+    recs.forEach(r => { const k = keyOf(r[fld.campo]); if (!m.has(k)) m.set(k, { k, raw: r[fld.campo], recs: [] }); m.get(k).recs.push(r); });
+    const gs = [...m.values()], j = fld.por ? +String(fld.por).slice(1) : -1;
+    gs.sort((a, b) => {
+      if (j >= 0 && V[j]) { const d = numO(A(V[j], a.recs)) - numO(A(V[j], b.recs)); return (fld.asc ? d : -d) || cmpVal(a.raw, b.raw, true); }
+      return cmpVal(a.raw, b.raw, fld.asc);
+    });
+    gs.forEach(g => g.set = new Set(g.recs));
+    return gs;
+  }
+  function val(v, i, cellRecs, rowRecs, colRecs, extra) {
+    const out = Object.assign({ pvv: i }, extra);
+    if (!cellRecs.length) { out.v = ""; return out; }
+    const base = A(v, cellRecs);
+    if (typeof base !== "number") { out.v = base; out.err = 1; return out; }
+    if (!v.como || v.como === "def") { out.v = base; return out; }
+    const den = A(v, v.como === "fila" ? rowRecs : v.como === "col" ? colRecs : recs);
+    if (typeof den !== "number" || !den) { out.v = "#DIV/0!"; out.err = 1; return out; }
+    out.v = redondear(base / den); out.pct = 1; return out;
+  }
+  const M = [], put = (r, c, cell) => { (M[r] = M[r] || [])[c] = cell; };
+  const Hd = t => ({ v: t, t: "h" });
+  const R = rf ? grupos(rf) : null, C = cf ? grupos(cf) : null;
+  if (!cf) {
+    if (!rf && !V.length) return { M };
+    const c0 = rf ? 1 : 0;
+    if (rf) put(0, 0, Hd(names[rf.campo]));
+    V.forEach((v, i) => put(0, c0 + i, Hd(vn(v))));
+    if (rf) {
+      let r = 1;
+      R.forEach(g => { put(r, 0, { v: g.raw, t: "lab" }); V.forEach((v, i) => put(r, c0 + i, val(v, i, g.recs, g.recs, recs, { t: "d", rk: g.k }))); r++; });
+      if (rf.tot !== false) { put(r, 0, { v: "Suma total", t: "tr" }); V.forEach((v, i) => put(r, c0 + i, val(v, i, recs, recs, recs, { t: "tr" }))); }
+    } else V.forEach((v, i) => put(1, i, val(v, i, recs, recs, recs, { t: "tr" })));
+    return { M };
+  }
+  const nV = Math.max(1, V.length), multi = V.length > 1, totC = cf.tot !== false;
+  const ancho = 1 + C.length * nV + (totC ? nV : 0);
+  if (ancho > COLS) return { error: "La tabla no cabe: quita un valor o cambia el campo de Columnas." };
+  let hr;
+  if (!multi) {
+    put(0, 0, Hd(V[0] ? vn(V[0]) : "")); put(0, 1, Hd(names[cf.campo]));
+    for (let c = 2; c < ancho; c++) put(0, c, Hd(""));
+    put(1, 0, Hd(rf ? names[rf.campo] : ""));
+    C.forEach((g, j) => put(1, 1 + j, Hd(g.raw)));
+    if (totC) put(1, 1 + C.length, Hd("Suma total"));
+    hr = 2;
+  } else {
+    put(0, 0, Hd("")); put(0, 1, Hd(names[cf.campo]));
+    for (let c = 2; c < ancho; c++) put(0, c, Hd(""));
+    put(1, 0, Hd(""));
+    C.forEach((g, j) => V.forEach((v, i) => put(1, 1 + j * nV + i, Hd(i ? "" : g.raw))));
+    if (totC) V.forEach((v, i) => put(1, 1 + C.length * nV + i, Hd("Total " + vn(v))));
+    put(2, 0, Hd(rf ? names[rf.campo] : ""));
+    C.forEach((g, j) => V.forEach((v, i) => put(2, 1 + j * nV + i, Hd(vn(v)))));
+    if (totC) V.forEach((v, i) => put(2, 1 + C.length * nV + i, Hd("")));
+    hr = 3;
+  }
+  const filas = rf ? R.map(g => ({ lab: g.raw, recs: g.recs, k: g.k, t: "d" })) : [{ lab: "", recs, k: "", t: "d" }];
+  if (rf && rf.tot !== false) filas.push({ lab: "Suma total", recs, k: "", t: "tr" });
+  filas.forEach((fd, idx) => {
+    const r = hr + idx;
+    put(r, 0, { v: fd.lab, t: fd.t === "tr" ? "tr" : "lab" });
+    if (!V.length) return;
+    C.forEach((g, j) => { const cel = fd.recs.filter(x => g.set.has(x)); V.forEach((v, i) => put(r, 1 + j * nV + i, val(v, i, cel, fd.recs, g.recs, { t: fd.t, rk: fd.k, ck: g.k }))); });
+    if (totC) V.forEach((v, i) => put(r, 1 + C.length * nV + i, val(v, i, fd.recs, fd.recs, recs, { t: fd.t === "tr" ? "tr" : "tc", rk: fd.k })));
+  });
+  return { M };
+}
+/* lee el intervalo de origen de la hoja Ingresos */
+function fuente(pv) {
+  const g = parseRange(pv.src); if (!g) return { error: "#REF!" };
+  const src = ING_H(), names = [], recs = [];
+  for (let c = g.c1; c <= g.c2; c++) { const t = mostrar(src.rows[g.r1][c]); names.push(t !== "" ? t : "Columna " + colName(c)); }
+  for (let r = g.r1 + 1; r <= g.r2; r++) {
+    const fila = []; for (let c = g.c1; c <= g.c2; c++) fila.push(vDe(src.rows[r][c]));
+    if (fila.some(v => v !== "")) recs.push(fila);
+  }
+  return { g, names, recs };
+}
+function esNumCampo(info, campo) { const r = (info.recs || []).find(x => x[campo] !== ""); return !!r && typeof r[campo] === "number"; }
+/* escribe la tabla dinámica en las celdas de su hoja */
+function recalc(h) {
+  const pv = h.pivot, viejas = {};
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const x = h.rows[r][c]; if (x && x.pvc) { if (x.uf) viejas[r + "," + c] = x; h.rows[r][c] = null; } }
+  const info = fuente(pv);
+  let res = info.error ? { error: info.error } : computePivot(info.names, info.recs, pv);
+  pv.ext = null; pv.msg = res.error || null;
+  if (res.error) { h.rows[0][0] = { v: "#REF!", pvc: 1, err: 1 }; pv.ext = { c2: 0, r2: 0 }; return; }
+  let c2 = -1, r2 = -1;
+  res.M.forEach((fila, r) => { if (!fila || r >= ROWS) return; fila.forEach((cell, c) => {
+    if (!cell || c >= COLS) return;
+    const x = { v: cell.v, pvc: 1 };
+    if (cell.pvv != null) { x.pvv = cell.pvv; const d = pv.vals[cell.pvv] && pv.vals[cell.pvv].dec; if (d != null) x.dec = d; }
+    if (cell.pct) x.pct = 1;
+    if (cell.err) x.err = 1;
+    if (cell.t === "h") x.bg = "#f1f3f4";
+    if (cell.t === "tr") { x.b = 1; x.bg = "#f1f3f4"; }
+    if (cell.t === "tc") x.b = 1;
+    const o = viejas[r + "," + c]; if (o) { x.uf = 1; ["b", "i", "bg", "fc", "al"].forEach(k => { if (o[k] != null) x[k] = o[k]; else if (k !== "b" && k !== "bg") delete x[k]; }); }
+    h.rows[r][c] = x; c2 = Math.max(c2, c); r2 = Math.max(r2, r);
+  }); });
+  if (r2 >= 0) pv.ext = { c2, r2 };
+}
+function recalcAll() { S.hojas.forEach(h => { if (h.pivot) recalc(h); }); }
+
+/* ---------- deshacer (por hoja) ---------- */
+const UNDO = {};
+const U = () => UNDO[H().id] || (UNDO[H().id] = { d: [], r: [] });
+function snap() { const u = U(); u.d.push(JSON.stringify(H())); if (u.d.length > 80) u.d.shift(); u.r.length = 0; }
+function restaurar(deshace) {
+  const u = U(), desde = deshace ? u.d : u.r, hacia = deshace ? u.r : u.d;
+  if (!desde.length) { toast("No hay nada que " + (deshace ? "deshacer." : "rehacer.")); return; }
+  hacia.push(JSON.stringify(H())); S.hojas[S.cur] = JSON.parse(desde.pop());
+  const abierto = latTipo === "pivot"; cerrarLat(); cambio(); if (abierto && H().pivot) editorPivot();
+}
+
+/* ---------- selección ---------- */
+let sel = { c1: 0, r1: 0, c2: 0, r2: 0 }, act = { c: 0, r: 0 }, anc = { c: 0, r: 0 }, arrastra = false;
+function setSel(c, r, extender) {
+  c = Math.max(0, Math.min(COLS - 1, c)); r = Math.max(0, Math.min(ROWS - 1, r));
+  if (!extender) anc = { c, r };
+  act = { c, r };
+  sel = { c1: Math.min(anc.c, c), r1: Math.min(anc.r, r), c2: Math.max(anc.c, c), r2: Math.max(anc.r, r) };
+}
+function selRango(c1, r1, c2, r2) { anc = { c: c1, r: r1 }; act = { c: c2, r: r2 }; sel = { c1: Math.min(c1, c2), r1: Math.min(r1, r2), c2: Math.max(c1, c2), r2: Math.max(r1, r2) }; }
+const unaCelda = () => sel.c1 === sel.c2 && sel.r1 === sel.r2;
+function celda(h, c, r, crear) { let x = h.rows[r][c]; if (!x && crear) x = h.rows[r][c] = { v: "" }; return x; }
+const esPvc = (h, c, r) => { const x = h.rows[r] && h.rows[r][c]; return !!(x && x.pvc); };
+const AVISO_PV = "Esta celda es parte de la tabla dinámica y se calcula sola. Para cambiarla, corrige el dato en la hoja Ingresos o usa el editor (botón Editar).";
+
+/* ===================== RENDER ===================== */
+const grid = $("grid"), wrap = $("wrap");
+let tdMap = [], ZOOM = 1, editing = null;
+function render() {
+  const h = H();
+  document.body.classList.toggle("sin-lineas", !S.lineas);
+  let html = '<colgroup><col style="width:46px">' + h.w.map(w => '<col style="width:' + w + 'px">').join("") + "</colgroup>";
+  html += '<thead><tr><th class="esq" data-esq="1"></th>';
+  for (let c = 0; c < COLS; c++) html += '<th data-c="' + c + '" class="' + (c >= sel.c1 && c <= sel.c2 ? "hl" : "") + '">' + colName(c) + "</th>";
+  html += "</tr></thead><tbody>";
+  for (let r = 0; r < ROWS; r++) {
+    const fz = r < h.frozen;
+    html += '<tr data-r="' + r + '" class="' + (fz ? "fz" : "") + (r === h.frozen - 1 ? " fzl" : "") + '"><th data-r="' + r + '" class="' + (r >= sel.r1 && r <= sel.r2 ? "hl" : "") + '">' + (r + 1) + "</th>";
+    for (let c = 0; c < COLS; c++) {
+      const x = h.rows[r][c]; let st = "", cls = [];
+      const v = vDe(x);
+      if (x && x.bg) st += "background-color:" + x.bg + ";";
+      if (x && x.fc) st += "color:" + x.fc + ";";
+      if (x && x.b) st += "font-weight:700;";
+      if (x && x.i) st += "font-style:italic;";
+      let al = x && x.al; if (!al) al = typeof v === "number" ? "right" : typeof v === "boolean" ? "center" : "left";
+      st += "text-align:" + al + ";";
+      if (c >= sel.c1 && c <= sel.c2 && r >= sel.r1 && r <= sel.r2 && !unaCelda()) cls.push("inr");
+      if (x && x.err) cls.push("err");
+      html += '<td data-c="' + c + '" data-r="' + r + '" class="' + cls.join(" ") + '" style="' + st + '">' + esc(mostrar(x)) + "</td>";
+    }
+    html += "</tr>";
+  }
+  grid.innerHTML = html + "</tbody>";
+  tdMap = [];
+  grid.querySelectorAll("td").forEach(td => { const r = +td.dataset.r; (tdMap[r] = tdMap[r] || [])[+td.dataset.c] = td; });
+  let top = grid.tHead.offsetHeight;
+  grid.querySelectorAll("tr.fz").forEach(tr => { [...tr.children].forEach(c => c.style.top = top + "px"); top += tr.offsetHeight; });
+  const a = tdMap[sel.r1] && tdMap[sel.r1][sel.c1], b = tdMap[sel.r2] && tdMap[sel.r2][sel.c2];
+  const box = $("selbox");
+  if (a && b) { box.hidden = false; box.style.left = a.offsetLeft - 1 + "px"; box.style.top = a.offsetTop - 1 + "px"; box.style.width = b.offsetLeft + b.offsetWidth - a.offsetLeft + 1 + "px"; box.style.height = b.offsetTop + b.offsetHeight - a.offsetTop + 1 + "px"; }
+  else box.hidden = true;
+  $("nombre").textContent = unaCelda() ? addr(act.c, act.r) : rangoTxt(sel);
+  if (document.activeElement !== $("fbar")) $("fbar").value = mostrar(h.rows[act.r][act.c]);
+  // botón «Editar» de la tabla dinámica
+  const pe = $("pvEdit");
+  if (h.pivot && latTipo !== "pivot" && ((act.c === 0 && act.r === 0) || esPvc(h, act.c, act.r))) {
+    const rr = h.pivot.ext ? Math.min(ROWS - 1, h.pivot.ext.r2) : 0, td = tdMap[rr][0];
+    pe.hidden = false; pe.style.left = td.offsetLeft + 4 + "px"; pe.style.top = td.offsetTop + td.offsetHeight + 6 + "px";
+  } else pe.hidden = true;
+  pestanas(); dibujarCharts();
+}
+function pestanas() {
+  $("pest").innerHTML = '<button class="mas" title="Agregar hoja">' + ico("mas") + '</button><button class="mas" title="Todas las hojas">' + ico("lista") + "</button>" +
+    S.hojas.map((h, i) => '<button class="tab' + (i === S.cur ? " on" : "") + '" data-h="' + i + '">' + esc(h.nombre) + (i === S.cur ? '<span class="tcar" data-tm="' + i + '" title="Opciones de la hoja">' + svgI("flecha") + "</span>" : "") + "</button>").join("");
+}
+function irHoja(i) { if (editing) commit(); S.cur = i; cerrarLat(); cerrarFlot(); setSel(0, 0); guardar(); cambio(); wrap.scrollTop = 0; wrap.scrollLeft = 0; }
+$("pest").addEventListener("click", e => {
+  const tm = e.target.closest("[data-tm]");
+  if (tm) { e.stopPropagation(); menuPestana(tm); return; }
+  const t = e.target.closest(".tab");
+  if (t) { if (+t.dataset.h !== S.cur) irHoja(+t.dataset.h); return; }
+  if (e.target.closest(".mas")) toast("En Google Sheets el botón + agrega una hoja vacía. Las tablas dinámicas crean su propia hoja: Insertar → Tabla dinámica.");
+});
+function menuPestana(boton) {
+  cerrarMenus();
+  const h = H();
+  const items = [
+    { t: "Borrar", ic: "basura", f: () => {
+      if (!h.pivot) { toast("No borres la hoja Ingresos: ahí están los datos que usan las tablas dinámicas."); return; }
+      if (!confirm("¿Borrar la hoja «" + h.nombre + "»?")) return;
+      S.hojas.splice(S.cur, 1); delete UNDO[h.id]; irHoja(0);
+    } },
+    { t: "Duplicar", dis: true },
+    { t: "Cambiar nombre", ic: "lapiz", f: () => { const n = prompt("Nuevo nombre de la hoja:", h.nombre); if (n && n.trim()) { h.nombre = n.trim().slice(0, 40); guardar(); render(); } } }
+  ];
+  const r = boton.getBoundingClientRect(), hr = $("hoja").getBoundingClientRect();
+  const m = construirMenu(items, 0, (r.left - hr.left) / ZOOM, 0);
+  m.style.top = Math.max(0, (r.top - hr.top) / ZOOM - m.offsetHeight - 4) + "px";
+}
+function verCelda(c, r) {
+  const td = tdMap[r] && tdMap[r][c]; if (!td) return;
+  const fijo = grid.tHead.offsetHeight + [...grid.querySelectorAll("tr.fz")].reduce((s, tr) => s + tr.offsetHeight, 0);
+  if (r >= H().frozen) {
+    if (td.offsetTop < wrap.scrollTop + fijo) wrap.scrollTop = td.offsetTop - fijo;
+    else if (td.offsetTop + td.offsetHeight > wrap.scrollTop + wrap.clientHeight) wrap.scrollTop = td.offsetTop + td.offsetHeight - wrap.clientHeight + 4;
+  }
+  if (td.offsetLeft < wrap.scrollLeft + 46) wrap.scrollLeft = td.offsetLeft - 46;
+  else if (td.offsetLeft + td.offsetWidth > wrap.scrollLeft + wrap.clientWidth) wrap.scrollLeft = td.offsetLeft + td.offsetWidth - wrap.clientWidth + 4;
+}
+
+/* ===================== RATÓN EN LA CUADRÍCULA ===================== */
+grid.addEventListener("mousedown", e => {
+  if (e.button !== 0) return;
+  const th = e.target.closest("th");
+  if (editing) commit();
+  cerrarFlot();
+  if (th) {
+    e.preventDefault();
+    if (th.dataset.esq) selRango(0, 0, COLS - 1, ROWS - 1);
+    else if (th.dataset.c != null) { const c = +th.dataset.c; if (e.shiftKey) { anc = { c: anc.c, r: 0 }; setSel(c, ROWS - 1, true); } else selRango(c, 0, c, ROWS - 1); }
+    else if (th.dataset.r != null) { const r = +th.dataset.r; if (e.shiftKey) { anc = { c: 0, r: anc.r }; setSel(COLS - 1, r, true); } else selRango(0, r, COLS - 1, r); }
+    render(); revisar(); return;
+  }
+  const td = e.target.closest("td"); if (!td) return;
+  e.preventDefault();
+  setSel(+td.dataset.c, +td.dataset.r, e.shiftKey); arrastra = true; render(); revisar();
+});
+grid.addEventListener("mouseover", e => {
+  if (!arrastra) return; const td = e.target.closest("td"); if (!td) return;
+  const c = +td.dataset.c, r = +td.dataset.r; if (c === act.c && r === act.r) return;
+  setSel(c, r, true); render();
+});
+document.addEventListener("mouseup", () => { if (arrastra) { arrastra = false; revisar(); } });
+grid.addEventListener("dblclick", e => { const td = e.target.closest("td"); if (!td) return; iniciarEdicion(mostrar(H().rows[+td.dataset.r][+td.dataset.c])); });
+$("pvEdit").addEventListener("mousedown", e => e.stopPropagation());
+$("pvEdit").addEventListener("click", e => { e.stopPropagation(); editorPivot(); render(); });
+
+/* ===================== EDICIÓN ===================== */
+const editor = $("editor");
+function iniciarEdicion(texto) {
+  if (esPvc(H(), act.c, act.r)) { toast(AVISO_PV); return; }
+  const td = tdMap[act.r] && tdMap[act.r][act.c]; if (!td) return;
+  selRango(act.c, act.r, act.c, act.r); render();
+  const td2 = tdMap[act.r][act.c];
+  editing = { c: act.c, r: act.r };
+  editor.hidden = false; editor.value = texto;
+  editor.style.left = td2.offsetLeft - 1 + "px"; editor.style.top = td2.offsetTop - 1 + "px";
+  editor.style.minWidth = td2.offsetWidth + 2 + "px"; editor.style.height = td2.offsetHeight + 2 + "px"; editor.style.width = Math.max(td2.offsetWidth + 2, texto.length * 8 + 14) + "px";
+  editor.focus(); editor.setSelectionRange(editor.value.length, editor.value.length);
+}
+editor.addEventListener("input", () => { editor.style.width = Math.max(parseFloat(editor.style.minWidth), editor.value.length * 8 + 14) + "px"; $("fbar").value = editor.value; });
+function guardarValor(c, r, texto) {
+  const h = H(); const t = String(texto);
+  if (esPvc(h, c, r)) { toast(AVISO_PV); return; }
+  if (t.trim().startsWith("=")) toast("Hoy no hacen falta fórmulas: la tabla dinámica calcula sola. Lo guardé como texto.");
+  snap();
+  const x = celda(h, c, r, true);
+  x.v = t.trim().startsWith("=") ? t : parseEntrada(t);
+}
+function commit(mover) {
+  if (!editing) return;
+  const { c, r } = editing; editing = null; editor.hidden = true;
+  guardarValor(c, r, editor.value);
+  if (mover === "abajo") setSel(c, Math.min(ROWS - 1, r + 1));
+  else if (mover === "derecha") setSel(Math.min(COLS - 1, c + 1), r);
+  cambio(); if (mover) verCelda(act.c, act.r);
+}
+function cancelar() { editing = null; editor.hidden = true; render(); }
+editor.addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); commit("abajo"); }
+  else if (e.key === "Tab") { e.preventDefault(); commit("derecha"); }
+  else if (e.key === "Escape") { e.preventDefault(); cancelar(); }
+});
+editor.addEventListener("blur", () => { if (editing) commit(); });
+$("fbar").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); guardarValor(act.c, act.r, $("fbar").value); $("fbar").blur(); setSel(act.c, Math.min(ROWS - 1, act.r + 1)); cambio(); }
+  else if (e.key === "Escape") { $("fbar").blur(); render(); }
+});
+
+/* ===================== TECLADO ===================== */
+let clip = null;
+document.addEventListener("keydown", e => {
+  if (!$("intro").hidden) return;
+  if (e.target.closest("input, select, textarea")) return;
+  if (document.querySelector(".modal-fondo")) return;
+  const h = H(), k = e.key, ctrl = e.ctrlKey || e.metaKey;
+  if (ctrl && k.toLowerCase() === "z") { e.preventDefault(); restaurar(true); return; }
+  if (ctrl && k.toLowerCase() === "y") { e.preventDefault(); restaurar(false); return; }
+  if (ctrl && k.toLowerCase() === "c") { e.preventDefault(); copiar(); return; }
+  if (ctrl && k.toLowerCase() === "v") { e.preventDefault(); pegar(); return; }
+  const chartSel = h.charts.find(ch => ch.id === chartOn);
+  if (chartSel && (k === "Delete" || k === "Backspace")) { e.preventDefault(); borrarChart(chartSel.id); return; }
+  const mov = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[k];
+  if (mov) { e.preventDefault(); cerrarFlot(); setSel(act.c + mov[0], act.r + mov[1], e.shiftKey); render(); verCelda(act.c, act.r); revisar(); return; }
+  const x = h.rows[act.r][act.c];
+  if (k === "Enter") { e.preventDefault(); iniciarEdicion(mostrar(x)); return; }
+  if (k === "Tab") { e.preventDefault(); setSel(act.c + (e.shiftKey ? -1 : 1), act.r); render(); return; }
+  if (k === "Delete" || k === "Backspace") { e.preventDefault(); borrarSel(); return; }
+  if (k.length === 1 && !ctrl && !e.altKey) { e.preventDefault(); iniciarEdicion(k); }
+});
+function borrarSel() {
+  const h = H(); snap(); let pv = false;
+  for (let r = sel.r1; r <= sel.r2; r++) for (let c = sel.c1; c <= sel.c2; c++) { const x = h.rows[r][c]; if (!x) continue; if (x.pvc) { pv = true; continue; } x.v = ""; }
+  if (pv) toast("Las celdas de la tabla dinámica no se borran a mano. Para quitarla, borra su hoja (flechita de la pestaña → Borrar).");
+  cambio();
+}
+function copiar() {
+  const h = H(), datos = [];
+  for (let r = sel.r1; r <= sel.r2; r++) { const f = []; for (let c = sel.c1; c <= sel.c2; c++) { const x = h.rows[r][c]; f.push(x ? { v: x.v, dec: x.dec, pct: x.pct, b: x.b, bg: x.bg } : null); } datos.push(f); }
+  clip = datos; toast("Copiado. Selecciona dónde pegar y usa Ctrl+V.");
+}
+function pegar() {
+  if (!clip) { toast("Primero copia algo con Ctrl+C."); return; }
+  const h = H(); snap(); let pv = false;
+  clip.forEach((f, i) => f.forEach((x, j) => { const r = act.r + i, c = act.c + j; if (r >= ROWS || c >= COLS) return; if (esPvc(h, c, r)) { pv = true; return; } h.rows[r][c] = x ? JSON.parse(JSON.stringify(x)) : null; }));
+  if (pv) toast(AVISO_PV);
+  cambio();
+}
+function ultimaFila(h, c1, c2) { for (let r = ROWS - 1; r >= 0; r--) for (let c = c1; c <= c2; c++) if (mostrar(h.rows[r][c]) !== "") return r; return 0; }
+function region(h, c, r) {
+  const lleno = (cc, rr) => cc >= 0 && rr >= 0 && cc < COLS && rr < ROWS && mostrar(h.rows[rr][cc]) !== "";
+  const g = { c1: c, c2: c, r1: r, r2: r }; let crece = true;
+  while (crece) {
+    crece = false;
+    for (let cc = g.c1 - 1; cc <= g.c2 + 1; cc++) { if (lleno(cc, g.r1 - 1)) { g.r1--; crece = true; break; } }
+    for (let cc = g.c1 - 1; cc <= g.c2 + 1; cc++) { if (lleno(cc, g.r2 + 1)) { g.r2++; crece = true; break; } }
+    for (let rr = g.r1; rr <= g.r2; rr++) { if (lleno(g.c1 - 1, rr)) { g.c1--; crece = true; break; } }
+    for (let rr = g.r1; rr <= g.r2; rr++) { if (lleno(g.c2 + 1, rr)) { g.c2++; crece = true; break; } }
+  }
+  return g;
+}
+function cerrarFlot() { document.querySelectorAll(".flot-g").forEach(m => m.remove()); }
+
+/* ===================== PANEL LATERAL ===================== */
+const lat = $("lat");
+let latTipo = null;
+function cerrarLat() { lat.hidden = true; lat.innerHTML = ""; latTipo = null; }
+function abrirLat(html, tipo) { cerrarFlot(); lat.innerHTML = html; lat.hidden = false; latTipo = tipo; pintarIconos(lat); lat.querySelector("[data-cerrar]").onclick = () => { cerrarLat(); chartOn = null; render(); }; }
+
+/* ===================== CREAR TABLA DINÁMICA ===================== */
+function leerIntervalo(txt) {
+  const m = /^\s*(?:'?([^'!]+)'?!)?(.*)$/.exec(String(txt || ""));
+  if (m[1] && norm(m[1]) !== "ingresos") return { mal: "Los datos están en la hoja <b>Ingresos</b>. Escribe, por ejemplo, Ingresos!A1:H41." };
+  const g = parseRange(m[2]);
+  if (!g) return { mal: "Intervalo no válido. Ejemplo: <b>Ingresos!A1:H41</b>." };
+  if (g.r2 <= g.r1) return { mal: "El intervalo necesita al menos dos filas: los títulos y los datos." };
+  return { g };
+}
+function crearPivotDialog() {
+  if (editing) commit();
+  const h0 = ING_H();
+  let g;
+  if (H() === h0) g = unaCelda() ? region(h0, act.c, act.r) : { ...sel, r2: Math.min(sel.r2, Math.max(sel.r1, ultimaFila(h0, sel.c1, sel.c2))) };
+  else g = region(h0, 0, 0);
+  const vacio = g.c1 === g.c2 && g.r1 === g.r2 && mostrar(h0.rows[g.r1][g.c1]) === "";
+  const fondo = document.createElement("div"); fondo.className = "modal-fondo";
+  fondo.innerHTML = '<div class="modal"><h3>Crear tabla dinámica</h3>' +
+    '<div class="msec">Datos</div><label style="display:block;margin:0 0 4px;font-size:12px;color:#444746">Intervalo de datos</label><input type="text" id="cpRango" autocomplete="off">' +
+    '<div class="msec">Insertar en</div><label><input type="radio" name="cpDonde" value="nueva" checked> Hoja nueva</label><label><input type="radio" name="cpDonde" value="existente"> Hoja existente</label>' +
+    '<div class="mal" id="cpMal"></div><div class="acc"><button id="cpCanc">Cancelar</button><button class="ok" id="cpOk">Crear</button></div></div>';
+  $("hoja").appendChild(fondo);
+  $("cpRango").value = vacio ? "" : "Ingresos!" + rangoTxt(g);
+  const crear = () => {
+    const r = leerIntervalo($("cpRango").value);
+    if (r.mal) { $("cpMal").innerHTML = r.mal; return; }
+    if (fondo.querySelector("input[name=cpDonde]:checked").value !== "nueva") { $("cpMal").innerHTML = "En esta práctica, elige <b>Hoja nueva</b>: así la tabla no tapa tus datos."; return; }
+    fondo.remove();
+    S.nPiv = (S.nPiv || 0) + 1;
+    const nueva = hojaPivot(S.nPiv, rangoTxt(r.g));
+    S.hojas.push(nueva); S.cur = S.hojas.length - 1;
+    cerrarLat(); setSel(0, 0); cambio(); editorPivot(); render();
+    toast("Se creó la hoja «" + nueva.nombre + "». Ármala con el editor de la derecha.");
+  };
+  $("cpCanc").onclick = () => fondo.remove();
+  $("cpOk").onclick = crear;
+  $("cpRango").onkeydown = ev => { if (ev.key === "Enter") crear(); if (ev.key === "Escape") fondo.remove(); };
+  $("cpRango").focus(); $("cpRango").select();
+}
+
+/* ===================== EDITOR DE TABLAS DINÁMICAS ===================== */
+const ZONAS = [["filas", "Filas"], ["cols", "Columnas"], ["vals", "Valores"], ["filtros", "Filtros"]];
+function editorPivot() {
+  const h = H(), pv = h.pivot; if (!pv) return;
+  const sc = latTipo === "pivot" ? lat.scrollTop : 0;
+  const info = fuente(pv), names = info.names || [];
+  const nom = c => esc(names[c] != null ? names[c] : "?");
+  const vn = v => v.fn + " de " + nom(v.campo);
+  let html = '<h3>Editor de tablas dinámicas <button data-cerrar title="Cerrar"><i data-ic="cerrar"></i></button></h3>' +
+    '<label for="pvRango">Intervalo de datos</label><div class="pvrango">' + ico("intervalo") + '<input id="pvRango" autocomplete="off"></div><div class="mal" id="pvMal">' + (pv.msg ? esc(pv.msg) : "") + "</div>";
+  ZONAS.forEach(([k, tit]) => {
+    html += '<div class="pvsec"><div class="pvh"><b>' + tit + '</b><button class="pvadd" data-add="' + k + '">Agregar ' + ico("mas") + "</button></div>";
+    pv[k].forEach((it, i) => {
+      html += '<div class="pvcard"><div class="pvct"><b>' + nom(it.campo) + '</b><button data-del="' + k + "," + i + '" title="Quitar">' + ico("cerrar") + "</button></div>";
+      if (k === "filas" || k === "cols") {
+        html += '<div class="pvdos"><div><small>Orden</small><select data-set="' + k + "," + i + ',asc"><option value="1">Ascendente</option><option value="0">Descendente</option></select></div>' +
+          '<div><small>Ordenar por</small><select data-set="' + k + "," + i + ',por"><option value="">' + nom(it.campo) + "</option>" + pv.vals.map((v, j) => '<option value="v' + j + '">' + vn(v) + "</option>").join("") + "</select></div></div>" +
+          '<label class="pvchk"><input type="checkbox" data-set="' + k + "," + i + ',tot"' + (it.tot !== false ? " checked" : "") + "> Mostrar totales</label>";
+      } else if (k === "vals") {
+        html += '<div class="pvdos"><div><small>Resumir por</small><select data-set="vals,' + i + ',fn">' + FNS.map(f => '<option value="' + f + '">' + f + "</option>").join("") + "</select></div>" +
+          '<div><small>Mostrar como</small><select data-set="vals,' + i + ',como">' + Object.entries(COMO).map(([c, t]) => '<option value="' + c + '">' + t + "</option>").join("") + "</select></div></div>";
+      } else {
+        const tot = new Set((info.recs || []).map(r => keyOf(r[it.campo]))).size, oc = (it.ocultos || []).length;
+        const est = !oc ? "Mostrando todos los elementos" : "Mostrando " + (tot - oc) + (tot - oc === 1 ? " elemento" : " elementos");
+        html += '<small>Estado</small><button class="pvest" data-est="' + i + '"><span>' + est + "</span>" + ico("flecha") + "</button>";
+      }
+      html += "</div>";
+    });
+    html += "</div>";
+  });
+  abrirLat(html, "pivot");
+  lat.scrollTop = sc;
+  $("pvRango").value = "Ingresos!" + pv.src;
+  lat.querySelectorAll("select[data-set]").forEach(s => { const [k, i, p] = s.dataset.set.split(","), it = pv[k][+i]; s.value = p === "asc" ? (it.asc ? "1" : "0") : p === "por" ? (it.por || "") : p === "como" ? (it.como || "def") : it[p]; });
+  $("pvRango").onchange = () => {
+    const r = leerIntervalo($("pvRango").value);
+    if (r.mal) { $("pvMal").innerHTML = r.mal; return; }
+    snap(); pv.src = rangoTxt(r.g);
+    const n = r.g.c2 - r.g.c1 + 1;
+    ZONAS.forEach(([k]) => pv[k] = pv[k].filter(it => it.campo < n));
+    ["filas", "cols"].forEach(k => pv[k].forEach(it => { if (it.por && +it.por.slice(1) >= pv.vals.length) it.por = null; }));
+    cambio(); editorPivot();
+  };
+  lat.querySelectorAll("[data-add]").forEach(b => b.onclick = ev => { ev.stopPropagation(); menuCampos(b, b.dataset.add, names, info); });
+  lat.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    const [k, i] = b.dataset.del.split(","); snap(); pv[k].splice(+i, 1);
+    if (k === "vals") ["filas", "cols"].forEach(z => pv[z].forEach(it => { if (!it.por) return; const j = +it.por.slice(1); if (j === +i) it.por = null; else if (j > +i) it.por = "v" + (j - 1); }));
+    cambio(); editorPivot();
+  });
+  lat.querySelectorAll("[data-set]").forEach(el => el.onchange = () => {
+    const [k, i, p] = el.dataset.set.split(","), it = pv[k][+i]; snap();
+    if (p === "asc") it.asc = el.value === "1";
+    else if (p === "tot") it.tot = el.checked;
+    else if (p === "por") it.por = el.value || null;
+    else { it[p] = el.value; if (p === "fn") delete it.dec; }
+    cambio(); editorPivot();
+  });
+  lat.querySelectorAll("[data-est]").forEach(b => b.onclick = ev => { ev.stopPropagation(); popFiltro(b, pv.filtros[+b.dataset.est], info); });
+}
+function menuCampos(boton, k, names, info) {
+  const items = names.map((n, c) => ({ t: esc(n), f: () => agregarCampo(k, c, info) }));
+  if (k === "vals") items.push("-", { t: "Campo calculado", dis: NO("Eso usa fórmulas: hoy no hace falta.") });
+  const r = boton.getBoundingClientRect(), hr = $("hoja").getBoundingClientRect();
+  cerrarMenus();
+  const m = construirMenu(items, 0, (r.right - hr.left) / ZOOM - 250, (r.bottom - hr.top + 2) / ZOOM);
+  const hh = hr.height / ZOOM; if (m.offsetTop + m.offsetHeight > hh) m.style.top = Math.max(0, hh - m.offsetHeight - 6) + "px";
+}
+function agregarCampo(k, c, info) {
+  const pv = H().pivot;
+  if ((k === "filas" || k === "cols") && pv[k].length >= 1) { toast("En esta práctica cabe un campo en " + (k === "filas" ? "Filas" : "Columnas") + ". Quita el que está (con la X) para cambiarlo."); return; }
+  if (k === "filtros" && pv.filtros.some(f => f.campo === c)) { toast("Ese campo ya está en Filtros."); return; }
+  snap();
+  if (k === "filas" || k === "cols") pv[k].push({ campo: c, asc: true, por: null, tot: true });
+  else if (k === "vals") pv.vals.push({ campo: c, fn: esNumCampo(info, c) ? "SUMA" : "CONTARA", como: "def" });
+  else pv.filtros.push({ campo: c, ocultos: [] });
+  cambio(); editorPivot();
+}
+function popFiltro(boton, f, info) {
+  cerrarFlot();
+  const vals = [...new Set((info.recs || []).map(r => keyOf(r[f.campo])))].sort((a, b) => a === "(Vacías)" ? 1 : b === "(Vacías)" ? -1 : COL.compare(a, b));
+  const ocultos = new Set(f.ocultos || []);
+  const pop = document.createElement("div"); pop.className = "flot-g fpop";
+  pop.innerHTML = '<div class="fsec"><b style="cursor:default">Filtrar por valores</b><div><div class="flinks"><a data-l="todo">Seleccionar todo</a> · <a data-l="borrar">Borrar</a></div><div class="flist">' +
+    vals.map(v => '<label><input type="checkbox" value="' + esc(v) + '"' + (ocultos.has(v) ? "" : " checked") + "> " + esc(v) + "</label>").join("") + "</div></div></div>" +
+    '<div class="facc"><button class="canc">Cancelar</button><button class="ok">Aceptar</button></div>';
+  pop.addEventListener("mousedown", ev => ev.stopPropagation());
+  pop.querySelector("[data-l=todo]").onclick = () => pop.querySelectorAll(".flist input").forEach(i => i.checked = true);
+  pop.querySelector("[data-l=borrar]").onclick = () => pop.querySelectorAll(".flist input").forEach(i => i.checked = false);
+  pop.querySelector(".canc").onclick = cerrarFlot;
+  pop.querySelector(".ok").onclick = () => {
+    const oc = [...pop.querySelectorAll(".flist input")].filter(i => !i.checked).map(i => i.value);
+    if (oc.length === vals.length) { toast("Dejaste todo sin marcar: la tabla quedaría vacía. Marca al menos un valor."); return; }
+    snap(); f.ocultos = oc; cerrarFlot(); cambio(); editorPivot();
+  };
+  lat.appendChild(pop);
+  pop.style.left = Math.max(4, Math.min(boton.offsetLeft, lat.clientWidth - pop.offsetWidth - 4)) + "px";
+  pop.style.top = boton.offsetTop + boton.offsetHeight + 4 + "px";
+}
+
+/* ===================== GRÁFICOS ===================== */
+const PAL = ["#4285f4", "#ea4335", "#fbbc04", "#34a853", "#ff6d01", "#46bdc6", "#7baaf7", "#f07b72", "#fcd04f", "#71c287"];
+function escala(min, max, cero) {
+  if (cero) { min = Math.min(0, min); max = Math.max(0, max); }
+  if (min === max) { max += 1; if (!cero) min -= 1; }
+  const raw = (max - min) / 5, p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * p).find(s => s >= raw);
+  return { a: Math.floor(min / step + 1e-9) * step, b: Math.ceil(max / step - 1e-9) * step, step };
+}
+const fmtN = n => String(+n.toFixed(2));
+function svgGrafico(tipo, labels, series, titulo, W, H2, anim) {
+  let s = '<svg viewBox="0 0 ' + W + " " + H2 + '" width="' + W + '" height="' + H2 + '" class="graf' + (anim ? " anim" : "") + '"><rect width="' + W + '" height="' + H2 + '" fill="#fff"/>';
+  s += '<text x="' + W / 2 + '" y="24" text-anchor="middle" class="gt">' + esc(titulo || "") + "</text>";
+  if (!series.length || !labels.length) return s + '<text x="' + W / 2 + '" y="' + H2 / 2 + '" text-anchor="middle">No hay datos numéricos en el intervalo</text></svg>';
+  if (tipo === "circular") {
+    const d = series[0].datos.map(v => Math.max(0, +v || 0)), tot = d.reduce((a, b) => a + b, 0) || 1;
+    const cx = W * .34, cy = H2 / 2 + 14, R = Math.min(W * .26, H2 / 2 - 36); let ang = -Math.PI / 2;
+    d.forEach((v, i) => {
+      const a2 = ang + v / tot * Math.PI * 2, large = a2 - ang > Math.PI ? 1 : 0;
+      const p = v >= tot ? '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '"' : '<path d="M' + cx + " " + cy + " L" + (cx + R * Math.cos(ang)) + " " + (cy + R * Math.sin(ang)) + " A" + R + " " + R + " 0 " + large + " 1 " + (cx + R * Math.cos(a2)) + " " + (cy + R * Math.sin(a2)) + 'Z"';
+      s += p + ' fill="' + PAL[i % PAL.length] + '" stroke="#fff" stroke-width="1.5" class="gl-tajada" style="animation-delay:' + i * .09 + 's"/>';
+      ang = a2;
+    });
+    const lx = W * .66; labels.slice(0, 12).forEach((l, i) => { const y = 54 + i * 17; s += '<rect x="' + lx + '" y="' + (y - 9) + '" width="10" height="10" rx="2" fill="' + PAL[i % PAL.length] + '"/><text x="' + (lx + 15) + '" y="' + y + '">' + esc(l) + " · " + Math.round(d[i] / tot * 100) + "%</text>"; });
+    return s + "</svg>";
+  }
+  const L = 48, Rm = 16, T = series.length > 1 ? 56 : 44, B = 36, pw = W - L - Rm, ph = H2 - T - B;
+  const todos = series.flatMap(x => x.datos.filter(v => typeof v === "number"));
+  const e = escala(Math.min(...todos), Math.max(...todos), tipo === "columnas");
+  const Y = v => T + ph - (v - e.a) / (e.b - e.a) * ph;
+  for (let t = e.a; t <= e.b + e.step / 2; t += e.step) s += '<line x1="' + L + '" x2="' + (W - Rm) + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="' + (Math.abs(t) < 1e-9 ? "#9aa0a6" : "#e0e0e0") + '"/><text x="' + (L - 6) + '" y="' + (Y(t) + 4) + '" text-anchor="end">' + fmtN(t) + "</text>";
+  const n = labels.length, bw = pw / n, cada = Math.ceil(n / 12);
+  labels.forEach((l, i) => { if (i % cada === 0) s += '<text x="' + (L + bw * i + bw / 2) + '" y="' + (H2 - B + 18) + '" text-anchor="middle">' + esc(l) + "</text>"; });
+  if (series.length > 1) series.forEach((x, k) => { s += '<rect x="' + (L + k * 120) + '" y="34" width="10" height="10" rx="2" fill="' + PAL[k % PAL.length] + '"/><text x="' + (L + k * 120 + 15) + '" y="43">' + esc(x.nombre) + "</text>"; });
+  series.forEach((x, k) => {
+    const col = PAL[k % PAL.length];
+    if (tipo === "columnas") {
+      const gw = bw * .7, w1 = gw / series.length;
+      x.datos.forEach((v, i) => { if (typeof v !== "number") return; const y0 = Y(Math.max(0, e.a)), y1 = Y(v); s += '<rect class="gl-bar" style="animation-delay:' + i * .05 + 's" x="' + (L + bw * i + (bw - gw) / 2 + w1 * k) + '" y="' + Math.min(y0, y1) + '" width="' + Math.max(1, w1 - 2) + '" height="' + Math.abs(y0 - y1) + '" fill="' + col + '"/>'; });
+    } else {
+      const pts = x.datos.map((v, i) => typeof v === "number" ? [L + bw * i + bw / 2, Y(v)] : null).filter(Boolean);
+      s += '<path class="gl-linea" pathLength="1" d="' + pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ") + '" fill="none" stroke="' + col + '" stroke-width="2.5" stroke-linejoin="round"/>';
+      pts.forEach((p, i) => s += '<circle class="gl-pt" style="animation-delay:' + (.2 + i * 1.2 / pts.length) + 's" cx="' + p[0] + '" cy="' + p[1] + '" r="3.5" fill="' + col + '"/>');
+    }
+  });
+  return s + "</svg>";
+}
+function datosGrafico(h, g) {
+  if (!g) return { labels: [], series: [], titulo: "" };
+  const cLab = g.c1, cSer = g.c2 > g.c1 ? Array.from({ length: g.c2 - g.c1 }, (_, i) => g.c1 + 1 + i) : [g.c1];
+  const conLab = g.c2 > g.c1;
+  const enc = cSer.some(c => { const v = vDe(h.rows[g.r1][c]); return v !== "" && typeof v !== "number"; });
+  const r0 = enc ? g.r1 + 1 : g.r1, filas = [];
+  for (let r = r0; r <= g.r2; r++) { if (cSer.every(c => mostrar(h.rows[r][c]) === "") && (!conLab || mostrar(h.rows[r][cLab]) === "")) continue; filas.push(r); }
+  const labels = filas.map((r, i) => conLab ? mostrar(h.rows[r][cLab]) : String(i + 1));
+  const series = cSer.map((c, k) => ({ nombre: enc ? mostrar(h.rows[g.r1][c]) : "Serie " + (k + 1), datos: filas.map(r => { const v = vDe(h.rows[r][c]); return typeof v === "number" ? v : null; }) })).filter(x => x.datos.some(v => v !== null));
+  const titulo = series.length === 1 && enc ? series[0].nombre + (conLab ? " frente a " + mostrar(h.rows[g.r1][cLab]) : "") : "";
+  return { labels, series, titulo };
+}
+let chartOn = null, animarChart = null;
+function dibujarCharts() {
+  const h = H(), cont = $("charts");
+  cont.innerHTML = h.charts.map(ch => { const d = datosGrafico(h, parseRange(ch.rango)); return '<div class="chart' + (ch.id === chartOn ? " on" : "") + '" data-ch="' + ch.id + '" style="left:' + ch.x + "px;top:" + ch.y + 'px">' + svgGrafico(ch.tipo, d.labels, d.series, ch.titulo != null ? ch.titulo : d.titulo, 460, 280, ch.id === animarChart) + '<button class="kebab" data-keb="' + ch.id + '" title="Más opciones">' + ico("kebab") + "</button></div>"; }).join("");
+  animarChart = null;
+}
+function insertarGrafico() {
+  const h = H();
+  const g = unaCelda() ? region(h, act.c, act.r) : { ...sel, r2: Math.min(sel.r2, Math.max(sel.r1, ultimaFila(h, sel.c1, sel.c2))), c2: Math.min(sel.c2, COLS - 1) };
+  if (g.r2 <= g.r1 && g.c1 === g.c2) { toast("Selecciona los datos del gráfico (por ejemplo A1:B5) y vuelve a Insertar → Gráfico."); return; }
+  snap();
+  const id = Date.now();
+  const td = tdMap[g.r1] && tdMap[g.r1][Math.min(COLS - 1, g.c2 + 1)];
+  const ch = { id, tipo: "columnas", rango: rangoTxt(g), titulo: null, x: Math.max(60, (td ? td.offsetLeft : 300) + 20), y: Math.max(30, wrap.scrollTop + 30) };
+  h.charts.push(ch); chartOn = id; animarChart = id; cambio(); editorGrafico(ch);
+}
+function borrarChart(id) { const h = H(); snap(); h.charts = h.charts.filter(c => c.id !== id); chartOn = null; cerrarLat(); cambio(); }
+function editorGrafico(ch, pestana) {
+  const h = H();
+  abrirLat('<h3>Editor de gráficos <button data-cerrar title="Cerrar"><i data-ic="cerrar"></i></button></h3><div class="tabs"><button data-tab="conf">Configuración</button><button data-tab="pers">Personalizar</button></div><div id="geCuerpo"></div>', "chart");
+  const tab = t => {
+    lat.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+    if (t === "conf") {
+      $("geCuerpo").innerHTML = '<label for="geTipo">Tipo de gráfico</label><select id="geTipo"><option value="columnas">Gráfico de columnas</option><option value="lineas">Gráfico de líneas</option><option value="circular">Gráfico circular</option></select>' +
+        '<label for="geRango">Intervalo de datos</label><input id="geRango" autocomplete="off"><div class="mal" id="geMal"></div><div class="nota-l">Eje X: la primera columna del intervalo. Series: las columnas con números.</div>';
+      $("geTipo").value = ch.tipo; $("geRango").value = ch.rango;
+      $("geTipo").onchange = () => { snap(); ch.tipo = $("geTipo").value; animarChart = ch.id; cambio(); };
+      $("geRango").onchange = () => { const g = parseRange($("geRango").value); if (!g) { $("geMal").textContent = "Intervalo no válido (ejemplo: A1:B5)."; return; } $("geMal").textContent = ""; snap(); ch.rango = rangoTxt(g); animarChart = ch.id; cambio(); };
+    } else {
+      $("geCuerpo").innerHTML = '<label for="geTit">Título del gráfico</label><input id="geTit" autocomplete="off"><div class="nota-l">El título aparece arriba del gráfico. Escríbelo y presiona Enter.</div>';
+      $("geTit").value = ch.titulo != null ? ch.titulo : datosGrafico(h, parseRange(ch.rango)).titulo;
+      let snapHecho = false;
+      $("geTit").oninput = () => { if (!snapHecho) { snap(); snapHecho = true; } ch.titulo = $("geTit").value; render(); guardar(); revisar(); };
+      $("geTit").onkeydown = ev => { if (ev.key === "Enter") $("geTit").blur(); };
+    }
+  };
+  lat.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => tab(b.dataset.tab));
+  tab(pestana || "conf");
+}
+let drag = null;
+$("charts").addEventListener("mousedown", e => {
+  const keb = e.target.closest("[data-keb]"), el = e.target.closest(".chart"); if (!el) return;
+  e.stopPropagation(); e.preventDefault();
+  const id = +el.dataset.ch, ch = H().charts.find(c => c.id === id); if (!ch) return;
+  if (editing) commit();
+  cerrarFlot(); cerrarMenus();
+  if (keb) { menuChart(keb, ch); return; }
+  chartOn = id;
+  drag = { ch, el, x0: e.clientX, y0: e.clientY, cx: ch.x, cy: ch.y, movio: false };
+  document.querySelectorAll(".chart").forEach(c => c.classList.toggle("on", c === el));
+});
+document.addEventListener("mousemove", e => {
+  if (!drag) return;
+  const dx = (e.clientX - drag.x0) / ZOOM, dy = (e.clientY - drag.y0) / ZOOM;
+  if (!drag.movio && Math.abs(dx) + Math.abs(dy) < 4) return;
+  if (!drag.movio) { snap(); drag.movio = true; }
+  drag.ch.x = Math.max(0, drag.cx + dx); drag.ch.y = Math.max(0, drag.cy + dy);
+  drag.el.style.left = drag.ch.x + "px"; drag.el.style.top = drag.ch.y + "px";
+});
+document.addEventListener("mouseup", () => { if (!drag) return; const d = drag; drag = null; guardar(); if (!d.movio && latTipo !== "chart") editorGrafico(d.ch); });
+function menuChart(boton, ch) {
+  const m = document.createElement("div"); m.className = "menu menu-flot"; m.dataset.nivel = 0;
+  [["Editar el gráfico", () => editorGrafico(ch)], ["Borrar gráfico", () => borrarChart(ch.id)]].forEach(([t, f]) => { const b = document.createElement("button"); b.innerHTML = "<span>" + t + "</span>"; b.onclick = ev => { ev.stopPropagation(); cerrarMenus(); f(); }; m.appendChild(b); });
+  const r = boton.getBoundingClientRect(), hr = $("hoja").getBoundingClientRect();
+  m.style.zoom = ZOOM; m.style.left = (r.left - hr.left - 200 * ZOOM) / ZOOM + "px"; m.style.top = (r.bottom - hr.top) / ZOOM + "px";
+  $("hoja").appendChild(m);
+}
+
+/* ===================== MENÚS ===================== */
+function cerrarMenus(desde) {
+  document.querySelectorAll(".menu-flot").forEach(m => { if (desde == null || +m.dataset.nivel > desde) m.remove(); });
+  if (desde == null) document.querySelectorAll(".menus button.on").forEach(b => b.classList.remove("on"));
+}
+function construirMenu(items, nivel, x, y) {
+  const m = document.createElement("div"); m.className = "menu menu-flot"; m.dataset.nivel = nivel;
+  for (const it of items) {
+    if (it === "-") { m.appendChild(document.createElement("hr")); continue; }
+    const b = document.createElement("button");
+    if (it.dis) b.classList.add("dis");
+    b.innerHTML = '<span class="mi">' + (it.ic ? ico(it.ic) : "") + "<span>" + it.t + "</span></span>" + (it.hijos ? ico("der") : it.k ? "<small>" + it.k + "</small>" : "");
+    b.addEventListener("mouseenter", () => {
+      cerrarMenus(nivel); m.querySelectorAll("button.abre").forEach(z => z.classList.remove("abre"));
+      if (it.hijos) { b.classList.add("abre"); const r = b.getBoundingClientRect(), hr = $("hoja").getBoundingClientRect(); construirMenu(it.hijos(), nivel + 1, (r.right - hr.left) / ZOOM - 4, (r.top - hr.top) / ZOOM - 6); }
+    });
+    b.onclick = e => {
+      e.stopPropagation();
+      if (it.hijos) { b.dispatchEvent(new Event("mouseenter")); return; }
+      cerrarMenus(); if (it.dis) { toast(it.dis === true ? "Esta opción no está en el simulador." : it.dis); return; } it.f();
+    };
+    m.appendChild(b);
+  }
+  m.style.zoom = ZOOM; $("hoja").appendChild(m);
+  const hw = $("hoja").getBoundingClientRect().width / ZOOM;
+  if (x + m.offsetWidth > hw) x = Math.max(0, nivel ? x - m.offsetWidth * 2 + 8 : hw - m.offsetWidth - 4);
+  m.style.left = Math.max(0, x) + "px"; m.style.top = y + "px";
+  return m;
+}
+function abrirMenu(boton, items) {
+  cerrarMenus(); boton.classList.add("on");
+  const r = boton.getBoundingClientRect(), hr = $("hoja").getBoundingClientRect();
+  construirMenu(items, 0, (r.left - hr.left) / ZOOM, (r.bottom - hr.top + 2) / ZOOM);
+}
+const NO = msg => msg || true;
+const NO_HOY = NO("Lo viste en la clase anterior. Hoy no lo necesitas: todo sale de la tabla dinámica.");
+const MENUS = {
+  archivo: () => [
+    { t: "Nuevo", ic: "hoja", dis: NO("En Google Sheets: Archivo → Nuevo → Hoja de cálculo.") },
+    { t: "Hacer una copia", dis: NO("En Google Sheets crea TU propia copia en tu Drive.") }, "-",
+    { t: "Descargar", hijos: () => [{ t: "Microsoft Excel (.xlsx)", dis: true }, { t: "Documento PDF (.pdf)", dis: true }, { t: "Valores separados por comas (.csv)", dis: true }] },
+    { t: "Imprimir", ic: "imprimir", dis: true }
+  ],
+  editar: () => [
+    { t: "Deshacer", ic: "deshacer", k: "Ctrl+Z", f: () => restaurar(true) },
+    { t: "Rehacer", ic: "rehacer", k: "Ctrl+Y", f: () => restaurar(false) }, "-",
+    { t: "Copiar", k: "Ctrl+C", f: copiar }, { t: "Pegar", k: "Ctrl+V", f: pegar }, "-",
+    { t: "Borrar valores", ic: "basura", f: borrarSel }
+  ],
+  ver: () => {
+    const h = H();
+    return [
+      { t: "Mostrar", hijos: () => [{ t: (S.lineas ? "✓ " : "") + "Líneas de cuadrícula", f: () => { S.lineas = !S.lineas; guardar(); render(); } }, { t: "Fórmulas", dis: NO("Esta hoja no tiene fórmulas que mostrar.") }] },
+      { t: "Inmovilizar", hijos: () => [
+        { t: (h.frozen === 0 ? "✓ " : "") + "Sin filas", f: () => fijar(0) },
+        { t: (h.frozen === 1 ? "✓ " : "") + "1 fila", f: () => fijar(1) },
+        { t: (h.frozen === 2 ? "✓ " : "") + "2 filas", f: () => fijar(2) },
+        { t: "Hasta la fila actual (" + (act.r + 1) + ")", f: () => fijar(act.r + 1) }, "-",
+        { t: "Sin columnas", dis: NO("En esta práctica solo se inmovilizan filas.") }, { t: "1 columna", dis: NO("En esta práctica solo se inmovilizan filas.") }] },
+      { t: "Agrupar", dis: true }, { t: "Comentarios", dis: true }, "-",
+      { t: "Pantalla completa", ic: "pantalla", f: pantallaCompleta }
+    ];
+  },
+  insertar: () => [
+    { t: "Celdas", hijos: () => [{ t: "Insertar celdas y desplazar hacia abajo", dis: true }] },
+    { t: "Filas", hijos: () => [{ t: "Insertar 1 fila arriba", dis: true }, { t: "Insertar 1 fila debajo", dis: true }] },
+    { t: "Columnas", hijos: () => [{ t: "Insertar 1 columna a la izquierda", dis: true }] },
+    { t: "Hoja", dis: NO("Las tablas dinámicas crean su propia hoja: Insertar → Tabla dinámica.") }, "-",
+    { t: "Gráfico", ic: "grafico", f: insertarGrafico },
+    { t: "Tabla dinámica", ic: "pivote", f: crearPivotDialog },
+    { t: "Imagen", dis: true }, { t: "Dibujo", dis: true }, "-",
+    { t: "Función", ic: "funciones", dis: NO("Hoy no hacen falta fórmulas: la tabla dinámica calcula sola.") },
+    { t: "Enlace", ic: "enlace", dis: true }, "-",
+    { t: "Casilla de verificación", dis: NO_HOY }, { t: "Desplegable", dis: NO_HOY }, { t: "Chips inteligentes", dis: true }, "-",
+    { t: "Comentario", ic: "comentario", dis: true }, { t: "Nota", dis: true }
+  ],
+  formato: () => [
+    { t: "Tema", dis: true }, "-",
+    { t: "Número", hijos: () => [{ t: "Automático", f: () => decimales(null) }, { t: "Número", k: "1,000.12", f: () => decimales(2) }, { t: "Porcentaje", dis: NO("En la tabla dinámica, el porcentaje se elige en Valores → Mostrar como.") }] },
+    { t: "Texto", hijos: () => [{ t: "Negrita", ic: "negrita", f: () => accion("negrita") }, { t: "Cursiva", ic: "cursiva", f: () => accion("cursiva") }] },
+    { t: "Alineación", hijos: () => [{ t: "Izquierda", f: () => alinear("left") }, { t: "Centro", f: () => alinear("center") }, { t: "Derecha", f: () => alinear("right") }] }, "-",
+    { t: "Formato condicional", dis: NO_HOY }, { t: "Colores alternos", dis: true }, "-",
+    { t: "Borrar formato", f: borrarFormato }
+  ],
+  datos: () => [
+    { t: "Ordenar hoja", dis: NO("En la tabla dinámica se ordena desde el editor: Filas → Orden y Ordenar por.") },
+    { t: "Ordenar rango", dis: NO("En la tabla dinámica se ordena desde el editor: Filas → Orden y Ordenar por.") }, "-",
+    { t: "Crear un filtro", dis: NO("En la tabla dinámica se filtra desde el editor: Filtros → Agregar.") },
+    { t: "Crear una vista de filtro", dis: true }, { t: "Agregar un control de filtro", dis: true }, "-",
+    { t: "Validación de datos", dis: NO_HOY }, { t: "Limpieza de datos", dis: true }, { t: "Dividir texto en columnas", dis: true }
+  ],
+  herramientas: () => [{ t: "Ortografía", dis: true }, { t: "Notificaciones", dis: true }],
+  extensiones: () => [{ t: "Complementos", dis: true }],
+  ayuda: () => [
+    { t: "Repasar la teoría", ic: "libro", f: () => abrirIntro(1) }, "-",
+    { t: "¿Dónde está la tabla dinámica?", f: () => toast("Haz clic dentro de los datos de la hoja Ingresos y ve a Insertar → Tabla dinámica → Hoja nueva → Crear.") },
+    { t: "Cerré el editor, ¿cómo lo abro?", f: () => toast("Haz clic en una celda de la tabla dinámica: debajo aparece el botón Editar.") },
+    { t: "¿Por qué salen ceros?", f: () => toast("Si en Valores tienes un campo de texto (Paciente) con SUMA o CONTAR, sale 0: los nombres no son números. Para contar personas usa CONTARA.") }
+  ]
+};
+$("menus").addEventListener("click", e => {
+  const b = e.target.closest("button[data-menu]"); if (!b) return;
+  e.stopPropagation();
+  if (b.classList.contains("on")) { cerrarMenus(); return; }
+  if (editing) commit();
+  abrirMenu(b, MENUS[b.dataset.menu]());
+});
+$("menus").addEventListener("mouseover", e => { const b = e.target.closest("button[data-menu]"); if (b && document.querySelector(".menus button.on") && !b.classList.contains("on")) abrirMenu(b, MENUS[b.dataset.menu]()); });
+document.addEventListener("mousedown", e => {
+  if (!e.target.closest(".menu-flot") && !e.target.closest(".menus")) cerrarMenus();
+  if (!e.target.closest(".flot-g")) cerrarFlot();
+  if (chartOn && !e.target.closest(".chart") && !e.target.closest(".lat") && !e.target.closest(".menu-flot")) { chartOn = null; if (latTipo === "chart") cerrarLat(); document.querySelectorAll(".chart.on").forEach(c => c.classList.remove("on")); }
+});
+
+function fijar(n) { const h = H(); snap(); h.frozen = n; cambio(); if (n) toast("Inmovilizada" + (n > 1 ? "s " + n + " filas" : " 1 fila") + ". Baja con la rueda del mouse: la parte fija no se mueve."); }
+function formatoSel(fn) { const h = H(); snap(); for (let r = sel.r1; r <= sel.r2; r++) for (let c = sel.c1; c <= sel.c2; c++) { const x = celda(h, c, r, true); fn(x); if (x.pvc) x.uf = 1; } cambio(); }
+function alinear(al) { formatoSel(x => x.al = al); }
+function borrarFormato() { formatoSel(x => { delete x.b; delete x.i; delete x.bg; delete x.fc; delete x.al; delete x.dec; }); }
+/* decimales: n = null (automático), número fijo, o paso -1 / +1 */
+function decimales(fijo, paso) {
+  const h = H(), pv = h.pivot; snap();
+  const hechos = new Set(); let alguno = false;
+  for (let r = sel.r1; r <= sel.r2; r++) for (let c = sel.c1; c <= sel.c2; c++) {
+    const x = h.rows[r][c]; if (!x || typeof x.v !== "number") continue; alguno = true;
+    const nuevo = d => fijo !== undefined && paso == null ? fijo : Math.max(0, Math.min(10, d + paso));
+    if (x.pvc && x.pvv != null && pv && pv.vals[x.pvv]) {
+      if (hechos.has(x.pvv)) continue; hechos.add(x.pvv);
+      let mx = 0; for (let rr = sel.r1; rr <= sel.r2; rr++) for (let cc = sel.c1; cc <= sel.c2; cc++) { const y = h.rows[rr][cc]; if (y && y.pvv === x.pvv && typeof y.v === "number") mx = Math.max(mx, decsDe(y)); }
+      const v = pv.vals[x.pvv], d = nuevo(v.dec != null ? v.dec : mx);
+      if (d == null) delete v.dec; else v.dec = d;
+    } else { const d = nuevo(decsDe(x)); if (d == null) delete x.dec; else x.dec = d; }
+  }
+  if (!alguno) { U().d.pop(); toast("Selecciona celdas con números (por ejemplo, la columna del promedio)."); return; }
+  cambio();
+}
+const COLORES = ["#000000", "#a50e0e", "#b45f06", "#0d652d", "#174ea6", "#5b3f86"], RELLENOS = ["#ffffff", "#f4c7c3", "#fce8b2", "#b7e1cd", "#c9daf8", "#d9ead3"];
+function paleta(boton, colores, aplicar) {
+  cerrarMenus();
+  const m = document.createElement("div"); m.className = "menu menu-flot"; m.dataset.nivel = 0; m.style.minWidth = "auto"; m.style.padding = "8px"; m.style.display = "grid"; m.style.gridTemplateColumns = "repeat(6, 24px)"; m.style.gap = "6px";
+  colores.forEach(c => { const b = document.createElement("button"); b.style.cssText = "width:24px;height:24px;border-radius:50%;border:1px solid rgba(0,0,0,.2);padding:0;background:" + c; b.onclick = ev => { ev.stopPropagation(); cerrarMenus(); aplicar(c); }; m.appendChild(b); });
+  const r = boton.getBoundingClientRect(), hr = $("hoja").getBoundingClientRect();
+  m.style.zoom = ZOOM; m.style.left = (r.left - hr.left) / ZOOM + "px"; m.style.top = (r.bottom - hr.top + 2) / ZOOM + "px"; $("hoja").appendChild(m);
+}
+function accion(acc, boton) {
+  if (editing) commit();
+  const h = H(), x0 = h.rows[act.r][act.c];
+  switch (acc) {
+    case "deshacer": return restaurar(true);
+    case "rehacer": return restaurar(false);
+    case "decMenos": return decimales(undefined, -1);
+    case "decMas": return decimales(undefined, 1);
+    case "negrita": return formatoSel((on => x => { if (on) x.b = 1; else delete x.b; })(!(x0 && x0.b)));
+    case "cursiva": return formatoSel((on => x => { if (on) x.i = 1; else delete x.i; })(!(x0 && x0.i)));
+    case "colorTexto": return paleta(boton, COLORES, c => formatoSel(x => { if (c === "#000000") delete x.fc; else x.fc = c; }));
+    case "relleno": return paleta(boton, RELLENOS, c => formatoSel(x => { if (c === "#ffffff") delete x.bg; else x.bg = c; }));
+    case "alinH": { cerrarMenus(); const r = boton.getBoundingClientRect(), hr = $("hoja").getBoundingClientRect(); construirMenu([{ t: "Izquierda", f: () => alinear("left") }, { t: "Centro", f: () => alinear("center") }, { t: "Derecha", f: () => alinear("right") }], 0, (r.left - hr.left) / ZOOM, (r.bottom - hr.top + 2) / ZOOM); return; }
+    case "grafico": return insertarGrafico();
+    case "filtro": return toast("En la tabla dinámica se filtra desde el editor: Filtros → Agregar.");
+    case "funciones": return toast("Hoy no hacen falta fórmulas: la tabla dinámica calcula sola.");
+    default: toast("Ese botón existe en Google Sheets, pero hoy no lo necesitas.");
+  }
+}
+$("barra").addEventListener("click", e => { const b = e.target.closest("button[data-acc]"); if (!b) return; e.stopPropagation(); accion(b.dataset.acc, b); });
+
+/* ===================== MISIONES ===================== */
+const PV = () => S.hojas.filter(h => h.pivot);
+const nombresDe = pv => fuente(pv).names || [];
+const campoEs = (pv, it, nombre) => !!it && nombresDe(pv)[it.campo] === nombre;
+const esConteo = (pv, v) => v.fn === "CONTARA" || (v.fn === "CONTAR" && esNumCampo(fuente(pv), v.campo));
+const porServicio = pv => campoEs(pv, pv.filas[0], "Servicio");
+const conteo = pv => pv.vals.findIndex(v => esConteo(pv, v) && (!v.como || v.como === "def"));
+const valDe = (pv, nombre, fn) => pv.vals.findIndex(v => campoEs(pv, v, nombre) && v.fn === fn && (!v.como || v.como === "def"));
+const pvDiag = () => (H().pivot ? H() : PV()[PV().length - 1]).pivot;
+const SIN_PIV = { ok: false, msg: "Todavía no hay ninguna tabla dinámica. Empieza por la misión 1." };
+const VER_ED = " Si no ves el editor, haz clic en la tabla y pulsa <b>Editar</b>.";
+/* resumen rápido de la hoja Ingresos (para los mensajes) */
+function rapido(fila, campo, fn) {
+  const f = fuente({ src: "A1:H41" }); if (f.error) return [];
+  const { M } = computePivot(f.names, f.recs, { filas: [{ campo: fila, asc: true, tot: false }], cols: [], vals: [{ campo, fn, como: "def" }], filtros: [] });
+  return (M || []).slice(1).map(r => ({ k: r[0].v, v: r[1].v }));
+}
+const listaTxt = arr => arr.map(x => esc(x.k) + ": <b>" + esc(autoNum(+x.v || 0)) + "</b>").join(" · ");
+function diagServicio(pv) {
+  const rf = pv.filas[0];
+  if (!rf) return "Falta <b>Servicio</b> en Filas: junto a Filas, pulsa <b>Agregar → Servicio</b>." + VER_ED;
+  if (!porServicio(pv)) return "En Filas está «" + esc(nombresDe(pv)[rf.campo]) + "». Quítalo con la X y agrega <b>Servicio</b>.";
+  return "";
+}
+function diagConteo(pv) {
+  if (!pv.vals.length) return "Falta Valores: junto a Valores, pulsa <b>Agregar → Paciente</b>.";
+  if (pv.vals.some(v => v.fn === "CONTAR" && !esNumCampo(fuente(pv), v.campo))) return "¡Salieron ceros! <b>CONTAR</b> solo cuenta números y los nombres son texto (como en la clase de condicionales). En Resumir por, elige <b>CONTARA</b>.";
+  return "Para contar pacientes, en Valores usa <b>Paciente</b> con <b>CONTARA</b> (y Mostrar como: Predeterminado).";
+}
+function srcBien(pv) { const g = parseRange(pv.src); return g && g.r1 === 0 && g.c1 === 0 && g.c2 >= 7 && g.r2 >= 40; }
+
+const MISIONES = [
+  { n: 0, tit: "Crea tu primera tabla dinámica", intro: "La hoja <b>Ingresos</b> tiene los 40 pacientes que ingresaron en noviembre. Crea una tabla dinámica con todos esos datos.",
+    pasos: ["En la hoja <b>Ingresos</b>, haz clic en cualquier celda de los datos.", "Menú <span class='ruta-t'>Insertar → Tabla dinámica</span>.", "Revisa que el intervalo diga <b>Ingresos!A1:H41</b> y que esté marcada <b>Hoja nueva</b>. Pulsa <b>Crear</b>."],
+    pistas: ["El menú <b>Insertar</b> está entre Ver y Formato. «Tabla dinámica» está debajo de «Gráfico».", "Si el intervalo empieza en A2, faltan los títulos: cámbialo a Ingresos!A1:H41."],
+    check() {
+      const ps = PV(); if (!ps.length) return { ok: false, msg: "Todavía no hay tablas dinámicas." };
+      if (ps.some(h => srcBien(h.pivot))) return { ok: true, msg: "Se creó una pestaña nueva con el <b>Editor de tablas dinámicas</b> a la derecha. La tabla aún está vacía: ahora le dirás qué resumir." };
+      const g = parseRange(pvDiag().src);
+      if (g && g.r1 > 0) return { ok: false, alerta: true, msg: "El intervalo empieza en la fila " + (g.r1 + 1) + ": la hoja tomó a un paciente como nombres de los campos. Corrige el <b>Intervalo de datos</b> del editor a <b>Ingresos!A1:H41</b>." };
+      return { ok: false, msg: "La tabla no toma todos los datos. En el editor, cambia el <b>Intervalo de datos</b> a <b>Ingresos!A1:H41</b>." };
+    } },
+  { n: 0, tit: "Ingresos por servicio", intro: "Lo que pidió la jefa: cuántos pacientes ingresaron a cada servicio.",
+    pasos: ["En el editor, junto a <b>Filas</b>, pulsa <b>Agregar → Servicio</b>.", "Junto a <b>Valores</b>, pulsa <b>Agregar → Paciente</b>.", "Mira «Resumir por»: dice <b>CONTARA</b>, porque los nombres son texto y la hoja los cuenta."],
+    pistas: ["Si cerraste el editor, haz clic en la tabla (celda A1) y pulsa el botón <b>Editar</b> que aparece debajo.", "Si en Filas pusiste otro campo, quítalo con la X de su tarjeta."],
+    check() {
+      const ps = PV(); if (!ps.length) return SIN_PIV;
+      const bien = ps.find(h => porServicio(h.pivot) && conteo(h.pivot) >= 0);
+      if (bien) return { ok: true, msg: "¡Ahí está el informe! " + listaTxt(rapido(2, 1, "CONTARA")) + ". Y abajo, la <b>Suma total</b>." };
+      const pv = pvDiag(); return { ok: false, msg: diagServicio(pv) || diagConteo(pv) };
+    } },
+  { n: 0, tit: "Los días de hospitalización", intro: "Ahora la jefa quiere saber cuántos días de hospitalización sumó cada servicio (los <b>días-cama</b>).",
+    pasos: ["En la misma tabla, junto a <b>Valores</b>, pulsa <b>Agregar → Días</b>.", "Como Días son números, la hoja elige <b>SUMA</b>: déjala así.", "Lee la columna nueva: es el total de días de cada servicio."],
+    pistas: ["No hace falta quitar CONTARA de Paciente: puedes tener varios valores a la vez, cada uno en su columna.", "Si dice otra cosa en «Resumir por», cámbialo a SUMA."],
+    check() {
+      const ps = PV(); if (!ps.length) return SIN_PIV;
+      if (ps.some(h => porServicio(h.pivot) && valDe(h.pivot, "Días", "SUMA") >= 0)) { const d = rapido(2, 6, "SUMA").sort((a, b) => b.v - a.v)[0]; return { ok: true, msg: "Días-cama del mes: " + listaTxt(rapido(2, 6, "SUMA")) + ". <b>" + esc(d.k) + "</b> es el servicio con más días de cama ocupada." }; }
+      const pv = pvDiag(), ds = diagServicio(pv); if (ds) return { ok: false, msg: ds };
+      const d = pv.vals.find(v => campoEs(pv, v, "Días"));
+      return { ok: false, msg: d ? "Días está con <b>" + d.fn + "</b>" + (d.como && d.como !== "def" ? " y Mostrar como «" + COMO[d.como] + "»" : "") + ". Para los días-cama, en Resumir por elige <b>SUMA</b> (Mostrar como: Predeterminado)." : "Junto a Valores, pulsa <b>Agregar → Días</b>." };
+    } },
+  { n: 1, tit: "La edad promedio", intro: "¿Qué edad tienen, en promedio, los pacientes de cada servicio?",
+    pasos: ["Junto a <b>Valores</b>, pulsa <b>Agregar → Edad</b>.", "En su «Resumir por», cambia SUMA por <b>PROMEDIO</b>.", "¡Cuántos decimales! Selecciona las celdas de esa columna y pulsa <b>Reducir decimales</b> en la barra (el botón <b>.0</b> con la flechita) hasta dejar <b>1 decimal</b>."],
+    pistas: ["SUMA de Edad no dice nada útil: ¿quién suma edades? Por eso se cambia a PROMEDIO.", "El botón Reducir decimales está a la derecha del botón %."],
+    check() {
+      const ps = PV(); if (!ps.length) return SIN_PIV;
+      const conProm = ps.filter(h => porServicio(h.pivot) && valDe(h.pivot, "Edad", "PROMEDIO") >= 0);
+      if (conProm.some(h => { const v = h.pivot.vals[valDe(h.pivot, "Edad", "PROMEDIO")]; return v.dec != null && v.dec <= 1; })) { const p = rapido(2, 4, "PROMEDIO").sort((a, b) => a.v - b.v)[0]; return { ok: true, msg: "Edad promedio con 1 decimal. <b>" + esc(p.k) + "</b> tiene el promedio más bajo (" + p.v.toFixed(1) + " años), como debe ser." }; }
+      if (conProm.length) return { ok: false, msg: "PROMEDIO de Edad está listo, pero con muchos decimales. Selecciona esa columna de la tabla y pulsa <b>Reducir decimales</b> hasta dejar 1." };
+      const pv = pvDiag(), ds = diagServicio(pv); if (ds) return { ok: false, msg: ds };
+      const e = pv.vals.find(v => campoEs(pv, v, "Edad"));
+      return { ok: false, msg: e ? "Edad está con <b>" + e.fn + "</b>. En su «Resumir por», elige <b>PROMEDIO</b>." : "Junto a Valores, pulsa <b>Agregar → Edad</b>." };
+    } },
+  { n: 1, tit: "Servicio por turno", intro: "¿En qué turno ingresan más pacientes de cada servicio? Cruza los dos datos.",
+    pasos: ["Para que se lea mejor, en Valores deja solo <b>CONTARA de Paciente</b>: quita los otros con su X.", "Junto a <b>Columnas</b>, pulsa <b>Agregar → Turno</b>.", "Lee una casilla: es un servicio <b>y</b> un turno a la vez."],
+    pistas: ["Columnas está entre Filas y Valores en el editor.", "La última fila (Suma total) dice cuántos ingresaron en cada turno; la última columna, cuántos en cada servicio."],
+    check() {
+      const ps = PV(); if (!ps.length) return SIN_PIV;
+      if (ps.some(h => porServicio(h.pivot) && campoEs(h.pivot, h.pivot.cols[0], "Turno") && conteo(h.pivot) >= 0)) { const t = rapido(5, 1, "CONTARA").sort((a, b) => b.v - a.v)[0]; return { ok: true, msg: "Un cuadro de doble entrada. En la fila Suma total se ve que el turno con más ingresos es <b>" + esc(t.k) + "</b> (" + t.v + ")." }; }
+      const pv = pvDiag(), ds = diagServicio(pv); if (ds) return { ok: false, msg: ds };
+      if (conteo(pv) < 0) return { ok: false, msg: diagConteo(pv) };
+      const cf = pv.cols[0];
+      return { ok: false, msg: cf ? "En Columnas está «" + esc(nombresDe(pv)[cf.campo]) + "». Quítalo y agrega <b>Turno</b>." : "Junto a Columnas, pulsa <b>Agregar → Turno</b>." + (pv.msg ? " " + esc(pv.msg) : "") };
+    } },
+  { n: 1, tit: "Solo los que siguen hospitalizados", intro: "Para la entrega de turno solo interesan los que <b>siguen hospitalizados</b>. Filtra la tabla sin borrar nada de Ingresos.",
+    pasos: ["Junto a <b>Filtros</b>, pulsa <b>Agregar → Condición</b>.", "En «Estado», toca <b>Mostrando todos los elementos</b>.", "Pulsa <b>Borrar</b>, marca solo <b>Hospitalizado</b> y pulsa <b>Aceptar</b>."],
+    pistas: ["«Borrar» quita todas las marcas de un clic; después marcas solo la que quieres.", "Puedes dejar Turno en Columnas o quitarlo: el filtro funciona igual."],
+    check() {
+      const ps = PV(); if (!ps.length) return SIN_PIV;
+      const filtroOk = pv => pv.filtros.some(f => campoEs(pv, f, "Condición") && (() => { const vis = [...new Set(fuente(pv).recs.map(r => keyOf(r[f.campo])))].filter(k => !(f.ocultos || []).includes(k)); return vis.length === 1 && vis[0] === "Hospitalizado"; })());
+      if (ps.some(h => porServicio(h.pivot) && conteo(h.pivot) >= 0 && filtroOk(h.pivot))) { const n = ING_H().rows.filter(f => vDe(f[7]) === "Hospitalizado").length; return { ok: true, msg: "Son <b>" + n + " pacientes</b> hospitalizados. Ve a la hoja Ingresos: los 40 siguen ahí. El filtro solo cambia lo que se resume." }; }
+      const pv = pvDiag(), ds = diagServicio(pv); if (ds) return { ok: false, msg: ds };
+      if (conteo(pv) < 0) return { ok: false, msg: diagConteo(pv) };
+      const f = pv.filtros.find(x => campoEs(pv, x, "Condición"));
+      return { ok: false, msg: f ? "El filtro de Condición está, pero deja marcado <b>solo Hospitalizado</b>." : "Junto a Filtros, pulsa <b>Agregar → Condición</b>." };
+    } },
+  { n: 2, tit: "Corrige un dato y mira la tabla", intro: "Revisando el registro, ves que <b>Lucía Torres</b> tiene 8 años y la registraron en <b>Medicina</b>. Fue un error: era de Pediatría.",
+    pasos: ["Abre la pestaña <b>Ingresos</b>.", "En la fila de Lucía Torres (fila 4), haz clic en su servicio (<b>C4</b>) y escribe <b>Pediatría</b>. Presiona Enter.", "Vuelve a la pestaña de tu tabla dinámica: ¿cambió algo?"],
+    pistas: ["Escríbelo igual que los demás, con tilde: <b>Pediatría</b>.", "También puedes copiar (Ctrl+C) una celda que diga Pediatría y pegarla (Ctrl+V) en C4."],
+    check() {
+      const h = ING_H(), r = h.rows.findIndex(f => vDe(f[1]) === "Lucía Torres");
+      if (r < 0) return { ok: false, msg: "No encuentro a Lucía Torres en la hoja Ingresos: ¿cambiaste su nombre? Usa Editar → Deshacer." };
+      const s = vDe(h.rows[r][2]);
+      if (s === "Pediatría") return { ok: true, msg: "Medicina bajó a <b>" + h.rows.filter(f => vDe(f[2]) === "Medicina").length + "</b> y Pediatría subió a <b>" + h.rows.filter(f => vDe(f[2]) === "Pediatría").length + "</b>. No volviste a crear la tabla: <b>se actualizó sola</b>. Por eso es «dinámica»." };
+      if (norm(s) === "pediatria") return { ok: false, alerta: true, msg: "Escribiste «" + esc(s) + "», y para la hoja es otra palabra. Mira la tabla dinámica: ¡salió un grupo nuevo! Escríbelo exactamente <b>Pediatría</b>, con tilde y mayúscula." };
+      return { ok: false, msg: "El servicio de Lucía (C4 en Ingresos) dice «" + esc(s) + "». Cámbialo a <b>Pediatría</b>." };
+    } },
+  { n: 2, tit: "Gráfico de ingresos por servicio", intro: "La jefa lo quiere en un gráfico para el mural del servicio.",
+    pasos: ["En tu tabla dinámica, quita las Columnas y el Filtro (con su X), y deja en Valores solo CONTARA de Paciente.", "Selecciona desde <b>A1</b> hasta el último servicio, <b>sin la fila Suma total</b> (A1:B5).", "Menú <span class='ruta-t'>Insertar → Gráfico</span>; en el Editor de gráficos, Tipo: <b>Gráfico circular</b>.", "En <b>Personalizar</b>, título: <b>Ingresos por servicio</b>."],
+    pistas: ["Si el gráfico tiene una tajada enorme llamada «Suma total», incluiste la fila del total. Corrige el intervalo en el Editor de gráficos a A1:B5.", "Para abrir de nuevo el editor del gráfico, haz clic sobre el gráfico."],
+    check() {
+      const ps = PV(); if (!ps.length) return SIN_PIV;
+      const charts = ps.flatMap(h => h.charts.map(ch => ({ h, ch, d: datosGrafico(h, parseRange(ch.rango)) })));
+      if (!charts.length) return { ok: false, msg: "Todavía no hay gráficos en la hoja de la tabla dinámica." };
+      const SERV = ["Cirugía", "Medicina", "Pediatría", "Traumatología"];
+      const ok = charts.find(x => x.ch.tipo === "circular" && !x.d.labels.includes("Suma total") && x.d.labels.filter(l => SERV.includes(l)).length >= 3 && norm(x.ch.titulo).includes("ingresos por servicio"));
+      if (ok) return { ok: true, msg: "Medicina es la tajada más grande: un tercio de los ingresos del mes. Y si mañana corriges otro dato, la tabla <b>y el gráfico</b> se actualizan." };
+      const x = charts[charts.length - 1];
+      if (x.d.labels.includes("Suma total")) return { ok: false, alerta: true, msg: "El gráfico incluye la fila <b>Suma total</b>: es una tajada gigante que ocupa la mitad del círculo. En el Editor de gráficos, cambia el intervalo para que termine antes del total (A1:B5)." };
+      if (x.d.labels.filter(l => SERV.includes(l)).length < 3) return { ok: false, msg: "El gráfico no toma los servicios. Selecciona A1:B5 de la tabla de Servicio con CONTARA de Paciente." };
+      if (x.ch.tipo !== "circular") return { ok: false, msg: "¡Gráfico creado! En el Editor de gráficos, cambia el tipo a <b>Gráfico circular</b>: muestra qué parte del total es cada servicio." };
+      return { ok: false, msg: "Ya es circular. Falta el título: pestaña <b>Personalizar</b> → <b>Ingresos por servicio</b>." };
+    } },
+  { n: 3, tit: "Reto: el cuadro para la jefa", intro: "En <b>una sola</b> tabla dinámica: por cada servicio, <b>cuántos pacientes</b> ingresaron y su <b>estancia promedio</b> (Días), con el servicio de <b>más pacientes arriba</b>. Sin pistas: tú decides cómo.",
+    pasos: [], pistas: [],
+    check() {
+      const ps = PV(); if (!ps.length) return SIN_PIV;
+      const bien = pv => { const ic = conteo(pv); return porServicio(pv) && ic >= 0 && valDe(pv, "Días", "PROMEDIO") >= 0 && pv.filas[0].por === "v" + ic && pv.filas[0].asc === false; };
+      if (ps.some(h => bien(h.pivot))) return { ok: true, msg: "¡Reto cumplido! El servicio con más ingresos queda arriba y al lado ves cuántos días se queda, en promedio, cada paciente. Lo armaste sin escribir ni una fórmula." };
+      const pv = pvDiag();
+      if (!porServicio(pv) || conteo(pv) < 0 || valDe(pv, "Días", "PROMEDIO") < 0) return { ok: false, msg: "Aún no es el cuadro que pide la jefa: revisa qué va en Filas y qué dos cosas van en Valores." };
+      return { ok: false, msg: "Ya tienes los dos datos. Falta el orden: el servicio con <b>más pacientes</b> debe quedar arriba." };
+    } }
+];
+const NIVELES = ["Base", "Plata", "Oro", "Secreto"];
+let pistasVistas = 0;
+function misionActual() { return Math.max(0, Math.min(MISIONES.length - 1, S.m || 0)); }
+function panel() {
+  const mi = misionActual();
+  $("niveles").innerHTML = NIVELES.map((nom, n) => '<div class="nivel"><span class="nom">' + nom + '</span><span class="pts">' + MISIONES.map((m, i) => m.n === n ? '<button data-m="' + i + '" class="' + (S.hechas[i] ? "hecho" : "") + (i === mi ? " actual" : "") + '" title="' + esc(m.tit) + '"></button>' : "").join("") + "</span>" + (n === 0 ? '<span class="min">mínimo</span>' : "") + "</div>").join("");
+  const m = MISIONES[mi], hecha = S.hechas[mi], res = m.check();
+  let html = "";
+  if (mi === 0 && !hecha) html += '<div class="banner"><b>Todo con los menús y el editor</b>Cada misión se hace con los menús de arriba y el editor de la tabla dinámica. <b style="display:inline;font-size:inherit">Base</b> es el mínimo del día; Plata y Oro, para ir más allá.</div>';
+  const todasOro = MISIONES.every((x, i) => x.n === 3 || S.hechas[i]);
+  html += '<div class="tarjeta"><span class="chip n' + m.n + '">' + NIVELES[m.n] + " · Misión " + (mi + 1) + " de " + MISIONES.length + "</span><h2>" + esc(m.tit) + "</h2><p>" + m.intro + "</p>";
+  if (m.pasos.length) html += "<ol>" + m.pasos.map(p => "<li>" + p + "</li>").join("") + "</ol>";
+  if (hecha) html += '<p class="hecha">' + ico("ok") + " Misión cumplida</p>" + (res.ok ? '<div class="fb bien">' + res.msg + "</div>" : "");
+  else html += '<div class="fb' + (res.alerta ? " alerta" : "") + '">' + res.msg + "</div>";
+  if (!hecha && m.pistas.length) { html += '<div class="pistas">' + m.pistas.slice(0, pistasVistas).map(p => '<div class="pista">' + p + "</div>").join("") + (pistasVistas < m.pistas.length ? '<button id="bPista">' + (pistasVistas ? "Otra pista" : "Ver una pista") + "</button>" : "") + "</div>"; }
+  if (hecha) { const sig = MISIONES.findIndex((x, i) => !S.hechas[i] && (x.n < 3 || todasOro)); if (sig >= 0) html += '<button class="btn-sig" id="bSigM" data-m="' + sig + '">Siguiente misión →</button>'; }
+  html += "</div>";
+  if (todasOro) html += '<div class="tarjeta final" style="margin-top:12px">' + ico("medalla") + "<h2>¡Informe listo!</h2><p>Contaste, sumaste, promediaste, cruzaste y filtraste 40 ingresos, corregiste un dato y lo pusiste en un gráfico. Y no escribiste ni una fórmula.</p>" + (S.hechas[MISIONES.length - 1] ? "<p><b>Y además resolviste el reto.</b></p>" : "<p>Si te queda tiempo, prueba el <b>Reto</b> (el punto morado).</p>") + "</div>";
+  $("cuerpo").innerHTML = html;
+  const bp = $("bPista"); if (bp) bp.onclick = () => { pistasVistas++; panel(); };
+  const bs = $("bSigM"); if (bs) bs.onclick = () => irMision(+bs.dataset.m);
+}
+function irMision(i) { S.m = i; pistasVistas = 0; guardar(); revisar(); $("cuerpo").scrollTop = 0; }
+$("niveles").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (b) irMision(+b.dataset.m); });
+function revisar() {
+  const mi = misionActual();
+  if (!S.hechas[mi] && MISIONES[mi].check().ok) { S.hechas[mi] = true; guardar(); confeti(); toast("¡Misión cumplida! " + MISIONES[mi].tit); }
+  panel();
+}
+function cambio() { recalcAll(); render(); guardar(); revisar(); }
+let toastT;
+function toast(msg) { document.querySelectorAll(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 5200); }
+function confeti() { const cs = ["#35513f", "#f0c27b", "#1a73e8", "#ea4335", "#34a853"]; for (let i = 0; i < 40; i++) { const d = document.createElement("div"); d.className = "confeti"; d.style.left = Math.random() * 100 + "vw"; d.style.background = cs[i % cs.length]; d.style.animationDuration = 1.6 + Math.random() * 1.6 + "s"; d.style.animationDelay = Math.random() * .4 + "s"; document.body.appendChild(d); setTimeout(() => d.remove(), 3800); } }
+$("bReiniciar").onclick = () => { if (!confirm("¿Empezar de cero? Se borra tu avance y las tablas dinámicas que creaste.")) return; S = estadoInicial(); S.intro = true; Object.keys(UNDO).forEach(k => delete UNDO[k]); chartOn = null; cerrarLat(); setSel(0, 0); guardar(); cambio(); };
+
+/* =====================================================================
+   TEORÍA
+   ===================================================================== */
+const SLIDES = [...document.querySelectorAll(".slide")];
+const INIT = {};
+let slide = 0, animId = 0, llego = !!S.intro;
+const vivo = id => id === animId && !$("intro").hidden;
+function explicar(el, html) { el.innerHTML = html; el.classList.remove("cambia"); void el.offsetWidth; el.classList.add("cambia"); }
+SLIDES.forEach((s, i) => { const b = document.createElement("button"); b.title = s.querySelector("h1").textContent; b.onclick = () => { if (llego || i === 0) irSlide(i); }; $("puntos").appendChild(b); });
+function irSlide(n) {
+  const atras = n < slide;
+  slide = Math.max(0, Math.min(SLIDES.length - 1, n)); animId++;
+  SLIDES.forEach((s, i) => { s.classList.toggle("on", i === slide); s.classList.toggle("atras", atras); });
+  [...$("puntos").children].forEach((b, i) => b.classList.toggle("on", i === slide));
+  $("bAtras").style.visibility = slide === 0 ? "hidden" : "";
+  $("bSig").textContent = slide === SLIDES.length - 1 ? "Abrir la hoja de práctica →" : slide === 0 ? "Ver la teoría →" : "Siguiente →";
+  $("bSig").disabled = slide === 0 && !llego;
+  $("intro").scrollTop = 0;
+  const f = INIT[SLIDES[slide].dataset.s]; if (f) f(animId);
+}
+function abrirIntro(n) { n = n || 0; if (n > 0) llego = true; $("intro").hidden = false; document.documentElement.style.fontSize = ""; slide = n; irSlide(n); }
+function cerrarIntro() { animId++; $("intro").hidden = true; S.intro = true; guardar(); adaptar(); }
+$("bSig").onclick = () => slide === SLIDES.length - 1 ? cerrarIntro() : irSlide(slide + 1);
+$("bAtras").onclick = () => irSlide(slide - 1);
+$("bIntro").onclick = () => abrirIntro(1);
+document.addEventListener("keydown", e => {
+  if ($("intro").hidden || e.target.closest("input, select, textarea")) return;
+  if (e.key === "ArrowRight" && !$("bSig").disabled) $("bSig").click();
+  else if (e.key === "ArrowLeft" && slide > 0) irSlide(slide - 1);
+});
+document.querySelectorAll(".quiz[data-ok]").forEach(q => {
+  q.querySelectorAll(".btns .chipb").forEach((b, i) => b.onclick = () => {
+    q.querySelectorAll(".btns .chipb").forEach(x => x.classList.remove("bien", "mal"));
+    const ok = i === +q.dataset.ok; b.classList.add(ok ? "bien" : "mal");
+    q.querySelector(".qfb").innerHTML = ok ? q.dataset.bien : q.dataset.mal;
+  });
+});
+async function animarRuta(el, id) { const sp = [...el.querySelectorAll("span")]; sp.forEach(s => s.classList.remove("on")); for (const s of sp) { await sleep(420); if (id != null && !vivo(id)) return; s.classList.add("on"); } }
+function bump(el) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+const chips = (cont, attr, val) => cont.querySelectorAll(".chipb").forEach(b => b.classList.toggle("on", b.dataset[attr] === String(val)));
+/* dibuja una tabla dinámica de la teoría con el mismo motor de la hoja */
+function tablaPiv(el, pv, recs, opts) {
+  opts = opts || {};
+  const { M, error } = computePivot(HEAD, recs, pv);
+  if (error) { el.innerHTML = '<div class="nota">' + error + "</div>"; return []; }
+  const ancho = Math.max(0, ...M.map(f => (f || []).length));
+  let html = '<table class="mt piv">';
+  M.forEach((fila, r) => {
+    html += "<tr" + (opts.anim ? ' class="ap" style="animation-delay:' + r * 70 + 'ms"' : "") + ">";
+    for (let c = 0; c < ancho; c++) {
+      const x = fila[c] || { v: "" }, txt = esc(mostrar(x));
+      if (x.t === "h") { html += "<th" + (typeof x.v === "number" ? " class='n'" : "") + ">" + txt + "</th>"; continue; }
+      const cls = [typeof x.v === "number" ? "n" : "", x.t === "tr" ? "tr" : "", x.t === "tc" ? "tc" : "", x.err ? "err" : ""].filter(Boolean);
+      const ant = opts.prev && opts.prev[r] && opts.prev[r][c];
+      if (opts.prev && x.pvv != null && (!ant || mostrar(ant) !== mostrar(x))) cls.push("flash");
+      const ex = opts.ex && x.pvv != null && x.rk != null ? ' data-ex="' + esc(opts.ex(x)) + '"' : "";
+      html += '<td class="' + cls.join(" ") + '"' + ex + ">" + txt + "</td>";
+    }
+    html += "</tr>";
+  });
+  el.innerHTML = html + "</table>";
+  return M;
+}
+const defPv = (fila, vals, cols, filtros) => ({ filas: fila == null ? [] : [{ campo: fila, asc: true, por: null, tot: true }], cols: cols == null ? [] : [{ campo: cols, asc: true, por: null, tot: true }], vals, filtros: filtros || [] });
+
+/* ---------- 0 · gancho ---------- */
+const SERV = ["Cirugía", "Medicina", "Pediatría", "Traumatología"];
+let gT0 = 0, gInt = null, gHecho = false, gParado = false;
+function dibujarGancho() {
+  $("gLista").innerHTML = "<table class='mt'><thead><tr><th class='rn'></th><th>Paciente</th><th>Servicio</th></tr></thead><tbody>" +
+    ING.map((p, i) => "<tr data-s='" + p[2] + "'><td class='rn'>" + (i + 2) + "</td><td>" + esc(p[1]) + "</td><td>" + p[2] + "</td></tr>").join("") + "</tbody></table>";
+  $("gLista").scrollTop = 0;
+  $("gReloj").hidden = false; $("gResBox").hidden = true;
+  $("bGanchoOtra").hidden = true; $("bGancho").disabled = false; gHecho = false; gParado = false;
+  gT0 = Date.now(); clearInterval(gInt);
+  gInt = setInterval(() => { if ($("intro").hidden || slide !== 0 || gHecho || gParado) return; $("gReloj").innerHTML = Math.floor((Date.now() - gT0) / 1000) + " s<small>llevas contando</small>"; }, 250);
+}
+INIT.gancho = () => { if (!gHecho) dibujarGancho(); };
+$("gQuiz").querySelectorAll(".chipb").forEach((b, i) => b.onclick = () => {
+  $("gQuiz").querySelectorAll(".chipb").forEach(x => x.classList.remove("bien", "mal"));
+  const ok = i === 2; b.classList.add(ok ? "bien" : "mal");
+  const seg = Math.floor((Date.now() - gT0) / 1000);
+  $("gQfb").innerHTML = ok ? "¡Correcto, son 8! Te tomó " + seg + " segundos… y eso es un solo servicio. La jefa pidió los cuatro." : "Revisa otra vez… o presiona el botón amarillo y mira cómo lo hace la hoja.";
+  if (ok) { llego = true; gParado = true; $("bSig").disabled = false; }
+});
+$("bGancho").onclick = async () => {
+  const id = animId; gHecho = true; $("bGancho").disabled = true;
+  $("gReloj").hidden = true; $("gResBox").hidden = false;
+  $("gResBox").innerHTML = "<table class='mt piv'><tr><th>Servicio</th><th class='n'>CONTARA de Paciente</th></tr>" +
+    SERV.map((s, i) => "<tr class='s" + i + "'><td>" + s + "</td><td class='n'><span id='gc" + i + "'>0</span></td></tr>").join("") +
+    "<tr><td class='tr'>Suma total</td><td class='n tr'><span id='gcT'>0</span></td></tr></table>";
+  [...$("gResBox").querySelectorAll("tr[class^=s]")].forEach(tr => tr.className = "");
+  explicar($("gFb"), "La hoja recorre las 40 filas y va <b>agrupando</b> por servicio…");
+  const lista = $("gLista"), trs = [...lista.querySelectorAll("tbody tr")];
+  let tot = 0;
+  for (const tr of trs) {
+    await sleep(70); if (!vivo(id)) return;
+    const i = SERV.indexOf(tr.dataset.s); tr.classList.add("s" + i);
+    lista.scrollTop = Math.max(0, tr.offsetTop - lista.clientHeight / 2);
+    const sp = $("gc" + i); sp.textContent = +sp.textContent + 1; bump(sp); sp.closest("tr").className = "s" + i;
+    $("gcT").textContent = ++tot;
+  }
+  await sleep(300); if (!vivo(id)) return;
+  explicar($("gFb"), "Listo: <b>Pediatría, 8</b>, y además los otros tres servicios y el total, en un par de segundos. Esto es una <b>tabla dinámica</b>, y se arma con unos clics.");
+  llego = true; $("bSig").disabled = false; $("bGanchoOtra").hidden = false;
+};
+$("bGanchoOtra").onclick = () => { dibujarGancho(); explicar($("gFb"), "De nuevo la lista completa. ¿Te animas a contar otro servicio?"); };
+
+/* ---------- 1 · de CONTAR.SI a la tabla dinámica ---------- */
+let csHecho = false;
+function probarCS() {
+  const t = $("csIn").value.trim(), fb = $("csFb");
+  const mal = m => { $("csRes").textContent = t ? "#ERROR!" : " "; $("csRes").style.color = "#a50e0e"; explicar(fb, m); };
+  if (!t) return mal("Escribe la fórmula en la barra y presiona <b>Enter</b>.");
+  if (t[0] !== "=") return mal("Toda fórmula empieza con el signo <b>=</b>.");
+  if (!/^=\s*CONTAR\.SI\s*\(/i.test(t)) return mal("Usa la función <b>CONTAR.SI</b>: <code>=CONTAR.SI(</code>…");
+  if (!/"/.test(t)) return mal('El texto que buscas va <b>entre comillas</b>: <code>"Pediatría"</code>.');
+  const m = /^=\s*CONTAR\.SI\s*\(\s*\$?C\$?2\s*:\s*\$?C\$?41\s*[,;]\s*"([^"]*)"\s*\)$/i.exec(t);
+  if (!m) return mal("Revisa las partes: el rango es <b>C2:C41</b>, luego una coma, luego el texto entre comillas, y cierra el paréntesis.");
+  const n = ING.filter(p => p[2].toLowerCase() === m[1].trim().toLowerCase()).length;
+  $("csRes").textContent = n; $("csRes").style.color = "";
+  if (!n) { const casi = SERV.find(s => norm(s) === norm(m[1])); return explicar(fb, casi ? "Dio <b>0</b>: escribiste «" + esc(m[1]) + "». CONTAR.SI se fija en la tilde: escribe <b>" + casi + "</b>." : "Dio <b>0</b>: no hay ningún servicio «" + esc(m[1]) + "». Los servicios son Cirugía, Medicina, Pediatría y Traumatología."); }
+  explicar(fb, "¡Funciona! <b>" + esc(m[1]) + ": " + n + "</b>. Ahora piensa en el informe completo, que la jefa siempre pide…");
+  if (!csHecho) { csHecho = true; animarVs(animId); }
+}
+async function animarVs(id) {
+  const cajas = [...$("csVs").children]; await sleep(500);
+  for (const c of cajas) { if (!vivo(id)) return; c.classList.add("show"); await sleep(500); }
+  for (let i = 1; i <= 20; i++) { await sleep(60); if (!vivo(id)) return; $("csN").textContent = i; }
+  bump($("csN"));
+}
+$("csIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); probarCS(); } });
+INIT.contarsi = id => { if (csHecho) { [...$("csVs").children].forEach(c => c.classList.add("show")); $("csN").textContent = 20; } else setTimeout(() => { if (vivo(id)) $("csIn").focus(); }, 500); };
+
+/* ---------- 2 · filas y valores ---------- */
+let f2 = { fila: 2, val: 1 };
+function dibujarF2(anim) {
+  chips($("f2Filas"), "f", f2.fila); chips($("f2Vals"), "v", f2.val);
+  const num = f2.val === 6, fn = num ? "SUMA" : "CONTARA";
+  tablaPiv($("f2Tabla"), defPv(f2.fila, [{ campo: f2.val, fn, como: "def" }]), ING, { anim });
+  const grupo = { 2: "servicio", 5: "turno", 3: "sexo", 7: "condición de egreso" }[f2.fila];
+  explicar($("f2Fb"), "<b>Filas: " + HEAD[f2.fila] + "</b> → una fila por cada " + grupo + ".<br><b>Valores: " + fn + " de " + HEAD[f2.val] + "</b> → " + (num ? "suma los días de hospitalización de cada grupo." : "cuenta cuántos pacientes hay en cada grupo.") + "<br>La última fila, <b>Suma total</b>, es el total de todos: " + (num ? ING.reduce((a, p) => a + p[6], 0) + " días." : "40 pacientes."));
+}
+$("f2Filas").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) { f2.fila = +b.dataset.f; dibujarF2(true); } });
+$("f2Vals").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) { f2.val = +b.dataset.v; dibujarF2(true); } });
+INIT.filas = () => { f2 = { fila: 2, val: 1 }; dibujarF2(true); };
+
+/* ---------- 3 · resumir por ---------- */
+let r3 = { campo: 6, fn: "SUMA" };
+const TXT3 = {
+  "1,CONTARA": "Cuenta las celdas que tienen algo escrito: <b>cuántos pacientes</b> ingresaron a cada servicio. Para texto, es la opción correcta.",
+  "1,CONTAR": "¡Todo en 0! <b>CONTAR solo cuenta números</b>, y los nombres son texto. Es la misma diferencia entre CONTAR y CONTARA que viste en la clase de condicionales.",
+  "1,SUMA": "Los nombres no se pueden sumar: sale <b>0</b>. Para un campo de texto, usa CONTARA.",
+  "1,PROMEDIO": "No hay números que promediar, por eso sale <b>#DIV/0!</b> (división entre cero). Para texto, usa CONTARA.",
+  "1,MAX": "No hay números: sale <b>0</b>. MAX y MIN solo tienen sentido con números.", "1,MIN": "No hay números: sale <b>0</b>. MAX y MIN solo tienen sentido con números.",
+  "4,CONTARA": "Cuenta cuántas edades hay anotadas: da lo mismo que contar pacientes.", "4,CONTAR": "Las edades son números, así que CONTAR también sirve para contar pacientes.",
+  "4,SUMA": "Suma de edades… ¿cientos de años por servicio? <b>No significa nada</b>. Que la hoja calcule algo no quiere decir que tenga sentido.",
+  "4,PROMEDIO": "<b>Edad promedio</b> por servicio. Pediatría sale bajísimo, como debe ser. Fíjate en los decimales: en la hoja se arreglan con <b>Reducir decimales</b>.",
+  "4,MAX": "La edad del paciente <b>mayor</b> de cada servicio.", "4,MIN": "La edad del paciente <b>menor</b> de cada servicio.",
+  "6,CONTARA": "Cuenta cuántas celdas de Días hay: da lo mismo que contar pacientes.", "6,CONTAR": "Días son números: CONTAR también cuenta pacientes.",
+  "6,SUMA": "<b>Días-cama</b>: el total de días que estuvieron hospitalizados los pacientes de cada servicio. Es lo que la hoja elige sola para números.",
+  "6,PROMEDIO": "<b>Estancia promedio</b>: cuántos días se queda, en promedio, un paciente de cada servicio. Mira los decimales: en la hoja se arreglan con <b>Reducir decimales</b>.",
+  "6,MAX": "La estancia <b>más larga</b> de cada servicio.", "6,MIN": "La estancia <b>más corta</b> de cada servicio."
+};
+function dibujarR3(anim) {
+  chips($("r3Campo"), "v", r3.campo); chips($("r3Fn"), "fn", r3.fn);
+  tablaPiv($("r3Tabla"), defPv(2, [{ campo: r3.campo, fn: r3.fn, como: "def" }]), ING, { anim });
+  explicar($("r3Fb"), "<b>" + r3.fn + " de " + HEAD[r3.campo] + "</b>: " + TXT3[r3.campo + "," + r3.fn]);
+}
+$("r3Campo").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) { r3.campo = +b.dataset.v; r3.fn = r3.campo === 1 ? "CONTARA" : "SUMA"; dibujarR3(true); } });
+$("r3Fn").addEventListener("click", e => { const b = e.target.closest("[data-fn]"); if (b) { r3.fn = b.dataset.fn; dibujarR3(true); animarRuta($("rutaR3"), animId); } });
+INIT.resumir = id => { r3 = { campo: 6, fn: "SUMA" }; dibujarR3(true); };
+
+/* ---------- 4 · columnas ---------- */
+let c4 = 5;
+function dibujarC4(anim) {
+  chips($("c4Cols"), "c", c4);
+  tablaPiv($("c4Tabla"), defPv(2, [{ campo: 1, fn: "CONTARA", como: "def" }], c4 < 0 ? null : c4), ING, { anim, ex: x => x.rk ? (x.ck ? x.rk + " · " + x.ck : x.rk + " · todos") : (x.ck ? "Todos los servicios · " + x.ck : "Todos") });
+  explicar($("c4Fb"), c4 < 0 ? "Sin Columnas: una sola columna de números. Elige <b>Turno</b> y mira cómo se abre el cuadro." : "Columnas: <b>" + HEAD[c4] + "</b>. Pasa el mouse por una casilla para leerla.");
+}
+$("c4Cols").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (b) { c4 = +b.dataset.c; dibujarC4(true); } });
+$("c4Tabla").addEventListener("mouseover", e => {
+  const td = e.target.closest("td[data-ex]"); if (!td) return;
+  const n = td.textContent || "0";
+  explicar($("c4Fb"), "<b>" + td.dataset.ex + "</b>: " + n + (n === "1" ? " paciente." : " pacientes.") + (td.classList.contains("tr") || td.classList.contains("tc") ? " Es una casilla de <b>Suma total</b>." : ""));
+});
+INIT.columnas = () => { c4 = 5; dibujarC4(true); };
+
+/* ---------- 5 · filtros y lo dinámico ---------- */
+let d5 = { lucia: "Medicina", ocultos: [] }, d5M = null;
+const CONDS = ["Alta", "Hospitalizado", "Referido"];
+function datosD5() { return ING.map(p => p[1] === "Lucía Torres" ? Object.assign(p.slice(), { 2: d5.lucia }) : p); }
+function dibujarD5(anim, flash) {
+  const muestra = ING.slice(1, 4);
+  $("d5Src").innerHTML = "<tr><th class='rn'></th><th>Paciente</th><th>Servicio</th><th class='n'>Edad</th><th>Condición</th></tr>" +
+    muestra.map((p, i) => { const lu = p[1] === "Lucía Torres"; return "<tr><td class='rn'>" + (i + 3) + "</td><td>" + esc(p[1]) + "</td><td" + (lu ? " class='mira' style='cursor:pointer' id='d5Lu' title='Toca para corregir'" : "") + ">" + (lu ? "<b>" + d5.lucia + "</b> " + ico("lapiz") : p[2]) + "</td><td class='n'>" + p[4] + "</td><td>" + p[7] + "</td></tr>"; }).join("");
+  $("d5Pop").innerHTML = "<b>Filtros · Condición</b>" + CONDS.map(c => "<label><input type='checkbox' value='" + c + "'" + (d5.ocultos.includes(c) ? "" : " checked") + "> " + c + "</label>").join("");
+  const pv = defPv(2, [{ campo: 1, fn: "CONTARA", como: "def" }], null, [{ campo: 7, ocultos: d5.ocultos }]);
+  d5M = tablaPiv($("d5Tabla"), pv, datosD5(), { anim, prev: flash ? d5M : null });
+}
+$("d5Src").addEventListener("click", e => {
+  if (!e.target.closest("#d5Lu")) return;
+  d5.lucia = d5.lucia === "Medicina" ? "Pediatría" : "Medicina"; dibujarD5(false, true);
+  explicar($("d5Fb"), d5.lucia === "Pediatría" ? "Corregiste a Lucía: <b>Medicina bajó y Pediatría subió</b>, al instante. No creaste nada nuevo: la tabla <b>lee siempre los datos actuales</b>." : "Volvió a Medicina, y la tabla también cambió. Tócala otra vez.");
+});
+$("d5Pop").addEventListener("change", e => {
+  const i = e.target.closest("input"); if (!i) return;
+  const oc = [...$("d5Pop").querySelectorAll("input")].filter(x => !x.checked).map(x => x.value);
+  if (oc.length === CONDS.length) { i.checked = true; explicar($("d5Fb"), "Deja marcada al menos una condición: si no, no queda nada que resumir."); return; }
+  d5.ocultos = oc; dibujarD5(false, true);
+  const vis = CONDS.filter(c => !oc.includes(c));
+  explicar($("d5Fb"), oc.length ? "Filtro: solo <b>" + vis.join(" y ") + "</b>. La tabla resume " + datosD5().filter(p => vis.includes(p[7])).length + " pacientes, pero en la hoja Ingresos <b>siguen los 40</b>." : "Sin filtro: se resumen los 40 pacientes.");
+});
+INIT.filtros = () => { d5 = { lucia: "Medicina", ocultos: [] }; d5M = null; dibujarD5(true); explicar($("d5Fb"), "Toca el servicio de Lucía o desmarca condiciones en el filtro, y mira la tabla de abajo."); };
+
+/* ---------- 6 · crearla ---------- */
+let cMal = false;
+function dibujarC6() {
+  const campos = cMal ? ING[0].map(String) : HEAD;
+  $("cLista").innerHTML = campos.map(c => "<div" + (cMal ? " class='malo'" : "") + ">" + esc(c) + "</div>").join("");
+  $("cInp").textContent = cMal ? "Ingresos!A2:H41" : "Ingresos!A1:H41";
+  $("bCrearMal").classList.toggle("mal", cMal);
+  explicar($("cFb"), cMal ? "<b>¡Error!</b> Sin la fila 1, la hoja toma al primer paciente como títulos: los campos se llaman «1», «Rosa Quispe», «Medicina»… y Rosa ya no se cuenta. Se corrige en el <b>Intervalo de datos</b> del editor." :
+    "Al pulsar <b>Agregar</b> junto a Filas, aparecen los <b>campos</b>: los títulos de la fila 1. Por eso la selección empieza en <b>A1</b>.");
+}
+$("bCrearMal").onclick = () => { cMal = !cMal; dibujarC6(); };
+INIT.crear = async id => {
+  cMal = false; dibujarC6();
+  $("cInp").classList.remove("on"); $("cOk").classList.remove("on");
+  const sp = [...$("rutaCrear").querySelectorAll("span")]; sp.forEach(s => s.classList.remove("on"));
+  for (let i = 0; i < sp.length; i++) {
+    await sleep(520); if (!vivo(id)) return; sp[i].classList.add("on");
+    if (i === 0) $("cInp").classList.add("on");
+    if (i === 4) $("cOk").classList.add("on");
+  }
+};
+
+/* =====================================================================
+   PANTALLA: escalado de la teoría, zoom del simulador, pantalla completa
+   ===================================================================== */
+const cajaIntro = document.querySelector("#intro .caja");
+function ajustarIntro() {
+  const grande = innerWidth >= 760 && innerHeight >= 430;
+  document.body.classList.toggle("escalar", grande);
+  if (!grande) return;
+  const s = Math.min((innerWidth - 32) / 1100, (innerHeight - 24) / cajaIntro.offsetHeight, 1.8);
+  document.documentElement.style.setProperty("--s", s.toFixed(3));
+}
+if (window.ResizeObserver) new ResizeObserver(() => ajustarIntro()).observe(cajaIntro);
+const CLAVE_ZOOM = "u2c5-m1c5-zoom";
+let zoomPref = "auto";
+try { zoomPref = localStorage.getItem(CLAVE_ZOOM) || "auto"; } catch (e) {}
+$("zoomSel").value = zoomPref;
+function aplicarZoom() {
+  let z = zoomPref === "auto" ? Math.min(innerWidth / 1366, innerHeight / 740) : +zoomPref;
+  if (zoomPref === "auto") z = Math.max(1, Math.min(1.75, Math.round(z * 20) / 20));
+  ZOOM = z;
+  [".top", ".barra", ".fx", ".wrap", ".pest", ".lat"].forEach(q => document.querySelector(q).style.zoom = z);
+  document.documentElement.style.fontSize = $("intro").hidden ? (16 * Math.max(1, z)) + "px" : "";
+  document.querySelector(".app").style.gridTemplateColumns = innerWidth > 900 ? "minmax(0, 1fr) " + Math.round(Math.min(380 * Math.max(1, z), innerWidth * .42)) + "px" : "";
+  document.querySelector(".lat").style.top = (document.querySelector(".fx").getBoundingClientRect().bottom - $("hoja").getBoundingClientRect().top) / z + "px";
+  cerrarMenus(); cerrarFlot(); render();
+}
+$("zoomSel").addEventListener("change", () => { zoomPref = $("zoomSel").value; try { localStorage.setItem(CLAVE_ZOOM, zoomPref); } catch (e) {} aplicarZoom(); $("zoomSel").blur(); });
+function pantallaCompleta() { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+document.querySelectorAll("[data-full]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); pantallaCompleta(); }));
+document.addEventListener("fullscreenchange", () => document.querySelectorAll(".full-hoja span").forEach(x => x.textContent = document.fullscreenElement ? "Salir de pantalla completa" : "Pantalla completa"));
+document.addEventListener("keydown", e => { if (!$("intro").hidden && e.key.toLowerCase() === "f" && !e.target.closest("input, textarea, select") && !e.ctrlKey && !e.metaKey && !e.altKey) pantallaCompleta(); });
+function adaptar() { ajustarIntro(); aplicarZoom(); }
+addEventListener("resize", adaptar);
+document.addEventListener("fullscreenchange", adaptar);
+
+setSel(0, 0);
+recalcAll(); render(); panel();
+abrirIntro(0);
+adaptar();
+</script>
+</body>
+</html>
