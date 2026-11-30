@@ -1,5 +1,5 @@
 {
- "generado": "2026-11-30T00:13:21.759Z",
+ "generado": "2026-11-30T02:13:23.418Z",
  "v": 1,
  "clases": [
   {
@@ -166,6 +166,13 @@
    {
     "titulo": "Copia de SEMILLA - Tablero",
     "url": "https://docs.google.com/spreadsheets/d/1N3aOuCOWO864HCe0AbOIj7ptKUCOaPgZ80coOA22C1I/edit?usp=drivesdk",
+    "tipo": "hoja"
+   }
+  ],
+  "u2c5": [
+   {
+    "titulo": "laboratorio-tablas-dinamicas",
+    "url": "https://docs.google.com/spreadsheets/d/1TDhasWi3GzmCvntmbKeoIOjfiiEuBJ8j/edit?usp=drivesdk&ouid=110478439552474998708&rtpof=true&sd=true",
     "tipo": "hoja"
    }
   ]
