@@ -122,5 +122,15 @@
       "descripcion": "Tus datos, ordenados y a la vista. Teoría animada para tocar: inmovilizar el encabezado, ordenar sin mezclar pacientes, filtrar, desplegables y casillas, y la curva térmica en un gráfico. Después, la hoja de práctica igualita a Google Sheets con la lista del piso 3, por misiones (Base es el mínimo del día). Se guarda tu avance.",
       "orden": 1
     }
+  ],
+  "u2c5": [
+    {
+      "archivo": "m1c5.html",
+      "ruta": "clases/u2c5/material/m1c5.html",
+      "titulo": "El informe del mes: tablas dinámicas",
+      "tipo": "interactivo",
+      "descripcion": "De 40 filas a un resumen en unos clics. Teoría animada para tocar y escribir: de CONTAR.SI a la tabla dinámica, Filas y Valores, resumir por (contar, sumar, promediar), Columnas, Filtros y por qué se llama «dinámica». Después, la hoja de práctica igualita a Google Sheets con el registro de ingresos del mes, por misiones (Base es el mínimo del día). Se guarda tu avance.",
+      "orden": 1
+    }
   ]
 }
