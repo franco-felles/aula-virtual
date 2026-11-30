@@ -1,5 +1,5 @@
 {
- "generado": "2026-11-30T02:13:23.418Z",
+ "generado": "2026-11-30T02:23:19.710Z",
  "v": 1,
  "clases": [
   {
@@ -135,7 +135,7 @@
    "n": 5,
    "tema": "TABLA DINÁMICA",
    "publicada": true,
-   "conCopias": false
+   "conCopias": true
   }
  ],
  "enlaces": {
@@ -171,8 +171,8 @@
   ],
   "u2c5": [
    {
-    "titulo": "laboratorio-tablas-dinamicas",
-    "url": "https://docs.google.com/spreadsheets/d/1TDhasWi3GzmCvntmbKeoIOjfiiEuBJ8j/edit?usp=drivesdk&ouid=110478439552474998708&rtpof=true&sd=true",
+    "titulo": "Copia de SEMILLA - laboratorio-tablas-dinamicas",
+    "url": "https://docs.google.com/spreadsheets/d/14qEyjCq07Yzeznw8Vg1_D8iUek4kBRJa/edit?usp=drivesdk&ouid=110478439552474998708&rtpof=true&sd=true",
     "tipo": "hoja"
    }
   ]
