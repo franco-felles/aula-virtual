@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-01T15:33:14.963Z",
+ "generado": "2026-12-01T18:43:30.143Z",
  "v": 1,
  "clases": [
   {
@@ -134,15 +134,6 @@
    "unidad": 2,
    "n": 5,
    "tema": "TABLA DINÁMICA",
-   "publicada": true,
-   "conCopias": true
-  },
-  {
-   "id": "ec2u2",
-   "tipo": "EC",
-   "unidad": 2,
-   "n": 2,
-   "tema": "EC 2 Unidad 2",
    "publicada": true,
    "conCopias": true
   }
