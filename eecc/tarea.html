@@ -3,14 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Entrega en PDF · Aula Virtual</title>
-<!-- ÚNICA página de entrega en PDF: tarea.html?id=<id>  (las tareas se crean en docente/tareas.html)
+<title>Entrega · Aula Virtual</title>
+<!-- ÚNICA página de entrega (PDF o Excel): tarea.html?id=<id>  (las tareas se crean en docente/tareas.html)
+     Excel (.xlsx/.xls/.ods): el docente lo ve con conexion/hoja.js (celdas, fórmulas, tabla dinámica, gráficos), marca celdas
+     ✓ ✗ 💬 y pone la nota; puede abrirlo como Google Sheet (acción tareaHoja). Con la entrega devuelta, el alumno ve sus marcas.
      alumno  -> sube su trabajo en PDF (puede cambiarlo mientras esté abierta y sin calificar); ve su nota si el docente lo permite;
                 con la tarea «Devuelta» descarga su evaluación corregida (acción tareaMiPdf)
      docente -> entregas por grupo; abre cada PDF en el navegador, lo corrige encima (lápiz, resaltador, texto, ✓ ✗,
                 sello con la nota), guarda la nota 0–20 y descarga las notas en CSV (Excel) o el PDF corregido.
      Librerías (solo se cargan al abrir un PDF): pdf.js para mostrarlo, pdf-lib para escribir las marcas dentro del PDF. -->
 <script src="../conexion/aula.js" data-proteger data-sin-barra></script>
+<script src="../conexion/hoja.js"></script>
 <link rel="icon" type="image/png" href="../conexion/img/favicon.png">
 <link rel="stylesheet" href="../conexion/estilo.css">
 <style>
@@ -134,6 +137,14 @@
   .visor[data-herr="borrar"] .anot:hover { opacity: .35; }
   .txt-edit { position: absolute; z-index: 3; margin: 0; padding: 0 2px; border: 1.5px dashed #1e5bd6; background: rgba(255,255,255,.9); outline: none; resize: none; overflow: hidden; line-height: 1.2; font-family: Helvetica, Arial, sans-serif; white-space: pre; min-width: 40px; }
   .v-carga { margin: auto; color: var(--ink-2); font-size: .95rem; }
+  .v-hoja { flex: 1; display: flex; flex-direction: column; min-height: 0; background: #fff; }
+  .v-hoja[hidden], .v-herr[hidden], .v-pages[hidden] { display: none; }
+  .v-hoja > .v-carga, .v-hoja > .aviso { margin: 40px auto; max-width: 520px; }
+  .btn-gs { border: 1px solid #b7dfc3; background: #e6f4ea; color: #137333; border-radius: 9px; height: 38px; padding: 0 12px; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .btn-gs:hover { background: #137333; color: #fff; }
+  .btn-gs[hidden] { display: none; }
+  button.alumno .g.xls { background: #1e7e45; }
+  .formato-t { display: inline-block; font-family: var(--mono); font-size: .72rem; font-weight: 700; border-radius: 6px; padding: 4px 9px; margin: 12px 0 0 8px; background: #e6f4ea; color: #137333; }
   .v-pages .aviso { max-width: 520px; margin: auto; }
   @media (max-width: 760px) { .herr span, .v-ayuda { display: none; } .v-com { max-width: none; } }
 </style>
@@ -193,6 +204,16 @@ function descargar(blob, nombre) {
   a.href = URL.createObjectURL(blob); a.download = nombre.replace(/[\\/:*?"<>|]+/g, "-");
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+const FORMATO = {
+  pdf: { nombre: "PDF", acepta: "application/pdf,.pdf", re: /\.pdf$/i, texto: "Solo PDF" },
+  excel: { nombre: "Excel", acepta: ".xlsx,.xls,.ods,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.oasis.opendocument.spreadsheet", re: /\.(xlsx|xlsm|xls|ods)$/i, texto: "Solo Excel (.xlsx)" },
+  ambos: { nombre: "PDF o Excel", acepta: "application/pdf,.pdf,.xlsx,.xls,.ods", re: /\.(pdf|xlsx|xlsm|xls|ods)$/i, texto: "PDF o Excel (.xlsx)" }
+};
+const fmtDe = t => FORMATO[t && t.formato] || FORMATO.pdf;
+const esExcelNombre = n => /\.(xlsx|xlsm|xls|ods)$/i.test(n || "");
+const MIME = { pdf: "application/pdf", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", xlsm: "application/vnd.ms-excel.sheet.macroEnabled.12",
+               xls: "application/vnd.ms-excel", ods: "application/vnd.oasis.opendocument.spreadsheet" };
+const deBase64 = b64 => { const bin = atob(b64), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return bytes; };
 const aBase64 = blob => new Promise((res, rej) => {
   const fr = new FileReader();
   fr.onload = () => res(String(fr.result).split(",")[1] || "");
@@ -215,16 +236,24 @@ function pintarAlumno() {
   const volver = el("a", "volver", A.clase ? "← " + (A.clase.tema || nombreClase(A.clase)) : "← Inicio");
   volver.href = Aula.url(A.clase ? "clases/clase.html?id=" + A.clase.id : "index.html");
   const cab = el("section", "cab-t anim");
-  cab.append(el("p", "eyebrow", "Entrega en PDF" + (A.clase ? " · " + nombreClase(A.clase) : "")), el("h1", "titulo", t.titulo));
+  const F = fmtDe(t);
+  cab.append(el("p", "eyebrow", "Entrega en " + F.nombre + (A.clase ? " · " + nombreClase(A.clase) : "")), el("h1", "titulo", t.titulo));
   if (t.indicaciones) cab.append(el("div", "indic", t.indicaciones));
   cab.append(el("span", "estado-t" + (t.abierto || t.devuelto ? "" : " cerrada"),
-    t.abierto ? "● Abierta: puedes subir tu PDF" : t.devuelto ? "✓ Evaluaciones devueltas: descarga la tuya" : "Entrega cerrada"));
+    t.abierto ? "● Abierta: puedes subir tu " + F.nombre : t.devuelto ? "✓ Evaluaciones devueltas: revisa la tuya" : "Entrega cerrada"));
+  if (t.formato && t.formato !== "pdf") cab.append(el("span", "formato-t", "📗 " + F.texto));
 
   const ayuda = el("details", "ayuda");
-  ayuda.innerHTML = `<summary>¿Cómo guardo mi trabajo como PDF?</summary>
-    <ol><li><b>Google Docs:</b> menú <b>Archivo → Descargar → Documento PDF (.pdf)</b>. Se guarda en tu carpeta <b>Descargas</b>.</li>
-    <li><b>Word:</b> menú <b>Archivo → Guardar como</b> y en «Tipo» elige <b>PDF</b>.</li>
-    <li>Vuelve a esta página, pulsa <b>Elegir mi PDF</b> y búscalo en <b>Descargas</b>.</li></ol>`;
+  const ayudaPdf = `<li><b>Google Docs:</b> menú <b>Archivo → Descargar → Documento PDF (.pdf)</b>. Se guarda en tu carpeta <b>Descargas</b>.</li>
+    <li><b>Word:</b> menú <b>Archivo → Guardar como</b> y en «Tipo» elige <b>PDF</b>.</li>`;
+  const ayudaXls = `<li><b>Google Sheets:</b> menú <b>Archivo → Descargar → Microsoft Excel (.xlsx)</b>. Se guarda en tu carpeta <b>Descargas</b>.</li>
+    <li><b>Excel:</b> menú <b>Archivo → Guardar como</b> y elige <b>Libro de Excel (.xlsx)</b>.</li>`;
+  ayuda.innerHTML = t.formato === "excel" ? `<summary>¿Cómo descargo mi hoja como Excel?</summary><ol>${ayudaXls}
+      <li>Vuelve a esta página, pulsa <b>Elegir mi Excel</b> y búscalo en <b>Descargas</b>.</li></ol>`
+    : t.formato === "ambos" ? `<summary>¿Cómo guardo mi trabajo como PDF o Excel?</summary><ol>${ayudaPdf}${ayudaXls}
+      <li>Vuelve a esta página, pulsa <b>Elegir mi archivo</b> y búscalo en <b>Descargas</b>.</li></ol>`
+    : `<summary>¿Cómo guardo mi trabajo como PDF?</summary><ol>${ayudaPdf}
+      <li>Vuelve a esta página, pulsa <b>Elegir mi PDF</b> y búscalo en <b>Descargas</b>.</li></ol>`;
   const lista = el("div", "anim");
   A.mios.forEach(a => lista.appendChild(tarjetaAlumno(a)));
   app.replaceChildren(volver, cab, lista, ayuda);
@@ -251,12 +280,48 @@ function tarjetaAlumno(a) {
         v.style.marginTop = "14px"; card.append(v);
       }
     } else if (e.revisado) card.append(el("p", "revisado", "Tu docente ya revisó tu trabajo."));
-    if (e.descargar) card.append(botonMiPdf(a));
+    if (e.descargar) card.append(...(e.tipo === "excel" ? botonesMiHoja(a) : [botonMiPdf(a)]));
   } else card.append(el("p", "sin-env", t.devuelto ? "No entregaste esta evaluación." : "Aún no entregas tu trabajo."));
 
   if (t.abierto && !(e && e.revisado)) card.append(zonaSubir(a, !!e));
   else if (!t.abierto && !t.devuelto && !e) card.append(el("div", "cerrada-box", "La entrega está cerrada. Si no llegaste a entregar, avísale a tu docente."));
   return card;
+}
+
+/** Excel devuelto: «Ver mi evaluación» abre su archivo con las marcas del docente; «Descargar» baja su archivo. */
+function botonesMiHoja(a) {
+  const ver = el("button", "btn acc", "Ver mi evaluación"); ver.type = "button"; ver.style.marginTop = "14px";
+  const baj = el("button", "btn ghost", "Descargar mi archivo"); baj.type = "button"; baj.style.cssText = "margin-top:14px;margin-left:8px";
+  let r = null;
+  const traer = async () => r || (r = await Aula.api("tareaMiPdf", { id: tareaId, codigo: a.codigo }));
+  ver.onclick = async () => {
+    ver.disabled = true; ver.textContent = "Abriendo…";
+    try { const [x] = await Promise.all([traer(), Hoja.cargar()]); abrirMiHoja(x, a); }
+    catch (ex) { Aula.toast("No se pudo abrir", textoError(ex, false), "warn"); }
+    finally { ver.disabled = false; ver.textContent = "Ver mi evaluación"; }
+  };
+  baj.onclick = async () => {
+    baj.disabled = true;
+    try { const x = await traer(); descargar(new Blob([deBase64(x.pdf)], { type: MIME[x.ext] || "application/octet-stream" }), x.nombre || "mi-trabajo.xlsx"); }
+    catch (ex) { Aula.toast("No se pudo descargar", textoError(ex, false), "warn"); }
+    finally { baj.disabled = false; }
+  };
+  return [ver, baj];
+}
+function abrirMiHoja(r, a) {
+  const cap = el("div", "visor"), top = el("div", "v-top"), box = el("div", "v-hoja");
+  const cerrar = el("button", "ib"); cerrar.type = "button"; cerrar.innerHTML = ICO.x; cerrar.title = "Cerrar";
+  const quien = el("div", "v-quien");
+  const n = (r.anot || []).length;
+  quien.append(el("b", "", A.tarea.titulo), el("small", "", (A.mios.length > 1 ? Aula.nombreBonito(a.nombre) + " · " : "") +
+    (n ? `${n} marca${n > 1 ? "s" : ""} de tu docente: búscalas en las celdas con borde de color (✓ ✗ 💬)` : "Tu docente no dejó marcas en las celdas")));
+  top.append(cerrar, quien);
+  cap.append(top, box); document.body.appendChild(cap); document.body.style.overflow = "hidden";
+  const fin = () => { cap.remove(); document.body.style.overflow = ""; removeEventListener("keydown", esc); };
+  const esc = e => { if (e.key === "Escape") fin(); };
+  cerrar.onclick = fin; addEventListener("keydown", esc);
+  try { Hoja.montar(box, Hoja.leer(deBase64(r.pdf)), { marcas: r.anot || [], editable: false }); }
+  catch (ex) { box.replaceChildren(el("div", "aviso", "No se pudo mostrar el archivo: " + ex.message)); }
 }
 
 /** Con la tarea devuelta: descarga su evaluación (con las marcas y el sello si el docente la corrigió encima). */
@@ -280,19 +345,20 @@ function botonMiPdf(a) {
 }
 
 function zonaSubir(a, reemplazo) {
-  const max = A.max || 10;
+  const max = A.max || 10, F = fmtDe(A.tarea);
+  const corto = A.tarea.formato === "ambos" ? "archivo" : F.nombre;
   const caja = el("div");
   const z = el("label", "subir");
-  const inp = el("input"); inp.type = "file"; inp.accept = "application/pdf,.pdf"; inp.hidden = true;
+  const inp = el("input"); inp.type = "file"; inp.accept = F.acepta; inp.hidden = true;
   z.innerHTML = ICO.subir;
-  z.append(el("b", "", reemplazo ? "Cambiar mi PDF por otro" : "Elegir mi PDF"),
-           el("small", "", `Arrastra el archivo aquí o haz clic. Solo PDF, hasta ${max} MB.`), inp);
+  z.append(el("b", "", reemplazo ? `Cambiar mi ${corto} por otro` : `Elegir mi ${corto}`),
+           el("small", "", `Arrastra el archivo aquí o haz clic. ${F.texto}, hasta ${max} MB.`), inp);
   caja.append(z);
 
   const elegir = f => {
     if (!f) return;
-    if (!/\.pdf$/i.test(f.name) && f.type !== "application/pdf")
-      return Aula.toast("Ese archivo no es PDF", "Guárdalo como PDF primero (mira la ayuda de abajo).", "warn");
+    if (!F.re.test(f.name) && !(A.tarea.formato !== "excel" && f.type === "application/pdf"))
+      return Aula.toast(`Ese archivo no es ${F.nombre}`, A.tarea.formato === "excel" ? "En Google Sheets: Archivo → Descargar → Microsoft Excel (.xlsx)." : "Guárdalo como PDF primero (mira la ayuda de abajo).", "warn");
     if (f.size > max * 1024 * 1024)
       return Aula.toast("Archivo muy pesado", `Pesa ${fmtKB(Math.round(f.size / 1024))}; el máximo es ${max} MB.`, "warn");
     confirmar(f);
@@ -304,9 +370,9 @@ function zonaSubir(a, reemplazo) {
 
   function confirmar(f) {
     const c = el("div", "conf-env");
-    c.append(el("div", "archivo", "📕 " + f.name), el("p", "hint", fmtKB(Math.round(f.size / 1024)) +
-      (reemplazo ? " · reemplazará al PDF que ya entregaste." : " · revisa que sea el archivo correcto.")));
-    const env = el("button", "btn acc", "Enviar mi PDF"); env.type = "button";
+    c.append(el("div", "archivo", (esExcelNombre(f.name) ? "📗 " : "📕 ") + f.name), el("p", "hint", fmtKB(Math.round(f.size / 1024)) +
+      (reemplazo ? " · reemplazará al archivo que ya entregaste." : " · revisa que sea el archivo correcto.")));
+    const env = el("button", "btn acc", esExcelNombre(f.name) ? "Enviar mi Excel" : "Enviar mi PDF"); env.type = "button";
     const otro = el("button", "btn ghost", "Elegir otro"); otro.type = "button";
     const fila = el("div", "tools"); fila.append(env, otro); c.append(fila);
     otro.onclick = () => { inp.value = ""; caja.replaceChildren(z); };
@@ -316,7 +382,7 @@ function zonaSubir(a, reemplazo) {
         const pdf = await aBase64(f);
         const r = await Aula.api("tareaSubir", { id: tareaId, codigo: a.codigo, nombre: f.name, pdf });
         a.envio = r.envio;
-        Aula.toast("¡Entregado!", "Tu docente ya puede ver tu PDF.");
+        Aula.toast("¡Entregado!", "Tu docente ya puede ver tu archivo.");
         pintarAlumno();
       } catch (ex) {
         Aula.toast("No se pudo subir", textoError(ex, false), "warn");
@@ -345,21 +411,26 @@ async function vistaDocente() {
 function pintarDocente() {
   const t = D.tarea;
   document.title = t.titulo + " · Entregas";
-  const volver = el("a", "volver", "← Mis entregas en PDF"); volver.href = Aula.url("docente/tareas.html");
+  const volver = el("a", "volver", "← Mis entregas"); volver.href = Aula.url("docente/tareas.html");
   const cab = el("div", "cab anim"), izq = el("div");
   const estado = t.oculto ? "OCULTA" : t.abierto ? "ABIERTA" : t.devuelto ? "DEVUELTA" : "CERRADA";
   const csv = el("button", "btn sm ghost", "Descargar notas (Excel)"); csv.type = "button"; csv.onclick = descargarCSV;
   const ed = el("a", "btn sm ghost", "Editar tarea"); ed.href = Aula.url("docente/tareas.html?editar=" + t.id);
   const bts = el("div", "tools"); bts.style.marginTop = "10px"; bts.append(csv, ed);
-  izq.append(el("p", "eyebrow", "Entrega en PDF · " + estado + (D.clase ? " · " + nombreClase(D.clase) : "")), el("h1", "titulo", t.titulo),
-    el("p", "lede", "Clic en un alumno para abrir su PDF: corrígelo encima, ponle el sello con la nota y guarda. Si alguien subió el archivo equivocado, ábrelo y usa «🗑 Eliminar entrega». Las notas se descargan en Excel para tu registro."), bts);
+  izq.append(el("p", "eyebrow", "Entrega en " + fmtDe(t).nombre + " · " + estado + (D.clase ? " · " + nombreClase(D.clase) : "")), el("h1", "titulo", t.titulo),
+    el("p", "lede", t.formato === "excel"
+      ? "Clic en un alumno para abrir su Excel: ves sus celdas, fórmulas (barra fx), formato condicional, tabla dinámica y gráficos, con un resumen de lo que hizo. Marca celdas con ✓ ✗ 💬, pon la nota y guarda. «Abrir en Google Sheets» lo abre completo en tu Drive. Las notas se descargan en Excel."
+      : "Clic en un alumno para abrir su archivo: corrígelo encima, ponle el sello con la nota y guarda. Si alguien subió el archivo equivocado, ábrelo y usa «🗑 Eliminar entrega». Las notas se descargan en Excel para tu registro."), bts);
+  if (t.formato && t.formato !== "pdf" && (D.version || 0) < 5)
+    izq.append(el("div", "aviso", "⚠ El Panel tiene el api.gs anterior: los alumnos no podrán subir Excel. Pega el api.gs nuevo y publica «Nueva versión»."));
   const stats = el("div", "stats"); stats.id = "stats";
   cab.append(izq, stats);
   const bus = el("div", "buscar"); bus.innerHTML = ICO.lupa;
   const q = el("input"); q.type = "search"; q.placeholder = "Buscar alumno…"; q.value = filtro; bus.appendChild(q);
   q.oninput = () => { filtro = q.value; pintarLista(); };
   const ley = el("div", "leyenda");
-  ley.innerHTML = '<span><i style="background:var(--mut)"></i>— no entregó</span><span><i style="background:var(--amber)"></i>PDF: entregó, falta calificar</span><span><i style="background:var(--moss)"></i>nota guardada</span>';
+  ley.innerHTML = '<span><i style="background:var(--mut)"></i>— no entregó</span><span><i style="background:var(--amber)"></i>PDF: entregó, falta calificar</span>' +
+    (t.formato !== "pdf" ? '<span><i style="background:#1e7e45"></i>XLS: entregó Excel, falta calificar</span>' : "") + '<span><i style="background:var(--moss)"></i>nota guardada</span>';
   const cont = el("div"); cont.id = "lista";
   app.replaceChildren(volver, cab, bus, ley, cont);
   actualizarStats(); pintarLista();
@@ -389,8 +460,9 @@ function pintarLista() {
       const b = el("button", "alumno" + (e ? "" : " sin")); b.type = "button";
       const t = el("span", "t");
       t.append(el("span", "nom", Aula.nombreBonito(a.nombre)), el("span", "cod", e ? "Entregó " + fmtHora(e.hora) : a.codigo));
-      b.append(t, el("span", "g" + (e ? (e.nota != null ? " ok" : " pdf") : ""), e ? (e.nota != null ? fmtNota(e.nota) : "PDF") : "—"));
-      b.onclick = () => e ? abrirVisor(a.codigo) : Aula.toast("Aún no entrega", Aula.nombreBonito(a.nombre) + " no ha subido su PDF.", "warn");
+      const xls = e && e.tipo === "excel";
+      b.append(t, el("span", "g" + (e ? (e.nota != null ? " ok" : xls ? " xls" : " pdf") : ""), e ? (e.nota != null ? fmtNota(e.nota) : xls ? "XLS" : "PDF") : "—"));
+      b.onclick = () => e ? abrirVisor(a.codigo) : Aula.toast("Aún no entrega", Aula.nombreBonito(a.nombre) + " no ha subido su archivo.", "warn");
       grid.appendChild(b);
     });
     cont.appendChild(grid);
@@ -448,7 +520,8 @@ const HERR = [["mover", "Mover", "Mover o seleccionar marcas (doble clic en un t
   ["bien", "Bien", "Marca ✓"], ["mal", "Mal", "Marca ✗"], ["sello", "Sello", "Sello con la nota (la que escribas arriba)"], ["borrar", "Borrar", "Clic en una marca para borrarla"]];
 
 const V = { codigo: null, bytes: null, doc: null, pages: [], anots: [], hist: [], herr: "lapiz", color: COLORES[0][0], tam: 1,
-            zoom: 1, ajustar: true, sel: null, sucio: false, token: 0, editor: null, editando: null, abierto: false };
+            zoom: 1, ajustar: true, sel: null, sucio: false, token: 0, editor: null, editando: null, abierto: false,
+            tipo: "pdf", ext: "pdf", vistaHoja: null };
 let UI = null;
 const nid = () => Math.random().toString(36).slice(2, 9);
 const r1 = n => Math.round(n * 10) / 10;
@@ -469,8 +542,10 @@ function crearVisor() {
   const guardar = el("button", "btn acc", "Guardar nota"); guardar.type = "button"; guardar.onclick = () => guardarNota(false);
   const guardarSig = el("button", "btn ghost", "Guardar y siguiente →"); guardarSig.type = "button"; guardarSig.onclick = () => guardarNota(true);
   const bajar = boton("ib", ICO.bajar, "Descargar este PDF con tus correcciones", descargarPdf);
-  const reini = boton("btn-elim", "🗑 Eliminar entrega", "Borra el PDF que subió (por si se equivocó de archivo) para que vuelva a subirlo", reiniciarEntrega);
-  top.append(cerrar, prev, next, quien, notaBox, com, guardar, guardarSig, bajar, reini);
+  const gs = boton("btn-gs", "Google Sheets ↗", "Crea (una sola vez) una copia en Google Sheets dentro de tu Drive para revisarla completa: desplegables, filtros, tabla dinámica…", abrirEnSheets);
+  gs.hidden = true;
+  const reini = boton("btn-elim", "🗑 Eliminar entrega", "Borra el archivo que subió (por si se equivocó) para que vuelva a subirlo", reiniciarEntrega);
+  top.append(cerrar, prev, next, quien, notaBox, com, guardar, guardarSig, gs, bajar, reini);
 
   const herr = el("div", "v-herr"), bHerr = {};
   HERR.forEach(([k, txt, tip]) => {
@@ -518,19 +593,21 @@ function crearVisor() {
   });
   sNota.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); seleccionar(null); } });
 
-  visor.append(top, herr, props, pages);
+  const hojaBox = el("div", "v-hoja"); hojaBox.hidden = true;
+  visor.append(top, herr, props, pages, hojaBox);
   document.body.appendChild(visor);
 
   nota.addEventListener("input", () => { V.sucio = true; actualizarProps(); V.pages.forEach(P => { if (V.anots.some(o => o.p === P.i && o.t === "sello")) dibujarAnots(P); }); });
   nota.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); guardarNota(false); } });
   com.addEventListener("input", () => V.sucio = true);
   com.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); guardarNota(false); } });
-  UI = { visor, quien, nota, com, guardar, guardarSig, prev, next, bajar, reini, bHerr, bColor, bTam, deshacerB, zLbl, pages,
+  UI = { visor, quien, nota, com, guardar, guardarSig, prev, next, bajar, reini, gs, herr, hojaBox, bHerr, bColor, bTam, deshacerB, zLbl, pages,
          props, pTit, tamLbl, tam, tamVal, sLbl, sNota, sAyuda };
 
   document.addEventListener("keydown", e => {
     if (!V.abierto) return;
     const escribiendo = /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || "");
+    if (V.tipo === "excel") return;                 // la vista de Excel maneja su propio teclado
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !escribiendo) { e.preventDefault(); deshacer(); }
     else if ((e.key === "Delete" || e.key === "Backspace") && V.sel && !escribiendo) { e.preventDefault(); borrarObj(V.sel); }
     else if (e.key === "Escape" && !escribiendo) { if (V.sel) seleccionar(null); }
@@ -559,10 +636,15 @@ function fijarTam(i) { V.tam = i; UI.bTam.forEach((b, k) => b.classList.toggle("
 const conEntrega = () => enOrden(D.alumnos).filter(a => D.env[a.codigo]);
 async function abrirVisor(codigo) {
   crearVisor();
-  if (V.abierto && V.sucio && !confirm("Tienes cambios sin guardar en este PDF. ¿Cambiar de alumno sin guardarlos?")) return;
+  if (V.abierto && V.sucio && !confirm("Tienes cambios sin guardar. ¿Cambiar de alumno sin guardarlos?")) return;
   cerrarEditor();
   const a = D.alumnos.find(x => x.codigo === codigo), e = D.env[codigo];
-  Object.assign(V, { codigo, anots: [], hist: [], sel: null, sucio: false, abierto: true, bytes: null });
+  if (V.vistaHoja) { V.vistaHoja.destruir(); V.vistaHoja = null; }
+  const excel = e.tipo === "excel";
+  Object.assign(V, { codigo, anots: [], hist: [], sel: null, sucio: false, abierto: true, bytes: null, tipo: excel ? "excel" : "pdf", ext: e.ext || (excel ? "xlsx" : "pdf") });
+  UI.herr.hidden = UI.pages.hidden = excel; UI.hojaBox.hidden = !excel; UI.gs.hidden = !excel;
+  if (excel) UI.props.hidden = true;
+  UI.bajar.title = excel ? "Descargar el Excel que subió" : "Descargar este PDF con tus correcciones";
   actualizarProps();
   const token = ++V.token;
   UI.visor.hidden = false; document.body.style.overflow = "hidden";
@@ -573,6 +655,7 @@ async function abrirVisor(codigo) {
   UI.prev.disabled = k <= 0; UI.next.disabled = k < 0 || k >= lista.length - 1;
   UI.guardarSig.disabled = UI.next.disabled;
   [UI.guardar, UI.bajar].forEach(b => b.disabled = true);
+  if (excel) return abrirHojaDocente(a, token);
   UI.pages.replaceChildren(el("p", "v-carga", "Abriendo el PDF de " + Aula.nombreBonito(a.nombre) + "…"));
   try {
     const [r] = await Promise.all([Aula.api("tareaPdf", { id: tareaId, codigo }), cargarLibs()]);
@@ -597,9 +680,45 @@ async function abrirVisor(codigo) {
   }
 }
 
+/** Excel: lo baja, lo dibuja con hoja.js y las marcas ✓ ✗ 💬 quedan en V.anots (la misma lista que edita la vista). */
+async function abrirHojaDocente(a, token) {
+  UI.hojaBox.replaceChildren(el("p", "v-carga", "Abriendo el Excel de " + Aula.nombreBonito(a.nombre) + "…"));
+  try {
+    const [r] = await Promise.all([Aula.api("tareaPdf", { id: tareaId, codigo: a.codigo }), Hoja.cargar()]);
+    if (token !== V.token) return;
+    V.bytes = deBase64(r.pdf);
+    V.ext = r.ext || V.ext;
+    V.anots = Array.isArray(r.anot) ? r.anot : [];
+    UI.nota.value = r.nota == null ? "" : String(r.nota); UI.com.value = r.comentario || "";
+    const libro = Hoja.leer(V.bytes);
+    if (token !== V.token) return;
+    V.vistaHoja = Hoja.montar(UI.hojaBox, libro, { marcas: V.anots, editable: true, alCambiar: () => { V.sucio = true; } });
+    [UI.guardar, UI.bajar].forEach(b => b.disabled = false);
+  } catch (ex) {
+    if (token !== V.token) return;
+    UI.hojaBox.replaceChildren(el("div", "aviso", /zip|corrupt|Unsupported|CFB|password|encrypt/i.test(ex.message || "")
+      ? "No se pudo leer este Excel (dañado, con contraseña o en un formato raro). Prueba «Abrir en Google Sheets» o usa «🗑 Eliminar entrega» para que lo vuelva a subir."
+      : textoError(ex, true)));
+    UI.bajar.disabled = !V.bytes;
+  }
+}
+async function abrirEnSheets() {
+  const v = window.open("about:blank", "_blank");              // se abre ya (si no, el navegador lo bloquea)
+  if (v) v.document.write("<p style='font:16px Arial;padding:24px'>Preparando la hoja en tu Drive… (la primera vez tarda unos segundos)</p>");
+  UI.gs.disabled = true;
+  try {
+    const r = await Aula.api("tareaHoja", { id: tareaId, codigo: V.codigo });
+    if (v) v.location.href = r.hoja; else window.open(r.hoja, "_blank");
+  } catch (ex) {
+    if (v) v.close();
+    Aula.toast("No se pudo abrir en Google Sheets", /Acción desconocida/.test(ex.message) ? "Pega el api.gs nuevo en Apps Script y publica «Nueva versión»." : ex.message, "warn");
+  } finally { UI.gs.disabled = false; }
+}
+
 function cerrarVisor(forzar) {
-  if (!forzar && V.sucio && !confirm("Tienes cambios sin guardar en este PDF. ¿Cerrar sin guardarlos?")) return false;
+  if (!forzar && V.sucio && !confirm("Tienes cambios sin guardar. ¿Cerrar sin guardarlos?")) return false;
   cerrarEditor();
+  if (V.vistaHoja) { V.vistaHoja.destruir(); V.vistaHoja = null; }
   V.token++; V.abierto = false; V.sucio = false; V.pages = [];
   if (V.doc) { try { V.doc.destroy(); } catch (_) {} V.doc = null; }
   UI.pages.replaceChildren(); UI.visor.hidden = true; document.body.style.overflow = "";
@@ -892,6 +1011,7 @@ async function construirPdf() {
 const nombreBase = () => { const a = D.alumnos.find(x => x.codigo === V.codigo); return `${a.grupo}-${String(a.n || "").padStart(2, "0")} - ${Aula.nombreBonito(a.nombre)} - ${D.tarea.titulo}`; };
 async function descargarPdf() {
   if (!V.bytes) return;
+  if (V.tipo === "excel") return descargar(new Blob([V.bytes], { type: MIME[V.ext] || "application/octet-stream" }), nombreBase() + "." + V.ext);
   cerrarEditor(); UI.bajar.disabled = true;
   try { descargar(new Blob([V.anots.length ? await construirPdf() : V.bytes], { type: "application/pdf" }), (V.anots.length ? "CORREGIDO - " : "") + nombreBase() + ".pdf"); }
   catch (ex) { Aula.toast("No se pudo crear el PDF", ex.message, "warn"); }
@@ -910,14 +1030,15 @@ async function guardarNota(yAvanzar) {
   const codigo = V.codigo, b = yAvanzar ? UI.guardarSig : UI.guardar, txtB = b.textContent;
   [UI.guardar, UI.guardarSig].forEach(x => x.disabled = true); b.textContent = "Guardando…";
   try {
-    const corregido = V.anots.length ? await aBase64(new Blob([await construirPdf()])) : null;
+    const excel = V.tipo === "excel";
+    const corregido = V.anots.length && !excel ? await aBase64(new Blob([await construirPdf()])) : null;
     const r = await Aula.api("tareaCalificar", { id: tareaId, codigo, nota, comentario: UI.com.value.trim(),
-      anot: JSON.stringify(V.anots), corregido, quitarCorregido: !V.anots.length });
+      anot: JSON.stringify(V.anots), corregido, quitarCorregido: excel || !V.anots.length });
     Object.assign(D.env[codigo], { nota: r.nota, comentario: UI.com.value.trim(), corregido: r.corregido, calificado: r.calificado });
     if (V.codigo === codigo) V.sucio = false;
     pintarLista(); actualizarStats();
     Aula.toast(nota == null ? "Correcciones guardadas (sin nota)" : "Nota guardada: " + fmtNota(nota),
-      V.anots.length ? "El PDF corregido quedó en tu Drive, junto al original." : "");
+      V.anots.length ? (excel ? `Tus ${V.anots.length} marca(s) quedaron guardadas.` : "El PDF corregido quedó en tu Drive, junto al original.") : "");
     if (yAvanzar) vecino(1);
   } catch (ex) { Aula.toast("No se guardó", textoError(ex, true), "warn"); }
   finally { b.textContent = txtB; UI.guardar.disabled = false; UI.guardarSig.disabled = UI.next.disabled; }
@@ -925,12 +1046,12 @@ async function guardarNota(yAvanzar) {
 
 async function reiniciarEntrega() {
   const a = D.alumnos.find(x => x.codigo === V.codigo);
-  if (!confirm(`¿Eliminar la entrega de ${Aula.nombreBonito(a.nombre)}?\n\nSu PDF (y tu corrección y nota, si las hay) va a la papelera de tu Drive. El alumno podrá subir otro mientras la entrega esté abierta.`)) return;
+  if (!confirm(`¿Eliminar la entrega de ${Aula.nombreBonito(a.nombre)}?\n\nSu archivo (y tu corrección y nota, si las hay) va a la papelera de tu Drive. El alumno podrá subir otro mientras la entrega esté abierta.`)) return;
   try {
     await Aula.api("tareaReiniciar", { id: tareaId, codigo: V.codigo });
     delete D.env[V.codigo];
     cerrarVisor(true); pintarLista(); actualizarStats();
-    Aula.toast("Entrega eliminada",Aula.nombreBonito(a.nombre) + " puede volver a subir su PDF.");
+    Aula.toast("Entrega eliminada",Aula.nombreBonito(a.nombre) + " puede volver a subir su archivo.");
   } catch (ex) { Aula.toast("No se pudo reiniciar", textoError(ex, true), "warn"); }
 }
 

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Entregas en PDF · Aula Virtual</title>
-<!-- Solo docente. Crear, editar, ocultar/abrir/cerrar y eliminar tareas de entrega en PDF (pestaña "Tareas" del Panel).
+<title>Entregas · Aula Virtual</title>
+<!-- Solo docente. Crear, editar, ocultar/abrir/cerrar y eliminar tareas de entrega en PDF o Excel (pestaña "Tareas" del Panel).
      Cada tarea aparece dentro de su clase o EC; el alumno sube su PDF en eecc/tarea.html?id=… y ahí mismo se califica. -->
 <script src="../conexion/aula.js" data-docente data-sin-barra></script>
 <link rel="icon" type="image/png" href="../conexion/img/favicon.png">
@@ -28,6 +28,7 @@
   .chip { font-family: var(--mono); font-size: .7rem; font-weight: 600; border-radius: 6px; padding: 3px 8px; background: var(--paper); border: 1px solid var(--line); color: var(--ink-2); }
   .chip.dest { background: var(--acc-bg); border-color: transparent; color: var(--acc-d); }
   .chip.warn { background: var(--err-bg); border-color: #efc3bf; color: var(--err); }
+  .chip.xls { background: #e6f4ea; border-color: #b7dfc3; color: #137333; }
   .tp .acciones { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; border-top: 1px dashed var(--line); padding-top: 12px; }
   .tp .acciones .sep { flex: 1; }
   @media (max-width: 640px) { .tp { grid-template-columns: 1fr; } }
@@ -87,6 +88,11 @@ let clases = [];
 const PANEL_VIEJO = "El Panel todavía no tiene las entregas en PDF. En Apps Script pega el api.gs nuevo (y el panel.gs) y luego Implementar → Gestionar implementaciones → ✏ → Versión: Nueva versión → Implementar. La primera vez que crees una tarea se agregan solas las pestañas «Tareas» y «EnviosPDF».";
 const textoError = ex => /Acción desconocida/.test(ex.message) ? PANEL_VIEJO : ex.message;
 
+const FORMATOS = [["pdf", "PDF", "Documentos: los corriges encima con lápiz, ✓ ✗ y sello."],
+  ["excel", "Excel (.xlsx)", "Hojas de cálculo: ves celdas, fórmulas, tabla dinámica y gráficos; marcas celdas ✓ ✗ 💬."],
+  ["ambos", "PDF o Excel", "El alumno elige cuál subir."]];
+const nombreFormato = f => (FORMATOS.find(x => x[0] === f) || FORMATOS[0])[1];
+const PANEL_SIN_EXCEL = "Para recibir Excel, el Panel necesita el api.gs nuevo (versión 5): pégalo en Apps Script y luego Implementar → Gestionar implementaciones → ✏ → Versión: Nueva versión → Implementar.";
 const ESTADOS = [
   ["oculto", "Oculta", "Los alumnos no la ven."],
   ["abierto", "Abierta", "Pueden subir su PDF (o cambiarlo mientras no lo califiques)."],
@@ -149,12 +155,13 @@ function pintarLista(r) {
   clases = r.clases;
   const volver = el("a", "btn ghost", "← Inicio"); volver.href = Aula.url("index.html"); volver.style.marginBottom = "18px";
   const cab = el("div", "cab"), izq = el("div");
-  izq.append(el("p", "eyebrow", "Docente"), el("h1", "titulo", "Entregas en PDF"),
-    el("p", "lede", "El alumno sube su trabajo en PDF sin necesitar cuenta de Google. Tú lo abres aquí, lo corriges encima, le pones el sello con la nota (0–20) y descargas las notas en Excel. Cuando termines de calificar, pásala a «Devuelta»: se cierra y cada alumno descarga su evaluación corregida."));
+  izq.append(el("p", "eyebrow", "Docente"), el("h1", "titulo", "Entregas (PDF o Excel)"),
+    el("p", "lede", "El alumno sube su trabajo en PDF o en Excel sin necesitar cuenta de Google. Tú lo abres aquí: el PDF lo corriges encima con el sello de la nota; el Excel lo ves con sus fórmulas, tabla dinámica y gráficos, y marcas celdas. Pones la nota (0–20) y descargas las notas en Excel. Cuando termines, pásala a «Devuelta»: se cierra y cada alumno ve su evaluación corregida."));
+  if ((r.version || 0) < 5 && r.tareas.some(t => t.formato && t.formato !== "pdf")) app.appendChild(el("div", "panel-viejo", PANEL_SIN_EXCEL));
   const nuevo = boton("+ Nueva entrega", "acc lg"); nuevo.onclick = () => vistaEditor(null);
   cab.append(izq, nuevo);
   app.replaceChildren(volver, cab);
-  if (!r.tareas.length) { app.appendChild(el("p", "vacio", "Aún no tienes entregas en PDF. Crea la primera.")); return; }
+  if (!r.tareas.length) { app.appendChild(el("p", "vacio", "Aún no tienes entregas. Crea la primera.")); return; }
   const porClase = {};
   r.tareas.forEach(t => (porClase[t.clase] = porClase[t.clase] || []).push(t));
   Object.keys(porClase).sort((a, b) => a.localeCompare(b, "es", { numeric: true })).forEach(c => {
@@ -167,7 +174,8 @@ function filaTarea(t) {
   const d = destino(t.clase);
   const fila = el("div", "tp" + (t.oculto ? " es-oculto" : ""));
   const info = el("div", "info"), chips = el("div", "chips");
-  chips.append(el("span", "chip dest", d.texto), el("span", "chip", `${t.entregaron} entregaron · ${t.calificados} calificados`),
+  chips.append(el("span", "chip dest", d.texto), el("span", "chip" + (t.formato && t.formato !== "pdf" ? " xls" : ""), (t.formato && t.formato !== "pdf" ? "📗 " : "📕 ") + nombreFormato(t.formato)),
+    el("span", "chip", `${t.entregaron} entregaron · ${t.calificados} calificados`),
     el("span", "chip ver", textoVer(t)));
   if (d.aviso && !t.oculto) chips.append(el("span", "chip warn", "⚠ " + d.aviso));
   info.append(el("span", "tit", t.titulo), chips);
@@ -196,7 +204,7 @@ function filaTarea(t) {
   const bo = boton("Eliminar", "peligro");
   bo.onclick = async () => {
     const r = await confirmar({ titulo: `¿Eliminar «${t.titulo}»?`, ok: "Eliminar",
-      texto: "La tarea deja de aparecer. Los PDF de los alumnos se quedan en tu Drive (carpeta ENTREGAS PDF de la clase).",
+      texto: "La tarea deja de aparecer. Los archivos de los alumnos se quedan en tu Drive (carpeta ENTREGAS PDF de la clase).",
       casilla: t.entregaron ? `Borrar también las ${t.entregaron} entrega(s) y notas de la pestaña EnviosPDF.` : null });
     if (!r) return;
     try { await Aula.api("tareaBorrar", { id: t.id, conEnvios: r.marcado }); olvidar(); Aula.toast("Entrega eliminada", t.titulo); vistaLista(); }
@@ -216,9 +224,9 @@ async function vistaEditor(t) {
     catch (ex) { app.replaceChildren(el("div", "panel-viejo", textoError(ex))); return; }
   }
   const nueva = !t;
-  t = t || { titulo: "", clase: "", indicaciones: "", verNota: false, oculto: true, abierto: false, devuelto: false };
+  t = t || { titulo: "", clase: "", indicaciones: "", verNota: false, oculto: true, abierto: false, devuelto: false, formato: "pdf" };
   const volver = boton("← Volver a la lista", "ghost"); volver.style.marginBottom = "18px"; volver.onclick = vistaLista;
-  const h = el("h1", "titulo", nueva ? "Nueva entrega en PDF" : "Editar entrega");
+  const h = el("h1", "titulo", nueva ? "Nueva entrega" : "Editar entrega");
 
   const card = el("div", "card"); card.append(el("h2", "", "Datos"));
   const cTit = el("label", "campo"), iTit = el("input"); iTit.value = t.titulo; iTit.maxLength = 120; iTit.placeholder = "Ej.: EC final de la Unidad 1";
@@ -228,16 +236,24 @@ async function vistaEditor(t) {
   const orden = c => Number(c.unidad) * 100 + (c.tipo === "EC" ? c.n * 3 + .5 : Number(c.n));
   clases.slice().sort((a, b) => orden(a) - orden(b)).forEach(c => sCla.append(new Option(destino(c.id).texto + (c.publicada ? "" : "  (no publicada)"), c.id)));
   sCla.value = t.clase || "";
-  const avisar = () => { const d = sCla.value ? destino(sCla.value) : null; aviso.textContent = d && d.aviso ? "⚠ " + d.aviso : "Aparece dentro de esa carpeta, en «Entregas en PDF»."; aviso.className = d && d.aviso ? "warn" : ""; };
+  const avisar = () => { const d = sCla.value ? destino(sCla.value) : null; aviso.textContent = d && d.aviso ? "⚠ " + d.aviso : "Aparece dentro de esa carpeta, en «Entregas»."; aviso.className = d && d.aviso ? "warn" : ""; };
   sCla.onchange = avisar; avisar();
   cCla.append(el("span", "", "¿Dónde aparece?"), sCla, aviso);
+  const cFor = el("div", "campo"), segF = el("div", "seg grande"), ayF = el("small");
+  let formato = t.formato || "pdf";
+  const pintarF = () => { segF.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.f === formato)); ayF.textContent = FORMATOS.find(x => x[0] === formato)[2];
+    if (!iInd.value || iInd.dataset.auto === "1") { iInd.value = ""; iInd.placeholder = formato === "excel"
+      ? "Ej.: Descarga tu hoja como Excel (Archivo → Descargar → Microsoft Excel .xlsx) y súbela aquí antes de salir del laboratorio."
+      : "Ej.: Descarga tu EC como PDF (Archivo → Descargar → Documento PDF) y súbelo aquí antes de salir del laboratorio."; } };
+  FORMATOS.forEach(([k, txt]) => { const b = el("button", "", txt); b.type = "button"; b.dataset.f = k; b.onclick = () => { formato = k; pintarF(); }; segF.append(b); });
+  cFor.append(el("span", "", "¿Qué suben los alumnos?"), segF, ayF);
   const cInd = el("label", "campo"), iInd = el("textarea"); iInd.value = t.indicaciones; iInd.maxLength = 2000;
-  iInd.placeholder = "Ej.: Descarga tu EC como PDF (Archivo → Descargar → Documento PDF) y súbelo aquí antes de salir del laboratorio.";
+  pintarF();
   cInd.append(el("span", "", "Indicaciones (opcional)"), iInd);
   const opc = el("label", "opc"), sw = el("input", "sw"); sw.type = "checkbox"; sw.checked = t.verNota !== false;
   const tx = el("span", "txt"); tx.append(el("b", "", "Ven su nota apenas la guardes"), el("small", "", "Apagado: la ven recién cuando pases la entrega a «Devuelta», todos a la vez (ahí también descargan su PDF corregido)."));
   opc.append(tx, sw);
-  card.append(cTit, cCla, cInd, opc);
+  card.append(cTit, cCla, cFor, cInd, opc);
 
   const cardE = el("div", "card"); cardE.append(el("h2", "", "Estado"));
   const seg = segEstado(estadoDe(t), null, true);
@@ -253,8 +269,10 @@ async function vistaEditor(t) {
     guardar.disabled = true;
     try {
       const r = await Aula.api("tareaGuardar", { tarea: { id: t.id, titulo: iTit.value, clase: sCla.value, indicaciones: iInd.value,
-        verNota: sw.checked, ...opcionesEstado(seg.valor) } });
-      olvidar(); Aula.toast(nueva ? "Entrega creada" : "Cambios guardados", seg.valor === "oculto" ? "Está oculta: ábrela cuando quieras que suban su PDF." : "");
+        verNota: sw.checked, formato, ...opcionesEstado(seg.valor) } });
+      olvidar();
+      if (formato !== "pdf" && (r.version || 0) < 5) Aula.toast("Falta actualizar el Panel", PANEL_SIN_EXCEL, "warn");
+      else Aula.toast(nueva ? "Entrega creada" : "Cambios guardados", seg.valor === "oculto" ? "Está oculta: ábrela cuando quieras que suban su archivo." : "");
       if (nueva) location.href = Aula.url("eecc/tarea.html?id=" + r.id); else vistaLista();
     } catch (ex) { Aula.toast("No se guardó", textoError(ex), "warn"); guardar.disabled = false; }
   };

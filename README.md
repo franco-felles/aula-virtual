@@ -13,14 +13,15 @@ clases/
 eecc/
   quiz.html                 evaluación virtual (alumno rinde · docente ve resultados)
   ec1u1/material/  ec2u1/  ec3u1/   ec1u2/  ec2u2/  ec3u2/
-  tarea.html                entrega en PDF (alumno sube su PDF · docente lo corrige y pone nota)
+  tarea.html                entrega en PDF o Excel (alumno sube su archivo · docente lo corrige y pone nota)
 docente/
   quizzes.html              crear y editar quizzes
-  tareas.html               crear y administrar entregas en PDF
+  tareas.html               crear y administrar entregas (PDF o Excel)
 conexion/
   acceso.html               login (alumno: código · docente: contraseña)
   aula.js                   sesión, conexión con el Panel, cierre por inactividad
   config.js                 URL del Panel publicado (/exec)
+  hoja.js                   vista previa de Excel (celdas, fórmulas, tabla dinámica, gráficos) para las entregas
   estilo.css  img/          diseño, logo, icono, ilustración del login
   materiales.json           índice de materiales (automático)
 sistema/                    no se publica en la web
@@ -107,5 +108,19 @@ Para que el alumno **suba su trabajo en PDF sin cuenta de Google** (entra con su
 - Al guardar: la nota (0–20) y el comentario quedan en la pestaña **EnviosPDF**, y una copia del PDF **con tus marcas** se guarda junto al original como «CORREGIDO - …» (el original no se toca). Puedes volver a abrirlo y seguir editando las marcas.
 - **Descargar notas (Excel)**: CSV con grupo, N°, código, alumno, nota, comentario y estado (también los que no entregaron). El botón ⬇ del visor descarga el PDF corregido; «🗑 Eliminar entrega» borra el PDF de un alumno que se equivocó de archivo (va a la papelera de tu Drive y puede volver a subirlo).
 - Requiere el `api.gs` nuevo (versión 3) publicado como **Nueva versión**; si no, la web avisa.
+
+## Entregas en Excel
+
+Igual que las de PDF, pero el alumno sube su **hoja de cálculo** (.xlsx; también .xls u .ods). Al crear la entrega eliges **¿Qué suben los alumnos?** → *PDF*, *Excel (.xlsx)* o *PDF o Excel*.
+
+- **Alumno**: en Google Sheets, **Archivo → Descargar → Microsoft Excel (.xlsx)** y lo sube en la entrega (máx. 10 MB). La web le explica cómo.
+- **Docente** («Ver entregas y calificar» → clic en el alumno): ves su archivo como en Sheets, con sus pestañas, colores, celdas combinadas, **filas inmovilizadas**, **casillas**, **desplegables** (▼), **formato condicional** aplicado, la **tabla dinámica** (se calcula con sus datos, porque Google no guarda el resultado en el .xlsx) y los **gráficos**.
+  - Clic en una celda → la barra **fx** muestra su **fórmula** (nombres en español; botón ES/EN), su resultado, y si tiene desplegable o formato condicional.
+  - **Ver fórmulas** las muestra dentro de las celdas; **Señalar fórmulas** marca en verde las celdas con fórmula.
+  - **Resumen** (panel derecho): lo que hizo en cada hoja (inmovilizado, reglas de formato condicional con su color, desplegables con sus opciones, casillas marcadas, tabla dinámica con filas/valores, gráfico con su tipo y datos, celdas «Nota/Total» que calcula el archivo). Clic en un elemento y lo señala en la hoja.
+  - **Marcas**: selecciona una celda y pon ✓, ✗ o 💬 comentario (teclas 1 y 2). Se guardan con la nota y el comentario. Al **devolver**, el alumno pulsa «Ver mi evaluación» y ve su hoja con tus marcas (y puede descargar su archivo).
+  - **Google Sheets ↗**: crea una sola vez una copia convertida en tu Drive (`VISTA - …`, junto al original) para revisarla completa.
+- Ojo: el .xlsx de Google **no guarda los colores de los desplegables («chips»)**; si una tarea pide eso, revísalo con un enlace o en clase.
+- Requiere el `api.gs` versión **5** publicado como **Nueva versión** y el servicio **Drive API** (el mismo que ya usa «Importar alumnos»).
 
 Instalación del Panel: [`sistema/LEEME.md`](sistema/LEEME.md).

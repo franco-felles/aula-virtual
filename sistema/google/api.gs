@@ -16,7 +16,7 @@
    ========================================================== */
 
 const TOKEN_SEG = 6 * 60 * 60;
-const VERSION_API = 4;          // 2 = quizzes con mensaje por alternativa y RETRO · 3 = entregas en PDF · 4 = devolver evaluaciones (el alumno descarga su PDF corregido) (la web avisa si el Panel tiene una versión menor)
+const VERSION_API = 5;          // 2 = quizzes con mensaje por alternativa y RETRO · 3 = entregas en PDF · 4 = devolver evaluaciones (el alumno descarga su PDF corregido) · 5 = entregas en Excel (la web avisa si el Panel tiene una versión menor)
 const CAB_QUIZ = ["ID", "TITULO", "CLASE", "MOSTRAR", "ABIERTO", "NPREG", "PREGUNTAS", "ACTUALIZADO", "OCULTO", "REPETIR", "PUNTAJE", "ERRORES", "PENALIZAR", "RETRO"];
 const CAB_RES = ["QUIZ", "CODIGO", "ALUMNO", "GRUPO", "ACIERTOS", "TOTAL", "NOTA", "CORRECCION", "INCIDENTES", "HORA", "DETALLE", "INTENTOS", "DESCUENTO"];
 
@@ -40,7 +40,7 @@ const ACCIONES = {
   pasoVer: apiPasoVer, pasoFijar: apiPasoFijar,
   tareaLista: apiTareaLista, tareaGuardar: apiTareaGuardar, tareaOpciones: apiTareaOpciones, tareaBorrar: apiTareaBorrar,
   tareaVer: apiTareaVer, tareaSubir: apiTareaSubir, tareaPdf: apiTareaPdf, tareaCalificar: apiTareaCalificar, tareaReiniciar: apiTareaReiniciar,
-  tareaMiPdf: apiTareaMiPdf
+  tareaMiPdf: apiTareaMiPdf, tareaHoja: apiTareaHoja
 };
 
 /* ======================= SESIÓN ======================= */
@@ -546,19 +546,27 @@ function apiQuizReiniciar(req) {
   return {};
 }
 
-/* ======================= ENTREGAS EN PDF =======================
+/* ======================= ENTREGAS (PDF o EXCEL) =======================
    El docente crea una tarea (pestaña Tareas) vinculada a una clase o EC: sale dentro de esa carpeta.
-   El alumno sube su trabajo en PDF sin cuenta de Google (entra con su código). Se guarda en tu Drive, privado:
-     carpeta de la clase / ENTREGAS PDF / <título> / G1-03 - APELLIDOS NOMBRES - <título>.pdf
+   FORMATO: "pdf" (por defecto) · "excel" (.xlsx, .xls, .ods) · "ambos".
+   El alumno sube su trabajo sin cuenta de Google (entra con su código). Se guarda en tu Drive, privado:
+     carpeta de la clase / ENTREGAS PDF / <título> / G1-03 - APELLIDOS NOMBRES - <título>.pdf (o .xlsx)
+   Excel: el docente lo ve en la web (celdas, colores, fórmulas, tabla dinámica, gráficos) y marca celdas (✓ ✗ 💬);
+   las marcas van en ANOTACIONES. «Abrir en Google Sheets» crea una copia convertida (HOJA_ID) para revisarla completa.
    El docente lo abre en la web, lo corrige encima (lápiz, texto, ✓ ✗, sello con la nota) y guarda la nota (0–20)
    en la pestaña EnviosPDF. La versión corregida queda al lado («CORREGIDO - …pdf», con enlace de solo lectura).
    Estado: OCULTO (no la ven) · cerrada (la ven, no pueden subir) · ABIERTO (pueden subir o reemplazar su PDF)
            · DEVUELTO (cerrada; cada alumno ve su nota y descarga su PDF corregido desde la web).
    VER_NOTA: el alumno ve su nota apenas se guarda, sin esperar a que la devuelvas.
    Una vez calificado, el alumno ya no puede reemplazar su PDF (el docente puede reiniciar su entrega). */
-const CAB_TAREA = ["ID", "TITULO", "CLASE", "INDICACIONES", "ABIERTO", "OCULTO", "VER_NOTA", "ACTUALIZADO", "DEVUELTO"];
+const CAB_TAREA = ["ID", "TITULO", "CLASE", "INDICACIONES", "ABIERTO", "OCULTO", "VER_NOTA", "ACTUALIZADO", "DEVUELTO", "FORMATO"];
 const CAB_ENVIO = ["TAREA", "CODIGO", "ALUMNO", "GRUPO", "N", "ARCHIVO_ID", "NOMBRE", "KB", "HORA", "VECES",
-                   "NOTA", "COMENTARIO", "ANOTACIONES", "CORREGIDO_ID", "CALIFICADO"];
+                   "NOTA", "COMENTARIO", "ANOTACIONES", "CORREGIDO_ID", "CALIFICADO", "TIPO", "EXT", "HOJA_ID"];
+const FORMATOS = ["pdf", "excel", "ambos"];
+const normFormato = v => { const f = String(v || "").toLowerCase().trim(); return FORMATOS.indexOf(f) >= 0 ? f : "pdf"; };
+const MIME_EXT = { pdf: "application/pdf", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                   xlsm: "application/vnd.ms-excel.sheet.macroEnabled.12", xls: "application/vnd.ms-excel",
+                   ods: "application/vnd.oasis.opendocument.spreadsheet" };
 const MAX_PDF_MB = 10;
 const MAX_CELDA = 45000;      // una celda admite 50 000 caracteres; si las anotaciones pasan de esto van a un .json en Drive
 
@@ -566,7 +574,8 @@ function tareasTodas(fresco) {
   const leer = () => leerTabla(tablaFija("Tareas", CAB_TAREA)).filas.filter(f => f.ID).map(f => ({
     id: String(f.ID), titulo: String(f.TITULO || ""), clase: normId(f.CLASE), indicaciones: String(f.INDICACIONES || ""),
     abierto: SI_NO(f.ABIERTO, false), oculto: SI_NO(f.OCULTO, false), verNota: SI_NO(f.VER_NOTA, true),
-    devuelto: SI_NO(f.DEVUELTO, false) && !SI_NO(f.ABIERTO, false) && !SI_NO(f.OCULTO, false), _fila: f._fila
+    devuelto: SI_NO(f.DEVUELTO, false) && !SI_NO(f.ABIERTO, false) && !SI_NO(f.OCULTO, false),
+    formato: normFormato(f.FORMATO), _fila: f._fila
   }));
   return fresco ? leer() : datos("tareas", leer);
 }
@@ -576,7 +585,8 @@ function tareaDe(id, fresco) {
   return t;
 }
 const tareaPublica = t => ({ id: t.id, titulo: t.titulo, clase: t.clase, indicaciones: t.indicaciones,
-                             abierto: t.abierto, oculto: t.oculto, verNota: t.verNota, devuelto: t.devuelto });
+                             abierto: t.abierto, oculto: t.oculto, verNota: t.verNota, devuelto: t.devuelto, formato: t.formato });
+const tipoEnvio = e => String(e.TIPO || "") === "excel" ? "excel" : "pdf";
 
 /** Entregas sin las anotaciones (pueden ser largas): así caben en la memoria. */
 function enviosTodos(fresco) {
@@ -589,9 +599,9 @@ const urlDrive = id => id ? "https://drive.google.com/file/d/" + id + "/view" : 
 
 const envioDocente = e => ({ codigo: e.CODIGO, nombre: e.NOMBRE, kb: Number(e.KB) || 0, hora: e.HORA, veces: Number(e.VECES) || 1,
   nota: vacio(e.NOTA) ? null : Number(e.NOTA), comentario: String(e.COMENTARIO || ""), calificado: e.CALIFICADO || null,
-  corregido: urlDrive(e.CORREGIDO_ID) });
+  corregido: urlDrive(e.CORREGIDO_ID), tipo: tipoEnvio(e), ext: String(e.EXT || "") || (tipoEnvio(e) === "excel" ? "xlsx" : "pdf") });
 function envioAlumno(e, t) {
-  const out = { nombre: e.NOMBRE, kb: Number(e.KB) || 0, hora: e.HORA, veces: Number(e.VECES) || 1, revisado: !vacio(e.NOTA) };
+  const out = { nombre: e.NOMBRE, kb: Number(e.KB) || 0, hora: e.HORA, veces: Number(e.VECES) || 1, revisado: !vacio(e.NOTA), tipo: tipoEnvio(e) };
   if ((t.verNota || t.devuelto) && out.revisado) Object.assign(out, { nota: Number(e.NOTA), comentario: String(e.COMENTARIO || ""), corregido: urlDrive(e.CORREGIDO_ID) });
   if (t.devuelto) out.descargar = true;          // la web le muestra «Descargar mi evaluación»
   return out;
@@ -602,7 +612,7 @@ function tareasParaLista(s, clase) {
   const docente = s.rol === "docente";
   const env = docente ? [] : enviosTodos();
   return tareasTodas().filter(t => (docente || !t.oculto) && (clase === null || t.clase === clase)).map(t => ({
-    id: t.id, titulo: t.titulo, clase: t.clase, abierto: t.abierto, oculto: t.oculto, devuelto: t.devuelto,
+    id: t.id, titulo: t.titulo, clase: t.clase, abierto: t.abierto, oculto: t.oculto, devuelto: t.devuelto, formato: t.formato,
     entregados: docente ? undefined : s.codigos.filter(c => env.some(e => e.TAREA === t.id && e.CODIGO === c))
   }));
 }
@@ -640,7 +650,7 @@ function apiTareaGuardar(req) {
     const id = d.id || "tp" + Date.now().toString(36) + Utilities.getUuid().slice(0, 4);
     const fila = { ID: id, TITULO: titulo, CLASE: normId(d.clase), INDICACIONES: String(d.indicaciones || "").trim(),
                    ABIERTO: !!d.abierto && !d.oculto, OCULTO: !!d.oculto, VER_NOTA: d.verNota !== false, ACTUALIZADO: new Date(),
-                   DEVUELTO: !!d.devuelto && !d.abierto && !d.oculto };
+                   DEVUELTO: !!d.devuelto && !d.abierto && !d.oculto, FORMATO: normFormato(d.formato) };
     const existente = t.filas.find(f => String(f.ID) === id);
     if (existente) escribirFila(sh, t, existente._fila, fila);
     else sh.appendRow(filaDesde(t.cab, fila));
@@ -662,6 +672,7 @@ function apiTareaOpciones(req) {
     if ("devuelto" in o) { cambios.DEVUELTO = !!o.devuelto; if (o.devuelto) { cambios.ABIERTO = false; cambios.OCULTO = false; } }
     if (cambios.ABIERTO || cambios.OCULTO) cambios.DEVUELTO = false;   // abrir u ocultar quita la devolución
     if ("verNota" in o) cambios.VER_NOTA = !!o.verNota;
+    if ("formato" in o) cambios.FORMATO = normFormato(o.formato);
     escribirFila(sh, t, f._fila, cambios);
     invalidarCache(["tareas"]);
   } finally { lock.releaseLock(); }
@@ -705,7 +716,22 @@ function apiTareaVer(req) {
            }) };
 }
 
-/* ---------- alumno: subir su PDF ---------- */
+/* ---------- alumno: subir su PDF o Excel ---------- */
+
+/** Mira los primeros bytes (no confía en el nombre): PDF, Excel nuevo/ODS (zip) o Excel antiguo (OLE). */
+function detectarArchivo(bytes, nombre) {
+  const b = i => (bytes[i] + 256) % 256;
+  const ext = (/\.([a-z0-9]{2,5})$/i.exec(String(nombre || "")) || [])[1];
+  const e = ext ? ext.toLowerCase() : "";
+  const inicio = bytes.slice(0, 1024).map(x => String.fromCharCode((x + 256) % 256)).join("");
+  if (inicio.indexOf("%PDF") >= 0) return { tipo: "pdf", ext: "pdf" };
+  if (b(0) === 0x50 && b(1) === 0x4B) {                                       // zip: xlsx, xlsm, ods (o docx/pptx: no)
+    if (e === "xlsx" || e === "xlsm" || e === "ods") return { tipo: "excel", ext: e };
+    return null;
+  }
+  if (b(0) === 0xD0 && b(1) === 0xCF && b(2) === 0x11 && b(3) === 0xE0 && e === "xls") return { tipo: "excel", ext: "xls" };
+  return null;
+}
 
 function apiTareaSubir(req) {
   const s = sesionDe(req, "alumno");
@@ -713,18 +739,21 @@ function apiTareaSubir(req) {
   const t = tareaDe(req.id, true);
   if (t.oculto) throw new Error("Esta tarea no está disponible.");
   if (!t.abierto) throw new Error("La entrega está cerrada. Si necesitas entregar, avísale a tu docente.");
-  const b64 = String(req.pdf || "").replace(/^data:[^,]*,/, "");
+  const b64 = String(req.archivo || req.pdf || "").replace(/^data:[^,]*,/, "");
   if (!b64) throw new Error("No llegó el archivo. Vuelve a elegirlo.");
   const bytes = Utilities.base64Decode(b64);
-  if (bytes.length > MAX_PDF_MB * 1024 * 1024) throw new Error(`El PDF pesa más de ${MAX_PDF_MB} MB.`);
-  const inicio = bytes.slice(0, 1024).map(b => String.fromCharCode((b + 256) % 256)).join("");
-  if (inicio.indexOf("%PDF") < 0) throw new Error("Ese archivo no es un PDF. Conviértelo a PDF y vuelve a subirlo.");
+  if (bytes.length > MAX_PDF_MB * 1024 * 1024) throw new Error(`El archivo pesa más de ${MAX_PDF_MB} MB.`);
+  const det = detectarArchivo(bytes, req.nombre);
+  const pide = t.formato === "excel" ? "un Excel (.xlsx)" : t.formato === "ambos" ? "un PDF o un Excel (.xlsx)" : "un PDF";
+  if (!det || (t.formato !== "ambos" && det.tipo !== t.formato))
+    throw new Error(`Esta entrega pide ${pide}. ` + (t.formato === "pdf" ? "Conviértelo a PDF y vuelve a subirlo."
+      : "En Google Sheets: Archivo → Descargar → Microsoft Excel (.xlsx)."));
 
   // Revisa ANTES de crear el archivo (sin candado: Drive tarda y no debe frenar a los demás)
   const antes = enviosTodos(true).find(e => e.TAREA === t.id && e.CODIGO === a.CODIGO);
   if (antes && !vacio(antes.NOTA)) throw new Error("Tu docente ya revisó este trabajo. Si necesitas cambiarlo, avísale.");
-  const nombre = `${a.GRUPO}-${String(a.N || "").padStart(2, "0")} - ${a["APELLIDOS Y NOMBRES"]} - ${limpiarNombre(t.titulo)}.pdf`;
-  const archivo = carpetaTarea(t).createFile(Utilities.newBlob(bytes, "application/pdf", nombre));
+  const nombre = `${a.GRUPO}-${String(a.N || "").padStart(2, "0")} - ${a["APELLIDOS Y NOMBRES"]} - ${limpiarNombre(t.titulo)}.${det.ext}`;
+  const archivo = carpetaTarea(t).createFile(Utilities.newBlob(bytes, MIME_EXT[det.ext], nombre));
 
   let viejos = [], fila;
   const lock = LockService.getScriptLock(); lock.waitLock(30000);
@@ -733,16 +762,16 @@ function apiTareaSubir(req) {
     const previo = tb.filas.find(e => e.TAREA === t.id && e.CODIGO === a.CODIGO);
     if (previo && !vacio(previo.NOTA)) { archivo.setTrashed(true); throw new Error("Tu docente ya revisó este trabajo. Si necesitas cambiarlo, avísale."); }
     fila = { TAREA: t.id, CODIGO: a.CODIGO, ALUMNO: a["APELLIDOS Y NOMBRES"], GRUPO: a.GRUPO, N: a.N,
-             ARCHIVO_ID: archivo.getId(), NOMBRE: limpiarNombre(req.nombre) || "trabajo.pdf", KB: Math.round(bytes.length / 1024),
+             ARCHIVO_ID: archivo.getId(), NOMBRE: limpiarNombre(req.nombre) || "trabajo." + det.ext, KB: Math.round(bytes.length / 1024),
              HORA: new Date(), VECES: previo ? (Number(previo.VECES) || 1) + 1 : 1,
-             NOTA: "", COMENTARIO: "", ANOTACIONES: "", CORREGIDO_ID: "", CALIFICADO: "" };
+             NOTA: "", COMENTARIO: "", ANOTACIONES: "", CORREGIDO_ID: "", CALIFICADO: "", TIPO: det.tipo, EXT: det.ext, HOJA_ID: "" };
     if (previo) {
-      viejos = [previo.ARCHIVO_ID, previo.CORREGIDO_ID, idAnotDrive(previo.ANOTACIONES)];
+      viejos = [previo.ARCHIVO_ID, previo.CORREGIDO_ID, idAnotDrive(previo.ANOTACIONES), previo.HOJA_ID];
       escribirFila(sh, tb, previo._fila, fila);
     } else sh.appendRow(filaDesde(tb.cab, fila));
     invalidarCache(["envios"]);
   } finally { lock.releaseLock(); }
-  viejos.forEach(aPapelera);                       // el PDF anterior va a la papelera de tu Drive (se puede recuperar)
+  viejos.forEach(aPapelera);                       // el archivo anterior va a la papelera de tu Drive (se puede recuperar)
   return { envio: envioAlumno(fila, t) };
 }
 
@@ -767,9 +796,11 @@ function apiTareaPdf(req) {
   const { f } = filaEnvio(tablaFija("EnviosPDF", CAB_ENVIO), req.id, req.codigo);
   let bytes;
   try { bytes = DriveApp.getFileById(String(f.ARCHIVO_ID)).getBlob().getBytes(); }
-  catch (_) { throw new Error("No encuentro el PDF en tu Drive (¿lo borraste?). Reinicia su entrega para que lo vuelva a subir."); }
-  return { pdf: Utilities.base64Encode(bytes), anot: leerAnot(f.ANOTACIONES),
-           nota: vacio(f.NOTA) ? null : Number(f.NOTA), comentario: String(f.COMENTARIO || "") };
+  catch (_) { throw new Error("No encuentro el archivo en tu Drive (¿lo borraste?). Reinicia su entrega para que lo vuelva a subir."); }
+  // pdf = el archivo en base64 (PDF o Excel, según tipo)
+  return { pdf: Utilities.base64Encode(bytes), tipo: tipoEnvio(f), ext: String(f.EXT || "") || (tipoEnvio(f) === "excel" ? "xlsx" : "pdf"),
+           anot: leerAnot(f.ANOTACIONES), nota: vacio(f.NOTA) ? null : Number(f.NOTA), comentario: String(f.COMENTARIO || ""),
+           hoja: f.HOJA_ID ? urlHoja(f.HOJA_ID) : null };
 }
 
 /** Guarda nota, comentario y anotaciones. corregido = PDF ya con las marcas (base64); quitarCorregido = ya no hay marcas. */
@@ -797,7 +828,7 @@ function apiTareaCalificar(req) {
   let celda = anot;
   viejos.push(idAnotDrive(f.ANOTACIONES));
   if (anot.length > MAX_CELDA) {
-    celda = "drive:" + carpeta.createFile(Utilities.newBlob(anot, "application/json", "_anotaciones - " + base.replace(/\.pdf$/i, "") + ".json")).getId();
+    celda = "drive:" + carpeta.createFile(Utilities.newBlob(anot, "application/json", "_anotaciones - " + base.replace(/\.(pdf|xlsx?|xlsm|ods)$/i, "") + ".json")).getId();
   }
 
   const calificado = vacio(nota) ? "" : new Date();
@@ -820,7 +851,7 @@ function apiTareaReiniciar(req) {
   try {
     const sh = tablaFija("EnviosPDF", CAB_ENVIO);
     const { f } = filaEnvio(sh, req.id, req.codigo);
-    viejos = [f.ARCHIVO_ID, f.CORREGIDO_ID, idAnotDrive(f.ANOTACIONES)];
+    viejos = [f.ARCHIVO_ID, f.CORREGIDO_ID, idAnotDrive(f.ANOTACIONES), f.HOJA_ID];
     sh.deleteRow(f._fila);
     invalidarCache(["envios"]);
   } finally { lock.releaseLock(); }
@@ -836,12 +867,49 @@ function apiTareaMiPdf(req) {
   if (!t.devuelto) throw new Error("Tu docente todavía no devuelve las evaluaciones.");
   const e = enviosTodos().find(x => x.TAREA === t.id && x.CODIGO === a.CODIGO);
   if (!e) throw new Error("No tienes entrega en esta tarea.");
+  if (tipoEnvio(e) === "excel") {                  // Excel: su archivo tal cual + las marcas del docente (la web las muestra encima)
+    let bytes;
+    try { bytes = DriveApp.getFileById(String(e.ARCHIVO_ID)).getBlob().getBytes(); }
+    catch (_) { throw new Error("No se encuentra tu archivo. Avísale a tu docente."); }
+    const { f } = filaEnvio(tablaFija("EnviosPDF", CAB_ENVIO), t.id, a.CODIGO);
+    const ext = String(e.EXT || "xlsx");
+    return { pdf: Utilities.base64Encode(bytes), tipo: "excel", ext, anot: leerAnot(f.ANOTACIONES),
+             nombre: limpiarNombre(t.titulo) + " - " + limpiarNombre(a["APELLIDOS Y NOMBRES"]) + "." + ext };
+  }
   let archivo = null, corregido = false;
   if (e.CORREGIDO_ID) { try { archivo = DriveApp.getFileById(String(e.CORREGIDO_ID)); corregido = true; } catch (_) {} }
   if (!archivo) { try { archivo = DriveApp.getFileById(String(e.ARCHIVO_ID)); } catch (_) {} }
   if (!archivo) throw new Error("No se encuentra tu archivo. Avísale a tu docente.");
   return { pdf: Utilities.base64Encode(archivo.getBlob().getBytes()), corregido,
            nombre: (corregido ? "CORREGIDO - " : "") + limpiarNombre(t.titulo) + " - " + limpiarNombre(a["APELLIDOS Y NOMBRES"]) + ".pdf" };
+}
+
+/** Docente: abre la entrega de Excel como Google Sheet (copia convertida, privada, junto al original). Se crea una sola vez. */
+const urlHoja = id => "https://docs.google.com/spreadsheets/d/" + id + "/edit";
+function apiTareaHoja(req) {
+  sesionDe(req, "docente");
+  const sh = tablaFija("EnviosPDF", CAB_ENVIO);
+  const { f } = filaEnvio(sh, req.id, req.codigo);
+  if (tipoEnvio(f) !== "excel") throw new Error("Esta entrega no es un Excel.");
+  if (f.HOJA_ID) { try { if (!DriveApp.getFileById(String(f.HOJA_ID)).isTrashed()) return { hoja: urlHoja(f.HOJA_ID) }; } catch (_) {} }
+  let original;
+  try { original = DriveApp.getFileById(String(f.ARCHIVO_ID)); }
+  catch (_) { throw new Error("No encuentro el archivo en tu Drive (¿lo borraste?)."); }
+  const it = original.getParents(), carpeta = it.hasNext() ? it.next() : carpetaTarea(tareaDe(req.id));
+  let copia;
+  try {
+    copia = Drive.Files.copy({ name: "VISTA - " + original.getName().replace(/\.(xlsx?|xlsm|ods)$/i, ""),
+                               mimeType: MimeType.GOOGLE_SHEETS, parents: [carpeta.getId()] }, original.getId());
+  } catch (ex) {
+    throw new Error("No se pudo convertir a Google Sheets. Revisa que el servicio «Drive API» esté agregado en Apps Script (Servicios → + → Drive API). " + (ex && ex.message || ""));
+  }
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const { tb, f: fila } = filaEnvio(sh, req.id, req.codigo);
+    escribirFila(sh, tb, fila._fila, { HOJA_ID: copia.id });
+    invalidarCache(["envios"]);
+  } finally { lock.releaseLock(); }
+  return { hoja: urlHoja(copia.id) };
 }
 
 /* ======================= MATERIALES POR PARTES =======================

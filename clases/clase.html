@@ -94,7 +94,7 @@ const EMOJI = { interactivo: "🧩", juego: "🎮", presentacion: "📊", lectur
                 pdf: "📕", video: "🎬", imagen: "🖼️", archivo: "📎", enlace: "🔗", web: "🌐", quiz: "✅", entrega: "📤" };
 const NOMBRE_TIPO = { interactivo: "Interactivo", juego: "Juego", presentacion: "Presentación", lectura: "Lectura", practica: "Práctica",
                       documento: "Documento", hoja: "Hoja de cálculo", encuesta: "Encuesta", pdf: "PDF", video: "Video", imagen: "Imagen",
-                      archivo: "Archivo", enlace: "Enlace", web: "Sitio web", quiz: "Evaluación virtual", entrega: "Entrega en PDF" };
+                      archivo: "Archivo", enlace: "Enlace", web: "Sitio web", quiz: "Evaluación virtual", entrega: "Entrega" };
 
 /** plegable = clave para recordar si se dejó abierta (empieza cerrada: solo se ve el título). */
 function carpeta(icono, titulo, nodos, cuenta, plegable) {
@@ -254,12 +254,13 @@ function pintarClase(r, man, docente) {
     if (t.devuelto) return " · ✓ devuelta";
     return nAlT && (t.entregados || []).length >= nAlT ? " · ✓ entregado" : !t.abierto ? " · cerrada" : "";
   };
-  if (tareas.length) cont.appendChild(carpeta("upload", "Entregas en PDF", grid(tareas.map(t => ({
+  const nomF = t => t.formato === "excel" ? "Excel" : t.formato === "ambos" ? "PDF o Excel" : "PDF";
+  if (tareas.length) cont.appendChild(carpeta("upload", tareas.every(t => !t.formato || t.formato === "pdf") ? "Entregas en PDF" : "Entregas", grid(tareas.map(t => ({
     titulo: t.titulo + estadoTarea(t), tipo: "entrega", url: "eecc/tarea.html?id=" + t.id, interna: true,
-    descripcion: docente ? "Ver los PDF, corregirlos y poner nota"
-      : t.devuelto ? "Descarga tu evaluación corregida con tu nota"
+    descripcion: docente ? (t.formato === "excel" ? "Ver los Excel, revisarlos y poner nota" : "Ver los archivos, corregirlos y poner nota")
+      : t.devuelto ? "Revisa tu evaluación corregida y tu nota"
       : nAlT && (t.entregados || []).length >= nAlT ? "Ver mi entrega y mi nota"
-      : t.abierto ? "Sube aquí tu trabajo en PDF" : "Ver mi entrega"
+      : t.abierto ? "Sube aquí tu trabajo en " + nomF(t) : "Ver mi entrega"
   }))), tareas.length));
 
   // 2. Material de clase: HTML del repo (material/m#…) y luego los archivos de la carpeta de Drive

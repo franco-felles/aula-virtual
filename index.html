@@ -156,7 +156,7 @@ function pintarCompanero(s) {
 function pintarDocente(r) {
   const acc = el("div", "acciones");
   const q = el("a", "btn", "Mis quizzes"); q.href = "docente/quizzes.html";
-  const t = el("a", "btn", "Entregas en PDF"); t.href = "docente/tareas.html";
+  const t = el("a", "btn", "Entregas (PDF / Excel)"); t.href = "docente/tareas.html";
   const p = el("a", "btn ghost", "Abrir Panel (Google)"); p.href = r.panel; p.target = "_blank"; p.rel = "noopener";
   const c = el("button", "btn ghost", "Cambiar contraseña"); c.type = "button"; c.onclick = () => { $("ovClave").classList.add("on"); $("cAct").focus(); };
   acc.append(q, t, p, c); $("extra").appendChild(acc);
