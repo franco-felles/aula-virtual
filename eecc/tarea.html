@@ -540,7 +540,7 @@ function crearVisor() {
   notaBox.append("Nota", nota, "/ 20");
   const com = el("input", "v-com"); com.placeholder = "Comentario para el alumno (opcional)"; com.maxLength = 500;
   const guardar = el("button", "btn acc", "Guardar nota"); guardar.type = "button"; guardar.onclick = () => guardarNota(false);
-  const guardarSig = el("button", "btn ghost", "Guardar y siguiente →"); guardarSig.type = "button"; guardarSig.onclick = () => guardarNota(true);
+  const guardarSig = el("button", "btn ghost", "Guardar y siguiente →"); guardarSig.type = "button"; guardarSig.title = "Guarda y abre la próxima entrega que aún no tiene nota"; guardarSig.onclick = () => guardarNota(true);
   const bajar = boton("ib", ICO.bajar, "Descargar este PDF con tus correcciones", descargarPdf);
   const gs = boton("btn-gs", "Google Sheets ↗", "Crea (una sola vez) una copia en Google Sheets dentro de tu Drive para revisarla completa: desplegables, filtros, tabla dinámica…", abrirEnSheets);
   gs.hidden = true;
@@ -653,8 +653,7 @@ async function abrirVisor(codigo) {
   UI.nota.value = e.nota == null ? "" : String(e.nota); UI.com.value = e.comentario || "";
   const lista = conEntrega(), k = lista.findIndex(x => x.codigo === codigo);
   UI.prev.disabled = k <= 0; UI.next.disabled = k < 0 || k >= lista.length - 1;
-  UI.guardarSig.disabled = UI.next.disabled;
-  [UI.guardar, UI.bajar].forEach(b => b.disabled = true);
+  [UI.guardar, UI.guardarSig, UI.bajar].forEach(b => b.disabled = true);
   if (excel) return abrirHojaDocente(a, token);
   UI.pages.replaceChildren(el("p", "v-carga", "Abriendo el PDF de " + Aula.nombreBonito(a.nombre) + "…"));
   try {
@@ -670,7 +669,7 @@ async function abrirVisor(codigo) {
     if (token !== V.token) { doc.destroy(); return; }
     V.doc = doc;
     await armarPaginas(token);
-    [UI.guardar, UI.bajar].forEach(b => b.disabled = false);
+    [UI.guardar, UI.guardarSig, UI.bajar].forEach(b => b.disabled = false);
   } catch (ex) {
     if (token !== V.token) return;
     UI.pages.replaceChildren(el("div", "aviso", /password|encrypt/i.test(ex.message || "")
@@ -693,7 +692,7 @@ async function abrirHojaDocente(a, token) {
     const libro = Hoja.leer(V.bytes);
     if (token !== V.token) return;
     V.vistaHoja = Hoja.montar(UI.hojaBox, libro, { marcas: V.anots, editable: true, alCambiar: () => { V.sucio = true; } });
-    [UI.guardar, UI.bajar].forEach(b => b.disabled = false);
+    [UI.guardar, UI.guardarSig, UI.bajar].forEach(b => b.disabled = false);
   } catch (ex) {
     if (token !== V.token) return;
     UI.hojaBox.replaceChildren(el("div", "aviso", /zip|corrupt|Unsupported|CFB|password|encrypt/i.test(ex.message || "")
@@ -727,6 +726,15 @@ function cerrarVisor(forzar) {
 function vecino(paso) {
   const lista = conEntrega(), k = lista.findIndex(x => x.codigo === V.codigo);
   const a = lista[k + paso]; if (a) abrirVisor(a.codigo);
+}
+/* Próxima entrega SIN nota, después de la actual (da la vuelta al final de la lista). */
+function siguientePendiente() {
+  const lista = conEntrega(), k = lista.findIndex(x => x.codigo === V.codigo);
+  for (let i = 1; i < lista.length; i++) {
+    const a = lista[(k + i) % lista.length];
+    if (D.env[a.codigo].nota == null) return a;
+  }
+  return null;
 }
 
 async function armarPaginas(token) {
@@ -1039,9 +1047,13 @@ async function guardarNota(yAvanzar) {
     pintarLista(); actualizarStats();
     Aula.toast(nota == null ? "Correcciones guardadas (sin nota)" : "Nota guardada: " + fmtNota(nota),
       V.anots.length ? (excel ? `Tus ${V.anots.length} marca(s) quedaron guardadas.` : "El PDF corregido quedó en tu Drive, junto al original.") : "");
-    if (yAvanzar) vecino(1);
+    if (yAvanzar) {
+      const sig = siguientePendiente();
+      if (sig) abrirVisor(sig.codigo);
+      else Aula.toast("¡No quedan entregas sin nota!", "Ya calificaste todas las entregas recibidas.");
+    }
   } catch (ex) { Aula.toast("No se guardó", textoError(ex, true), "warn"); }
-  finally { b.textContent = txtB; UI.guardar.disabled = false; UI.guardarSig.disabled = UI.next.disabled; }
+  finally { b.textContent = txtB; UI.guardar.disabled = false; UI.guardarSig.disabled = false; }
 }
 
 async function reiniciarEntrega() {
