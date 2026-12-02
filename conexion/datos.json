@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-01T21:13:13.888Z",
+ "generado": "2026-12-02T19:03:14.406Z",
  "v": 1,
  "clases": [
   {
@@ -143,6 +143,15 @@
    "unidad": 2,
    "n": 2,
    "tema": "EC 2 Unidad 2",
+   "publicada": true,
+   "conCopias": true
+  },
+  {
+   "id": "u2c7",
+   "tipo": "Clase",
+   "unidad": 2,
+   "n": 7,
+   "tema": "Datos en orden",
    "publicada": true,
    "conCopias": true
   }
