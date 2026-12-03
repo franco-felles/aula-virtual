@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-02T19:03:14.406Z",
+ "generado": "2026-12-03T19:03:16.173Z",
  "v": 1,
  "clases": [
   {
@@ -152,6 +152,15 @@
    "unidad": 2,
    "n": 7,
    "tema": "Datos en orden",
+   "publicada": true,
+   "conCopias": true
+  },
+  {
+   "id": "u2c8",
+   "tipo": "Clase",
+   "unidad": 2,
+   "n": 8,
+   "tema": "TABLA DE FRECUENCIA",
    "publicada": true,
    "conCopias": true
   }
