@@ -142,5 +142,15 @@
       "descripcion": "Cuando los datos llegan pegados o desordenados. Teoría animada para tocar y escribir: SPLIT para separar la presión 120/80 y los nombres, el derrame (una fórmula que llena varias celdas) y su #REF!, TRANSPONER para girar una tabla y UNICOS para la lista sin repetidos, con datos sucios incluidos. Después, la hoja de práctica igualita a Google Sheets con el tópico de emergencia y la cama 5, por misiones (Base es el mínimo del día). Se guarda tu avance.",
       "orden": 1
     }
+  ],
+  "u2c8": [
+    {
+      "archivo": "m1c8.html",
+      "ruta": "clases/u2c8/material/m1c8.html",
+      "titulo": "Tablas de frecuencia: ¿cuántos hay de cada uno?",
+      "tipo": "interactivo",
+      "descripcion": "Cómo resumir datos que se repiten (grupo sanguíneo, riesgo de caídas) en una tabla de frecuencia. Teoría animada para tocar y escribir: contar a mano con palitos frente a la hoja, UNICOS + CONTAR.SI con la celda como criterio, el signo $ para que el rango no se mueva al copiar, y la frecuencia relativa y el porcentaje con el botón %. Después, la hoja de práctica igualita a Google Sheets con 20 pacientes de hospitalización, por misiones (Base es el mínimo del día). Se guarda tu avance.",
+      "orden": 1
+    }
   ]
 }
