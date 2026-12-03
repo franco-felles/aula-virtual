@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- FICHA DEL MATERIAL: esto es lo que ve el alumno en la carpeta de la clase -->
-<meta name="material-titulo" content="Datos en orden: SPLIT, TRANSPONER y UNICOS">
+<meta name="material-titulo" content="Datos en orden: SPLIT, TRANSPONER y UNIQUE">
 <meta name="material-tipo" content="interactivo">
-<meta name="material-descripcion" content="Cuando los datos llegan pegados o desordenados. Teoría animada para tocar y escribir: SPLIT para separar la presión 120/80 y los nombres, el derrame (una fórmula que llena varias celdas) y su #REF!, TRANSPONER para girar una tabla y UNICOS para la lista sin repetidos, con datos sucios incluidos. Después, la hoja de práctica igualita a Google Sheets con el tópico de emergencia y la cama 5, por misiones (Base es el mínimo del día). Se guarda tu avance.">
+<meta name="material-descripcion" content="Cuando los datos llegan pegados o desordenados. Teoría animada para tocar y escribir: SPLIT para separar la presión 120/80 y los nombres, el derrame (una fórmula que llena varias celdas) y su #REF!, TRANSPONER para girar una tabla y UNIQUE para la lista sin repetidos, con datos sucios incluidos. Después, la hoja de práctica igualita a Google Sheets con el tópico de emergencia y la cama 5, por misiones (Base es el mínimo del día). Se guarda tu avance.">
 <title>Datos en orden</title>
 <script src="../../../conexion/aula.js" data-proteger data-sin-barra></script>
 <link rel="icon" type="image/png" href="../../../conexion/img/favicon.png">
@@ -428,7 +428,7 @@
   .giro .gc.h { font-weight: 700; }
   .giro .gc.flash { animation: flf 1.2s ease; }
   .giro .gl { position: absolute; font: 500 11px Roboto, Arial, sans-serif; color: #444746; background: #f8f9fa; border: 1px solid #c4c7c5; display: flex; align-items: center; justify-content: center; }
-  /* UNICOS */
+  /* UNIQUE */
   .uni { display: grid; grid-template-columns: 1fr 44px 1fr; align-items: start; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
   .uni .col { display: grid; gap: 3px; }
   .uni .col > b { font-size: .78rem; color: var(--mut); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
@@ -576,32 +576,32 @@
       </div>
     </section>
 
-    <!-- 4 · UNICOS -->
+    <!-- 4 · UNIQUE -->
     <section class="slide" data-s="unicos">
       <p class="eti">Teoría · 4 de 4</p>
-      <h1>UNICOS: cada valor, una sola vez</h1>
-      <p class="lead">En el registro, cada paciente tiene su servicio y por eso se repiten. <b>UNICOS</b> hace la lista de servicios <b>sin repetidos</b>, en el orden en que aparecen por primera vez.</p>
+      <h1>UNIQUE: cada valor, una sola vez</h1>
+      <p class="lead">En el registro, cada paciente tiene su servicio y por eso se repiten. <b>UNIQUE</b> hace la lista de servicios <b>sin repetidos</b>, en el orden en que aparecen por primera vez.</p>
       <div class="dos">
         <div>
           <div class="btns" id="uniModo"><button class="chipb on" data-m="0">Datos limpios</button><button class="chipb alerta" data-m="1">Con datos sucios</button></div>
           <div class="uni" id="uni"></div>
-          <div class="btns"><button class="btn sec" id="bUni" style="padding:9px 16px">Aplicar =UNICOS(A2:A13)</button></div>
+          <div class="btns"><button class="btn sec" id="bUni" style="padding:9px 16px">Aplicar =UNIQUE(A2:A13)</button></div>
           <div class="escribe">
             <label>Escribe la fórmula y presiona Enter (los servicios están en A2:A13)</label>
-            <div class="fila"><div class="fxin"><i>fx</i><input id="inUni" autocomplete="off" spellcheck="false" placeholder="=UNICOS(…)"></div><button class="chipb" id="okUni">Probar</button></div>
+            <div class="fila"><div class="fxin"><i>fx</i><input id="inUni" autocomplete="off" spellcheck="false" placeholder="=UNIQUE(…)"></div><button class="chipb" id="okUni">Probar</button></div>
             <div class="res" id="resUni"></div>
           </div>
         </div>
         <div>
           <div class="contador" id="uniBig">12<small>filas en el registro</small></div>
           <div class="nota explica" id="uniFb" style="margin-top:10px">Presiona el botón amarillo y mira cómo revisa la lista, de arriba abajo.</div>
-          <div class="nota">UNICOS <b>no borra nada</b>: el registro sigue igual y la lista sale aparte. Si agregas un paciente, la lista se actualiza sola.</div>
-          <div class="quiz" data-ok="0" data-bien="Exacto: para la hoja, «Medicina» y «Medicina » (con un espacio al final) son textos distintos, igual que una palabra mal escrita." data-mal="UNICOS no se equivoca: compara letra por letra. ¿Qué podría tener distinto la segunda «Medicina»?">
-            <p>UNICOS te muestra <b>«Medicina» dos veces</b>. ¿Por qué?</p>
-            <div class="btns"><button class="chipb">Una tiene un espacio o una letra distinta</button><button class="chipb">UNICOS falla con textos largos</button><button class="chipb">Porque hay dos pacientes de Medicina</button></div>
+          <div class="nota">UNIQUE <b>no borra nada</b>: el registro sigue igual y la lista sale aparte. Si agregas un paciente, la lista se actualiza sola.</div>
+          <div class="quiz" data-ok="0" data-bien="Exacto: para la hoja, «Medicina» y «Medicina » (con un espacio al final) son textos distintos, igual que una palabra mal escrita." data-mal="UNIQUE no se equivoca: compara letra por letra. ¿Qué podría tener distinto la segunda «Medicina»?">
+            <p>UNIQUE te muestra <b>«Medicina» dos veces</b>. ¿Por qué?</p>
+            <div class="btns"><button class="chipb">Una tiene un espacio o una letra distinta</button><button class="chipb">UNIQUE falla con textos largos</button><button class="chipb">Porque hay dos pacientes de Medicina</button></div>
             <div class="qfb"></div>
           </div>
-          <details><summary>Saber más: una función dentro de otra</summary><p>Las funciones se pueden combinar. <code>=TRANSPONER(UNICOS(A2:A13))</code> primero hace la lista sin repetidos y después la gira: queda en una fila. Y para quitar espacios sobrantes de un rango: <b>Datos → Limpieza de datos → Recortar espacios en blanco</b>.</p></details>
+          <details><summary>Saber más: una función dentro de otra</summary><p>Las funciones se pueden combinar. <code>=TRANSPONER(UNIQUE(A2:A13))</code> primero hace la lista sin repetidos y después la gira: queda en una fila. Y para quitar espacios sobrantes de un rango: <b>Datos → Limpieza de datos → Recortar espacios en blanco</b>.</p></details>
         </div>
       </div>
     </section>
@@ -727,9 +727,9 @@
 "use strict";
 /* =====================================================================
    SIMULADOR DE HOJA DE CÁLCULO
-   - Motor de fórmulas propio, con resultados que se derraman (SPLIT, TRANSPONER, UNICOS, ORDENAR)
+   - Motor de fórmulas propio, con resultados que se derraman (SPLIT, TRANSPONER, UNIQUE, ORDENAR)
    - Selección, rangos, asa de relleno, copiar/pegar, deshacer, formato condicional
-   - U2C7: SPLIT, el derrame y su #REF!, TRANSPONER, UNICOS y datos sucios
+   - U2C7: SPLIT, el derrame y su #REF!, TRANSPONER, UNIQUE y datos sucios
    - Misiones por niveles: Base (mínimo del día) · Plata · Oro · Secreto
    ===================================================================== */
 const $ = id => document.getElementById(id);
@@ -753,15 +753,15 @@ const rangeTxt = g => (g.c1 === g.c2 && g.r1 === g.r2) ? addr(g.c1, g.r1) : addr
 
 /* ===================== MOTOR DE FÓRMULAS ===================== */
 class FErr { constructor(code, msg) { this.code = code; this.msg = msg; } }
-const FUNCS = ["SPLIT", "TRANSPONER", "UNICOS", "ORDENAR", "SUMA", "PROMEDIO", "MAX", "MIN", "CONTAR", "CONTARA", "CONTAR.SI", "SI", "Y", "O", "REDONDEAR", "ABS"];
-const ALIAS = { SUM: "SUMA", AVERAGE: "PROMEDIO", COUNT: "CONTAR", COUNTA: "CONTARA", COUNTIF: "CONTAR.SI", IF: "SI", AND: "Y", OR: "O", ROUND: "REDONDEAR", TRANSPOSE: "TRANSPONER", UNIQUE: "UNICOS", "ÚNICOS": "UNICOS", SORT: "ORDENAR" };
+const FUNCS = ["SPLIT", "TRANSPONER", "UNIQUE", "ORDENAR", "SUMA", "PROMEDIO", "MAX", "MIN", "CONTAR", "CONTARA", "CONTAR.SI", "SI", "Y", "O", "REDONDEAR", "ABS"];
+const ALIAS = { SUM: "SUMA", AVERAGE: "PROMEDIO", COUNT: "CONTAR", COUNTA: "CONTARA", COUNTIF: "CONTAR.SI", IF: "SI", AND: "Y", OR: "O", ROUND: "REDONDEAR", TRANSPOSE: "TRANSPONER", UNICOS: "UNIQUE", "ÚNICOS": "UNIQUE", SORT: "ORDENAR" };
 const COLL = new Intl.Collator("es", { sensitivity: "base", numeric: true });
 /* ficha de cada función: sus partes (argumentos) y para qué sirve */
 const VAL_ARGS = { a: ["valor1", "[valor2, …]"], ad: ["el primer número, celda o rango, por ejemplo B2:B7", "opcional: más números, celdas o rangos"] };
 const FDEF = {
   "SPLIT": { a: ["texto", "delimitador", "[dividir_por_cada]", "[quitar_texto_vacío]"], ad: ["la celda con el texto que quieres cortar, por ejemplo D2", "dónde cortar, entre comillas: \"/\" la barra o \" \" un espacio", "opcional: VERDADERO (normal) corta en cada carácter del delimitador; FALSO, solo en el delimitador completo", "opcional: VERDADERO (normal) se salta los pedazos vacíos"], d: "Corta un texto en pedazos y pone cada pedazo en una celda." },
   "TRANSPONER": { a: ["arreglo_o_rango"], ad: ["el rango que quieres girar, con sus títulos, por ejemplo A1:D7"], d: "Gira un rango: las filas pasan a ser columnas." },
-  "UNICOS": { a: ["intervalo", "[por_columna]", "[exactamente_una_vez]"], ad: ["el rango con los datos repetidos, sin el título, por ejemplo G2:G16", "opcional: VERDADERO si los datos están en una fila", "opcional: VERDADERO deja solo los que aparecen una sola vez"], d: "Hace la lista sin repetidos: cada valor una sola vez." },
+  "UNIQUE": { a: ["intervalo", "[por_columna]", "[exactamente_una_vez]"], ad: ["el rango con los datos repetidos, sin el título, por ejemplo G2:G16", "opcional: VERDADERO si los datos están en una fila", "opcional: VERDADERO deja solo los que aparecen una sola vez"], d: "Hace la lista sin repetidos: cada valor una sola vez." },
   "ORDENAR": { a: ["intervalo", "[columna_de_orden]", "[es_ascendente]"], ad: ["el rango o la lista que quieres ordenar", "opcional: qué columna manda el orden (1 = la primera)", "opcional: VERDADERO de la A a la Z (normal); FALSO, al revés"], d: "Ordena las filas de un rango (de la A a la Z o de menor a mayor)." },
   "SUMA": { ...VAL_ARGS, d: "Suma todos los números." },
   "PROMEDIO": { ...VAL_ARGS, d: "Saca el promedio: suma todo y divide entre cuántos son." },
@@ -984,7 +984,7 @@ function callFn(nombre, args, ctx) {
       return [p.map(x => { const n = lit(x); return isNum(n) ? n : x; })];
     }
     case "TRANSPONER": { pide(1, 1); return girarM(mat(ev(args[0], ctx))); }
-    case "UNICOS": {
+    case "UNIQUE": {
       pide(1, 3);
       let m = mat(ev(args[0], ctx));
       const porCol = args[1] ? scalar(ev(args[1], ctx)) === true : false, una = args[2] ? scalar(ev(args[2], ctx)) === true : false;
@@ -1695,7 +1695,7 @@ function itemsFunciones() {
   return [{ t: "SUMA", f: () => insertarFn("SUMA") }, { t: "PROMEDIO", f: () => insertarFn("PROMEDIO") }, { t: "CONTAR", f: () => insertarFn("CONTAR") }, { t: "MAX", f: () => insertarFn("MAX") }, { t: "MIN", f: () => insertarFn("MIN") },
     "-", { sub: "Texto" }, { t: "SPLIT", k: "corta un texto en pedazos", f: () => insertarFn("SPLIT") },
     { sub: "Arreglo" }, { t: "TRANSPONER", k: "gira un rango", f: () => insertarFn("TRANSPONER") },
-    { sub: "Filtro" }, { t: "UNICOS", k: "lista sin repetidos", f: () => insertarFn("UNICOS") }, { t: "ORDENAR", k: "ordena un rango", f: () => insertarFn("ORDENAR") },
+    { sub: "Filtro" }, { t: "UNIQUE", k: "lista sin repetidos", f: () => insertarFn("UNIQUE") }, { t: "ORDENAR", k: "ordena un rango", f: () => insertarFn("ORDENAR") },
     { sub: "Lógicas" }, { t: "SI", k: "elige según una prueba lógica", f: () => insertarFn("SI") },
     { sub: "Matemáticas" }, { t: "CONTAR.SI", k: "cuenta las que cumplen", f: () => insertarFn("CONTAR.SI") }, { t: "REDONDEAR", k: "quita decimales", f: () => insertarFn("REDONDEAR") },
     { sub: "Estadísticas" }, { t: "CONTARA", k: "cuenta las no vacías", f: () => insertarFn("CONTARA") }];
@@ -1748,7 +1748,7 @@ const MENUS = {
     { t: "Crear un filtro", f: () => toast("Los filtros no están en este simulador. En Google Sheets: Datos → Crear un filtro.") },
     "-",
     { sub: "Limpieza de datos" },
-    { t: "Quitar duplicados", f: () => toast("Quitar duplicados BORRA las filas repetidas de tus datos. UNICOS, en cambio, hace la lista aparte y no borra nada. Aquí usamos UNICOS.") },
+    { t: "Quitar duplicados", f: () => toast("Quitar duplicados BORRA las filas repetidas de tus datos. UNIQUE, en cambio, hace la lista aparte y no borra nada. Aquí usamos UNIQUE.") },
     { t: "Recortar espacios en blanco", k: "en " + rangeTxt(sel), f: recortarEspacios },
     "-",
     { t: "Dividir texto en columnas", f: () => toast("Dividir texto en columnas corta el texto una sola vez y escribe los pedazos encima de tus datos. No es una fórmula: si cambia el dato, no se actualiza. Aquí usamos SPLIT.") }
@@ -1758,11 +1758,11 @@ const MENUS = {
   ayuda: () => [
     { t: "Repasar la teoría", f: () => abrirIntro(1) },
     { t: "Cómo leer SPLIT", f: () => toast('=SPLIT(D2,"/") se lee: corta D2 en cada /. El primer pedazo queda en la celda de la fórmula y los demás se derraman hacia la derecha.') },
-    { t: "TRANSPONER y UNICOS", f: () => toast("TRANSPONER gira un rango: las filas pasan a ser columnas. UNICOS hace la lista sin repetidos, en el orden en que aparecen.") },
+    { t: "TRANSPONER y UNIQUE", f: () => toast("TRANSPONER gira un rango: las filas pasan a ser columnas. UNIQUE hace la lista sin repetidos, en el orden en que aparecen.") },
     { t: "¿Qué es el derrame?", f: () => toast("La fórmula vive en una celda, pero su resultado ocupa varias. Esas celdas tienen que estar vacías; si no, sale #REF!.") },
     "-",
-    { t: "Funciones disponibles", f: () => toast("SPLIT · TRANSPONER · UNICOS · ORDENAR · SI · Y · O · CONTAR.SI · SUMA · PROMEDIO · MAX · MIN · CONTAR · CONTARA · REDONDEAR · ABS. Separa los argumentos con «,» (en algunas configuraciones, «;»).") },
-    { t: "¿Qué significa #REF!?", f: () => toast("#REF! en un SPLIT, TRANSPONER o UNICOS = el resultado no se pudo derramar: hay algo escrito en el camino. Lee el aviso rojo: dice qué celda estorba.") },
+    { t: "Funciones disponibles", f: () => toast("SPLIT · TRANSPONER · UNIQUE · ORDENAR · SI · Y · O · CONTAR.SI · SUMA · PROMEDIO · MAX · MIN · CONTAR · CONTARA · REDONDEAR · ABS. Separa los argumentos con «,» (en algunas configuraciones, «;»).") },
+    { t: "¿Qué significa #REF!?", f: () => toast("#REF! en un SPLIT, TRANSPONER o UNIQUE = el resultado no se pudo derramar: hay algo escrito en el camino. Lee el aviso rojo: dice qué celda estorba.") },
     { t: "¿Qué significa #¿NOMBRE?", f: () => toast("#¿NOMBRE? = la hoja no reconoce una palabra: una función mal escrita o un texto sin comillas.") },
     { t: "¿Qué significa #DIV/0!?", f: () => toast("#DIV/0! = estás dividiendo entre cero o entre una celda vacía.") },
     { t: "¿Qué significa #¡VALOR!?", f: () => toast("#¡VALOR! = intentas hacer una cuenta con texto (por ejemplo «37 °C» en vez de 37).") }
@@ -1837,7 +1837,7 @@ const FILAS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 /* compara textos sin importar mayúsculas, tildes ni espacios de más (solo para mensajes) */
 const norm = s => toStr(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 const vacio = v => v === null || v === "" || v === undefined;
-/* igualdad exacta, como la usa UNICOS: «Medicina» y «Medicina » son distintos */
+/* igualdad exacta, como la usa UNIQUE: «Medicina» y «Medicina » son distintos */
 const igual = (a, b) => (isNum(a) && isNum(b)) ? casi(a, b) : toStr(a) === toStr(b);
 function errTxt(i, a) {
   const v = vH(i, a); if (!(v instanceof FErr)) return "";
@@ -1874,12 +1874,12 @@ function unicosDe(i, L, r1, r2) {
   for (let r = r1; r <= r2; r++) { const x = vH(i, L + r); if (vacio(x) || x instanceof FErr) continue; if (!out.some(y => igual(y, x))) out.push(x); }
   return out;
 }
-const RX_UNI = /\b(UNICOS|ÚNICOS|UNIQUE)\s*\(/i, RX_TR = /\b(TRANSPONER|TRANSPOSE)\s*\(/i;
+const RX_UNI = /\b(UNIQUE|UNICOS|ÚNICOS)\s*\(/i, RX_TR = /\b(TRANSPONER|TRANSPOSE)\s*\(/i;
 function revisarUnicos(a, esperado) {
   const r = raw0(a); if (!r) return "";
-  if (r[0] !== "=") return "En " + a + " escribiste la lista a mano. Usa <b>UNICOS</b>: si llega un paciente de otro servicio, la lista se actualiza sola.";
+  if (r[0] !== "=") return "En " + a + " escribiste la lista a mano. Usa <b>UNIQUE</b>: si llega un paciente de otro servicio, la lista se actualiza sola.";
   const v = v0(a); if (v instanceof FErr) return errTxt(0, a);
-  if (!RX_UNI.test(r)) return "La fórmula de " + a + " funciona, pero aquí hay que usar <b>UNICOS</b>.";
+  if (!RX_UNI.test(r)) return "La fórmula de " + a + " funciona, pero aquí hay que usar <b>UNIQUE</b>.";
   if (norm(v) === "servicio") return "La lista empieza con «Servicio»: incluiste el título. El rango va desde <b>G2</b>.";
   const p = parseAddr(a);
   for (let j = 0; j < esperado.length; j++) if (!igual(v0(addr(p.c, p.r + j)), esperado[j])) return "La lista no coincide con los servicios de <b>G2:G16</b>. Revisa el rango: deben entrar los 15 pacientes.";
@@ -1934,9 +1934,9 @@ const MIS = [
   {
     id: "unicos", nivel: 0, hoja: 0, t: "La lista de servicios",
     html: () => `<p>¿De qué servicios vienen los pacientes del turno? En la columna G cada servicio se repite.</p>
-      <p>En <b>I2</b> escribe:</p><p style="text-align:center"><code style="font-size:1.1rem">=UNICOS(G2:G16)</code></p>`,
-    pistas: ["El rango empieza en <b>G2</b>: sin el título.", "Escribe <code>=UNICOS(</code> y selecciona con el mouse de G2 a G16. Enter."],
-    saber: "La lista sale en el orden en que cada servicio aparece por primera vez. El registro de la columna G sigue intacto: UNICOS no borra nada.",
+      <p>En <b>I2</b> escribe:</p><p style="text-align:center"><code style="font-size:1.1rem">=UNIQUE(G2:G16)</code></p>`,
+    pistas: ["El rango empieza en <b>G2</b>: sin el título.", "Escribe <code>=UNIQUE(</code> y selecciona con el mouse de G2 a G16. Enter."],
+    saber: "La lista sale en el orden en que cada servicio aparece por primera vez. El registro de la columna G sigue intacto: UNIQUE no borra nada.",
     check() { return revisarUnicos("I2", unicosDe(0, "G", 2, 16)); },
     ok: () => { const n = unicosDe(0, "G", 2, 16).length; return "¡Lista hecha! Salieron " + n + " servicios." + (n > 4 ? " ¿Notas algo raro? Hay servicios que parecen repetidos… lo arreglarás en el nivel Oro." : ""); }
   },
@@ -1998,12 +1998,12 @@ const MIS = [
     html: () => `<p>Vuelve a <b>Triaje</b>. La lista de la columna I debería tener <b>4 servicios</b> (Medicina, Cirugía, Pediatría y Traumatología), pero tiene más: en la columna G hay datos <b>sucios</b>.</p>
       <p>Encuéntralos y corrígelos <b>en la columna G</b>, hasta que la lista de I muestre solo 4.</p>`,
     pistas: ["Mira la lista de I: ¿qué servicios parecen repetidos o están mal escritos?", "Uno está mal escrito. El otro parece igual, pero tiene un <b>espacio al final</b>: selecciónalo en la columna G y haz clic al final de la barra fx.", "Puedes escribir de nuevo la palabra encima. Para los espacios también sirve: selecciona G2:G16 y usa <b>Datos → Limpieza de datos → Recortar espacios en blanco</b>."],
-    saber: "Esto pasa muchísimo cuando varias personas llenan un registro. Antes de resumir datos, primero se limpian, y una lista con UNICOS es la forma más rápida de descubrir los errores.",
+    saber: "Esto pasa muchísimo cuando varias personas llenan un registro. Antes de resumir datos, primero se limpian, y una lista con UNIQUE es la forma más rápida de descubrir los errores.",
     check() {
       const OK4 = ["Medicina", "Cirugía", "Pediatría", "Traumatología"];
       const u = unicosDe(0, "G", 2, 16);
       const r = revisarUnicos("I2", u);
-      if (r !== true) return r || "La fórmula de <b>I2</b> ya no está: vuelve a escribir <code>=UNICOS(G2:G16)</code>.";
+      if (r !== true) return r || "La fórmula de <b>I2</b> ya no está: vuelve a escribir <code>=UNIQUE(G2:G16)</code>.";
       const malos = u.filter(x => !OK4.includes(toStr(x)));
       if (!malos.length && u.length === 4) return true;
       if (!malos.length) return "La lista tiene " + u.length + " servicios: ¿cambiaste algún servicio que estaba bien?";
@@ -2075,7 +2075,7 @@ function panel() {
   const i = vista !== null ? vista : S.mis;
   const m = MIS[i];
   if (!m) {
-    h += '<div class="tarjeta final"><div class="medalla" style="color:#b3752c">' + ico("medalla") + '</div><h2>¡Datos en orden!</h2><p>Superaste los cuatro niveles, incluido el reto. Ya sabes separar datos pegados con SPLIT, destrabar un derrame, girar una tabla con TRANSPONER, sacar la lista sin repetidos con UNICOS y limpiar datos sucios.</p><p>Prueba por tu cuenta: agrega un paciente nuevo en la fila 17 de Triaje (con su presión y su servicio) y mira qué fórmulas se actualizan solas… y cuáles tendrías que copiar.</p></div>';
+    h += '<div class="tarjeta final"><div class="medalla" style="color:#b3752c">' + ico("medalla") + '</div><h2>¡Datos en orden!</h2><p>Superaste los cuatro niveles, incluido el reto. Ya sabes separar datos pegados con SPLIT, destrabar un derrame, girar una tabla con TRANSPONER, sacar la lista sin repetidos con UNIQUE y limpiar datos sucios.</p><p>Prueba por tu cuenta: agrega un paciente nuevo en la fila 17 de Triaje (con su presión y su servicio) y mira qué fórmulas se actualizan solas… y cuáles tendrías que copiar.</p></div>';
     if (fb.msg) h = '<div class="fb bien" style="margin:0 0 12px">' + fb.msg + "</div>" + h;
   } else {
     h += '<div class="tarjeta"><span class="chip n' + m.nivel + '">Nivel ' + NIVELES[m.nivel].n + " · misión " + (MIS.filter((x, j) => x.nivel === m.nivel && j <= i).length) + " de " + MIS.filter(x => x.nivel === m.nivel).length + "</span>";
@@ -2354,7 +2354,7 @@ async function animarG(id) {
   await sleep(350); if (!vivo(id)) return;
   pintarMini(m, datosG(3, 6), 4, 8, { hd: true }); selMini(m, 1, 8); m.fx.innerHTML = pintarRefs(G_F2).html; destello(m.td(1, 8), "ok");
   big($("gBig"), 3, "con sistólica de 140 o más");
-  explicar(gFb, "Ahora sí: <b>3</b> (Juan, Pedro y Elena). La fórmula que separó la presión se llama <b>SPLIT</b>. Hoy verás tres funciones que <b>ordenan datos</b>: SPLIT, TRANSPONER y UNICOS.");
+  explicar(gFb, "Ahora sí: <b>3</b> (Juan, Pedro y Elena). La fórmula que separó la presión se llama <b>SPLIT</b>. Hoy verás tres funciones que <b>ordenan datos</b>: SPLIT, TRANSPONER y UNIQUE.");
   $("bGanchoOtra").hidden = false;
 }
 $("bGancho").onclick = () => {
@@ -2477,7 +2477,7 @@ conEnter($("inTr"), $("okTr"), () => {
   explicar(el, "Salió una tabla de <b>" + filas + (filas === 1 ? " fila" : " filas") + " y " + cols + (cols === 1 ? " columna" : " columnas") + "</b>. Revisa el rango: la tabla completa, con títulos, es <b>A1:C5</b>.");
 });
 
-/* ---------- 4 · UNICOS ---------- */
+/* ---------- 4 · UNIQUE ---------- */
 const UNI_L = ["Medicina", "Cirugía", "Medicina", "Pediatría", "Cirugía", "Medicina", "Traumatología", "Pediatría", "Medicina", "Cirugía", "Traumatología", "Medicina"];
 const UNI_S = UNI_L.map((x, i) => i === 8 ? "Medicina " : i === 9 ? "Cirujía" : x);
 const UNI_OK = ["Medicina", "Cirugía", "Pediatría", "Traumatología"];
@@ -2486,14 +2486,14 @@ const uniLista = () => uniModo ? UNI_S : UNI_L;
 function datosUni() { const d = { A1: "Servicio" }; uniLista().forEach((x, i) => d["A" + (i + 2)] = x); return d; }
 function dibujarUni() {
   marcarBtn($("uniModo"), "data-m", uniModo);
-  $("uni").innerHTML = '<div class="col" id="uniIzq"><b>Registro · A2:A13</b>' + uniLista().map((x, i) => '<div class="it" data-i="' + i + '">' + esc(x) + "</div>").join("") + '</div><div class="fl">' + ico("flechaDer") + '</div><div class="col" id="uniDer"><b>=UNICOS(A2:A13)</b></div>';
+  $("uni").innerHTML = '<div class="col" id="uniIzq"><b>Registro · A2:A13</b>' + uniLista().map((x, i) => '<div class="it" data-i="' + i + '">' + esc(x) + "</div>").join("") + '</div><div class="fl">' + ico("flechaDer") + '</div><div class="col" id="uniDer"><b>=UNIQUE(A2:A13)</b></div>';
   $("uniBig").innerHTML = "12<small>filas en el registro</small>";
 }
 INIT.unicos = () => { uniModo = 0; dibujarUni(); explicar($("uniFb"), "Presiona el botón amarillo y mira cómo revisa la lista, de arriba abajo."); };
 async function animarUni(id) {
   dibujarUni();
   const L = uniLista(), vistos = [], izq = [...$("uniIzq").querySelectorAll(".it")], der = $("uniDer");
-  explicar($("uniFb"), "UNICOS mira cada fila: si el servicio <b>no estaba</b> en su lista, lo agrega; si ya estaba, lo salta.");
+  explicar($("uniFb"), "UNIQUE mira cada fila: si el servicio <b>no estaba</b> en su lista, lo agrega; si ya estaba, lo salta.");
   for (let i = 0; i < L.length; i++) {
     izq[i].classList.add("mira"); await sleep(i < 4 ? 650 : 330); if (!vivo(id)) return;
     izq[i].classList.remove("mira");
@@ -2515,7 +2515,7 @@ conEnter($("inUni"), $("okUni"), () => {
   if (sinIgual(f, el)) return;
   const { v, m } = evalMat(datosUni(), "C2", f);
   if (v instanceof FErr) { explicar(el, outHtml(v) + " " + esc(v.msg)); return; }
-  if (!RX_UNI.test(f)) { explicar(el, outHtml(v) + " Para la lista sin repetidos, usa <code>UNICOS</code> con el rango de los servicios."); return; }
+  if (!RX_UNI.test(f)) { explicar(el, outHtml(v) + " Para la lista sin repetidos, usa <code>UNIQUE</code> con el rango de los servicios."); return; }
   const lista = m.map(fila => fila[0]).filter(x => x !== null && x !== "");
   if (toStr(lista[0]) === "Servicio") { explicar(el, "La lista empieza con «Servicio»: incluiste el título. El rango va desde <b>A2</b>."); return; }
   const esp = [...new Set(uniLista())];

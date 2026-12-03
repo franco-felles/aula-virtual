@@ -6,7 +6,7 @@
 <!-- FICHA DEL MATERIAL: esto es lo que ve el alumno en la carpeta de la clase -->
 <meta name="material-titulo" content="Tablas de frecuencia: ¿cuántos hay de cada uno?">
 <meta name="material-tipo" content="interactivo">
-<meta name="material-descripcion" content="Cómo resumir datos que se repiten (grupo sanguíneo, riesgo de caídas) en una tabla de frecuencia. Teoría animada para tocar y escribir: contar a mano con palitos frente a la hoja, UNICOS + CONTAR.SI con la celda como criterio, el signo $ para que el rango no se mueva al copiar, y la frecuencia relativa y el porcentaje con el botón %. Después, la hoja de práctica igualita a Google Sheets con 20 pacientes de hospitalización, por misiones (Base es el mínimo del día). Se guarda tu avance.">
+<meta name="material-descripcion" content="Cómo resumir datos que se repiten (grupo sanguíneo, riesgo de caídas) en una tabla de frecuencia. Teoría animada para tocar y escribir: contar a mano con palitos frente a la hoja, UNIQUE + CONTAR.SI con la celda como criterio, el signo $ para que el rango no se mueva al copiar, y la frecuencia relativa y el porcentaje con el botón %. Después, la hoja de práctica igualita a Google Sheets con 20 pacientes de hospitalización, por misiones (Base es el mínimo del día). Se guarda tu avance.">
 <title>Tablas de frecuencia</title>
 <script src="../../../conexion/aula.js" data-proteger data-sin-barra></script>
 <link rel="icon" type="image/png" href="../../../conexion/img/favicon.png">
@@ -511,16 +511,16 @@
       </div>
     </section>
 
-    <!-- 2 · UNICOS + CONTAR.SI -->
+    <!-- 2 · UNIQUE + CONTAR.SI -->
     <section class="slide" data-s="contar">
       <p class="eti">Teoría · 2 de 4</p>
-      <h1>En la hoja: UNICOS + CONTAR.SI</h1>
-      <p class="lead">Ya conoces las dos piezas: <b>UNICOS</b> saca las categorías sin repetir y <b>CONTAR.SI</b> cuenta cada una. Lo nuevo: el criterio puede ser <b>una celda</b>. Toca C2, C3 o C4:</p>
+      <h1>En la hoja: UNIQUE + CONTAR.SI</h1>
+      <p class="lead">Ya conoces las dos piezas: <b>UNIQUE</b> saca las categorías sin repetir y <b>CONTAR.SI</b> cuenta cada una. Lo nuevo: el criterio puede ser <b>una celda</b>. Toca C2, C3 o C4:</p>
       <div class="dos">
         <div>
           <div id="msCs"></div>
           <div class="escribe">
-            <label>Escribe la fórmula de D2 (cuántos dicen lo mismo que C2) y presiona Enter</label>
+            <label>Escribe la fórmula de D2 (cuántos tienen riesgo Medio) y presiona Enter</label>
             <div class="fila"><div class="fxin"><i>fx</i><input id="inCs" autocomplete="off" spellcheck="false" placeholder="=CONTAR.SI(…)"></div><button class="chipb" id="okCs">Probar</button></div>
             <div class="res" id="resCs"></div>
           </div>
@@ -528,8 +528,8 @@
         <div>
           <div class="lectura" id="csLee"></div>
           <div class="nota" style="margin-top:10px"><b class="k">intervalo</b>: dónde están los datos, <code>A2:A11</code>, sin el título.</div>
-          <div class="nota"><b class="k">criterio</b>: la celda con la categoría, <code>C2</code>, <b>sin comillas</b>. Si escribes <code>"Medio"</code>, la fórmula sirve solo para esa fila.</div>
-          <div class="nota">C2 tiene <code>=UNICOS(A2:A11)</code>: si llega un paciente con una categoría nueva, aparece sola en la lista.</div>
+          <div class="nota"><b class="k">criterio</b>: la celda con la categoría, <code>C2</code> (sin comillas), o el texto entre comillas, <code>"Medio"</code>. Las dos cuentan lo mismo; con la celda, al copiar la fórmula cada fila cuenta su propia categoría.</div>
+          <div class="nota">C2 tiene <code>=UNIQUE(A2:A11)</code>: si llega un paciente con una categoría nueva, aparece sola en la lista.</div>
           <div class="quiz" data-ok="2" data-bien="Con comillas, CONTAR.SI busca celdas que digan literalmente «C2». No hay ninguna: 0. La celda va sin comillas." data-mal="Fíjate en las comillas: todo lo que va entre comillas es texto, tal cual.">
             <p>¿Qué da <code>=CONTAR.SI(A2:A11,"C2")</code>?</p>
             <div class="btns"><button class="chipb">3</button><button class="chipb">10</button><button class="chipb">0</button></div>
@@ -719,9 +719,9 @@
 "use strict";
 /* =====================================================================
    SIMULADOR DE HOJA DE CÁLCULO
-   - Motor de fórmulas propio, con resultados que se derraman (SPLIT, TRANSPONER, UNICOS, ORDENAR)
+   - Motor de fórmulas propio, con resultados que se derraman (SPLIT, TRANSPONER, UNIQUE, ORDENAR)
    - Selección, rangos, asa de relleno, copiar/pegar, deshacer, formato condicional
-   - U2C8: tablas de frecuencia (UNICOS + CONTAR.SI, el signo $, frecuencia relativa y formato de porcentaje)
+   - U2C8: tablas de frecuencia (UNIQUE + CONTAR.SI, el signo $, frecuencia relativa y formato de porcentaje)
    - Misiones por niveles: Base (mínimo del día) · Plata · Oro · Secreto
    ===================================================================== */
 const $ = id => document.getElementById(id);
@@ -745,15 +745,15 @@ const rangeTxt = g => (g.c1 === g.c2 && g.r1 === g.r2) ? addr(g.c1, g.r1) : addr
 
 /* ===================== MOTOR DE FÓRMULAS ===================== */
 class FErr { constructor(code, msg) { this.code = code; this.msg = msg; } }
-const FUNCS = ["SPLIT", "TRANSPONER", "UNICOS", "ORDENAR", "SUMA", "PROMEDIO", "MAX", "MIN", "CONTAR", "CONTARA", "CONTAR.SI", "SI", "Y", "O", "REDONDEAR", "ABS"];
-const ALIAS = { SUM: "SUMA", AVERAGE: "PROMEDIO", COUNT: "CONTAR", COUNTA: "CONTARA", COUNTIF: "CONTAR.SI", IF: "SI", AND: "Y", OR: "O", ROUND: "REDONDEAR", TRANSPOSE: "TRANSPONER", UNIQUE: "UNICOS", "ÚNICOS": "UNICOS", SORT: "ORDENAR" };
+const FUNCS = ["SPLIT", "TRANSPONER", "UNIQUE", "ORDENAR", "SUMA", "PROMEDIO", "MAX", "MIN", "CONTAR", "CONTARA", "CONTAR.SI", "SI", "Y", "O", "REDONDEAR", "ABS"];
+const ALIAS = { SUM: "SUMA", AVERAGE: "PROMEDIO", COUNT: "CONTAR", COUNTA: "CONTARA", COUNTIF: "CONTAR.SI", IF: "SI", AND: "Y", OR: "O", ROUND: "REDONDEAR", TRANSPOSE: "TRANSPONER", UNICOS: "UNIQUE", "ÚNICOS": "UNIQUE", SORT: "ORDENAR" };
 const COLL = new Intl.Collator("es", { sensitivity: "base", numeric: true });
 /* ficha de cada función: sus partes (argumentos) y para qué sirve */
 const VAL_ARGS = { a: ["valor1", "[valor2, …]"], ad: ["el primer número, celda o rango, por ejemplo B2:B7", "opcional: más números, celdas o rangos"] };
 const FDEF = {
   "SPLIT": { a: ["texto", "delimitador", "[dividir_por_cada]", "[quitar_texto_vacío]"], ad: ["la celda con el texto que quieres cortar, por ejemplo D2", "dónde cortar, entre comillas: \"/\" la barra o \" \" un espacio", "opcional: VERDADERO (normal) corta en cada carácter del delimitador; FALSO, solo en el delimitador completo", "opcional: VERDADERO (normal) se salta los pedazos vacíos"], d: "Corta un texto en pedazos y pone cada pedazo en una celda." },
   "TRANSPONER": { a: ["arreglo_o_rango"], ad: ["el rango que quieres girar, con sus títulos, por ejemplo A1:D7"], d: "Gira un rango: las filas pasan a ser columnas." },
-  "UNICOS": { a: ["intervalo", "[por_columna]", "[exactamente_una_vez]"], ad: ["el rango con los datos repetidos, sin el título, por ejemplo G2:G16", "opcional: VERDADERO si los datos están en una fila", "opcional: VERDADERO deja solo los que aparecen una sola vez"], d: "Hace la lista sin repetidos: cada valor una sola vez." },
+  "UNIQUE": { a: ["intervalo", "[por_columna]", "[exactamente_una_vez]"], ad: ["el rango con los datos repetidos, sin el título, por ejemplo G2:G16", "opcional: VERDADERO si los datos están en una fila", "opcional: VERDADERO deja solo los que aparecen una sola vez"], d: "Hace la lista sin repetidos: cada valor una sola vez." },
   "ORDENAR": { a: ["intervalo", "[columna_de_orden]", "[es_ascendente]"], ad: ["el rango o la lista que quieres ordenar", "opcional: qué columna manda el orden (1 = la primera)", "opcional: VERDADERO de la A a la Z (normal); FALSO, al revés"], d: "Ordena las filas de un rango (de la A a la Z o de menor a mayor)." },
   "SUMA": { ...VAL_ARGS, d: "Suma todos los números." },
   "PROMEDIO": { ...VAL_ARGS, d: "Saca el promedio: suma todo y divide entre cuántos son." },
@@ -977,7 +977,7 @@ function callFn(nombre, args, ctx) {
       return [p.map(x => { const n = lit(x); return isNum(n) ? n : x; })];
     }
     case "TRANSPONER": { pide(1, 1); return girarM(mat(ev(args[0], ctx))); }
-    case "UNICOS": {
+    case "UNIQUE": {
       pide(1, 3);
       let m = mat(ev(args[0], ctx));
       const porCol = args[1] ? scalar(ev(args[1], ctx)) === true : false, una = args[2] ? scalar(ev(args[2], ctx)) === true : false;
@@ -1686,7 +1686,7 @@ function abrirMenu(boton, items) {
 const insertarFn = n => { if (editing) commit(null); iniciarEdicion("=" + n + "(", "edita"); };
 function itemsFunciones() {
   return [{ t: "SUMA", f: () => insertarFn("SUMA") }, { t: "PROMEDIO", f: () => insertarFn("PROMEDIO") }, { t: "CONTAR", f: () => insertarFn("CONTAR") }, { t: "MAX", f: () => insertarFn("MAX") }, { t: "MIN", f: () => insertarFn("MIN") },
-    "-", { sub: "Filtro" }, { t: "UNICOS", k: "lista sin repetidos", f: () => insertarFn("UNICOS") }, { t: "ORDENAR", k: "ordena un rango", f: () => insertarFn("ORDENAR") },
+    "-", { sub: "Filtro" }, { t: "UNIQUE", k: "lista sin repetidos", f: () => insertarFn("UNIQUE") }, { t: "ORDENAR", k: "ordena un rango", f: () => insertarFn("ORDENAR") },
     { sub: "Matemáticas" }, { t: "CONTAR.SI", k: "cuenta las que cumplen", f: () => insertarFn("CONTAR.SI") }, { t: "REDONDEAR", k: "quita decimales", f: () => insertarFn("REDONDEAR") },
     { sub: "Estadísticas" }, { t: "CONTARA", k: "cuenta las no vacías", f: () => insertarFn("CONTARA") },
     { sub: "Lógicas" }, { t: "SI", k: "elige según una prueba lógica", f: () => insertarFn("SI") },
@@ -1740,7 +1740,7 @@ const MENUS = {
     { t: "Crear un filtro", f: () => toast("Los filtros no están en este simulador. En Google Sheets: Datos → Crear un filtro.") },
     "-",
     { sub: "Limpieza de datos" },
-    { t: "Quitar duplicados", f: () => toast("Quitar duplicados BORRA las filas repetidas de tus datos. UNICOS, en cambio, hace la lista aparte y no borra nada. Aquí usamos UNICOS.") },
+    { t: "Quitar duplicados", f: () => toast("Quitar duplicados BORRA las filas repetidas de tus datos. UNIQUE, en cambio, hace la lista aparte y no borra nada. Aquí usamos UNIQUE.") },
     { t: "Recortar espacios en blanco", k: "en " + rangeTxt(sel), f: recortarEspacios },
     "-",
     { t: "Dividir texto en columnas", f: () => toast("Dividir texto en columnas corta el texto una sola vez y escribe los pedazos encima de tus datos. No es una fórmula: si cambia el dato, no se actualiza. Aquí usamos SPLIT.") }
@@ -1749,13 +1749,13 @@ const MENUS = {
   extensiones: () => [{ t: "Complementos", f: () => toast("Extensiones agrega funciones extra a Google Sheets. No está en este simulador.") }],
   ayuda: () => [
     { t: "Repasar la teoría", f: () => abrirIntro(1) },
-    { t: "¿Qué es una tabla de frecuencia?", f: () => toast("Junta los datos repetidos: cada categoría (UNICOS) con cuántas veces aparece, su fi (CONTAR.SI). Las fi suman el total n.") },
+    { t: "¿Qué es una tabla de frecuencia?", f: () => toast("Junta los datos repetidos: cada categoría (UNIQUE) con cuántas veces aparece, su fi (CONTAR.SI). Las fi suman el total n.") },
     { t: "¿Para qué sirve el $?", f: () => toast("El $ fija una referencia: al copiar la fórmula, $B$2:$B$21 no se mueve. El rango de los datos y el total llevan $; la celda de la categoría, no.") },
     { t: "Frecuencia relativa y %", f: () => toast("hi = fi ÷ n (por ejemplo =G2/$G$7). Para el %, el botón % de la barra: 0.5 se ve como 50.00%. Todas suman 1, o 100%.") },
     "-",
-    { t: "Funciones disponibles", f: () => toast("UNICOS · CONTAR.SI · ORDENAR · SUMA · PROMEDIO · MAX · MIN · CONTAR · CONTARA · SI · Y · O · REDONDEAR · ABS · SPLIT · TRANSPONER. Separa los argumentos con «,» (en algunas configuraciones, «;»).") },
+    { t: "Funciones disponibles", f: () => toast("UNIQUE · CONTAR.SI · ORDENAR · SUMA · PROMEDIO · MAX · MIN · CONTAR · CONTARA · SI · Y · O · REDONDEAR · ABS · SPLIT · TRANSPONER. Separa los argumentos con «,» (en algunas configuraciones, «;»).") },
     { t: "¿Qué significa #DIV/0!?", f: () => toast("#DIV/0! = estás dividiendo entre cero o entre una celda vacía. En una tabla de frecuencia casi siempre es el total sin $: al copiar, bajó a una celda vacía.") },
-    { t: "¿Qué significa #REF!?", f: () => toast("#REF! en UNICOS = la lista no se pudo derramar: hay algo escrito en el camino (¿incluiste el título en el rango?). Lee el aviso rojo.") },
+    { t: "¿Qué significa #REF!?", f: () => toast("#REF! en UNIQUE = la lista no se pudo derramar: hay algo escrito en el camino (¿incluiste el título en el rango?). Lee el aviso rojo.") },
     { t: "¿Qué significa #¿NOMBRE?", f: () => toast("#¿NOMBRE? = la hoja no reconoce una palabra: una función mal escrita o un texto sin comillas.") }
   ]
 };
@@ -1828,7 +1828,7 @@ const FILAS = []; for (let r = 2; r <= 21; r++) FILAS.push(r);
 /* compara textos sin importar mayúsculas, tildes ni espacios de más (solo para mensajes) */
 const norm = s => toStr(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 const vacio = v => v === null || v === "" || v === undefined;
-/* igualdad exacta, como la usan UNICOS y CONTAR.SI */
+/* igualdad exacta, como la usan UNIQUE y CONTAR.SI */
 const igual = (a, b) => (isNum(a) && isNum(b)) ? casi(a, b) : toStr(a) === toStr(b);
 function errTxt(i, a) {
   const v = vH(i, a); if (!(v instanceof FErr)) return "";
@@ -1841,19 +1841,19 @@ function unicosDe(i, L, r1, r2) {
   return out;
 }
 const cuantos = (L, x) => FILAS.filter(r => igual(v0(L + r), x)).length;
-const RX_UNI = /\b(UNICOS|ÚNICOS|UNIQUE)\s*\(/i, RX_CS = /\b(CONTAR\.SI|COUNTIF)\s*\(/i, RX_ORD = /\b(ORDENAR|SORT)\s*\(/i;
+const RX_UNI = /\b(UNIQUE|UNICOS|ÚNICOS)\s*\(/i, RX_CS = /\b(CONTAR\.SI|COUNTIF)\s*\(/i, RX_ORD = /\b(ORDENAR|SORT)\s*\(/i;
 const rangoDe = raw => { const m = /\$?[A-Z]{1,2}\$?\d+:\$?[A-Z]{1,2}\$?\d+/i.exec(raw); return m ? m[0] : ""; };
 /* ¿el rango de los datos tiene las filas fijas con $? (sirve $B$2:$B$21 o B$2:B$21) */
 const fijo = (raw, L) => new RegExp("\\$?" + L + "\\$2:\\$?" + L + "\\$21(?![0-9])", "i").test(raw);
 
-/* revisa una lista de categorías hecha con UNICOS en «a», con los datos de la columna L */
+/* revisa una lista de categorías hecha con UNIQUE en «a», con los datos de la columna L */
 function revisarUni(a, L) {
   const r = raw0(a); if (!r) return "";
   const tit = rawH(0, L + "1");
-  if (r[0] !== "=") return "En " + a + " escribiste las categorías a mano. Usa <b>UNICOS</b>: si llega un paciente con otra categoría, la lista se actualiza sola.";
+  if (r[0] !== "=") return "En " + a + " escribiste las categorías a mano. Usa <b>UNIQUE</b>: si llega un paciente con otra categoría, la lista se actualiza sola.";
   const v = v0(a);
   if (v instanceof FErr) return errTxt(0, a) + (v.code === "#REF!" && new RegExp(L + "\\$?1\\b", "i").test(r) ? " Incluiste el título «" + esc(tit) + "» en el rango y la lista quedó más larga. El rango va desde <b>" + L + "2</b>." : "");
-  if (!RX_UNI.test(r)) return "La fórmula de " + a + " funciona, pero aquí hay que usar <b>UNICOS</b>.";
+  if (!RX_UNI.test(r)) return "La fórmula de " + a + " funciona, pero aquí hay que usar <b>UNIQUE</b>.";
   if (norm(v) === norm(tit)) return "La lista empieza con «" + esc(tit) + "»: incluiste el título. El rango va desde <b>" + L + "2</b>.";
   const esp = unicosDe(0, L, 2, 21), p = parseAddr(a);
   for (let j = 0; j < esp.length; j++) if (!igual(v0(addr(p.c, p.r + j)), esp[j])) return "La lista no coincide con la columna " + L + ". Revisa el rango: <b>" + L + "2:" + L + "21</b>, los 20 pacientes.";
@@ -1872,10 +1872,9 @@ function revisarFi(fiL, catL, datoL, n) {
       const v = v0(a), rg = rangoDe(raw);
       if (v instanceof FErr) msg = errTxt(0, a);
       else if (!RX_CS.test(raw)) msg = "La fórmula de " + a + " funciona, pero aquí hay que usar <b>CONTAR.SI</b>.";
-      else if (/"[^"]*"/.test(raw)) msg = "En " + a + " escribiste la categoría entre comillas. Así, al copiar, todas las filas contarían lo mismo. Usa la celda de la categoría: <b>" + catL + r + "</b>, sin comillas.";
-      else if (!casi(v, esp)) msg = "En " + a + " sale " + esc(fmt(v)) + ", pero hay <b>" + esp + "</b> pacientes con «" + esc(fmt(cat)) + "». " + (fijo(raw, datoL) ? "Revisa el criterio: debe ser la celda <b>" + catL + r + "</b>." : "Mira su rango: <code>" + esc(rg) + "</code>. Debe ser <code>$" + datoL + "$2:$" + datoL + "$21</code>.");
+      else if (!casi(v, esp)) { const q = /[,;]\s*"([^"]*)"\s*\)/.exec(raw); msg = "En " + a + " sale " + esc(fmt(v)) + ", pero hay <b>" + esp + "</b> pacientes con «" + esc(fmt(cat)) + "». " + (q && q[1] !== toStr(cat) ? "El criterio dice <code>\"" + esc(q[1]) + "\"</code>, pero en esta fila la categoría es «" + esc(fmt(cat)) + "»: escribe <code>\"" + esc(fmt(cat)) + "\"</code> o usa la celda <b>" + catL + r + "</b>." : fijo(raw, datoL) ? "Revisa el criterio: la celda <b>" + catL + r + "</b> o el texto <code>\"" + esc(fmt(cat)) + "\"</code>." : "Mira su rango: <code>" + esc(rg) + "</code>. Debe ser <code>$" + datoL + "$2:$" + datoL + "$21</code>."); }
       else if (!fijo(raw, datoL)) msg = "En " + a + " el número sale bien, pero el rango no está fijo: <code>" + esc(rg) + "</code>. Ponle <b>$</b> (<code>$" + datoL + "$2:$" + datoL + "$21</code>) para que no se mueva al copiar la fórmula.";
-      else if (!new RegExp("[,;]\\s*" + catL + r + "\\s*\\)", "i").test(raw)) msg = "En " + a + " el criterio debe ser la celda de su categoría, <b>" + catL + r + "</b> (sin $).";
+      else if (!new RegExp("[,;]\\s*(" + catL + r + '|"[^"]*")\\s*\\)', "i").test(raw)) msg = "En " + a + " el criterio debe ser la celda de su categoría, <b>" + catL + r + "</b> (sin $), o su texto entre comillas.";
     }
     if (msg) { if (!primero) primero = msg; } else ok++;
   }
@@ -1921,8 +1920,8 @@ const MIS = [
   {
     id: "cat", nivel: 0, hoja: 0, t: "Las categorías",
     html: () => `<p>Arma la tabla de frecuencia de los <b>grupos sanguíneos</b>. Primero, la lista de grupos sin repetir.</p>
-      <p>En <b>F2</b> escribe:</p><p style="text-align:center"><code style="font-size:1.1rem">=UNICOS(B2:B21)</code></p>`,
-    pistas: ["El rango empieza en <b>B2</b>: sin el título.", "Escribe <code>=UNICOS(</code> y selecciona con el mouse de B2 a B21. Enter."],
+      <p>En <b>F2</b> escribe:</p><p style="text-align:center"><code style="font-size:1.1rem">=UNIQUE(B2:B21)</code></p>`,
+    pistas: ["El rango empieza en <b>B2</b>: sin el título.", "Escribe <code>=UNIQUE(</code> y selecciona con el mouse de B2 a B21. Enter."],
     saber: "Salieron en el orden en que cada grupo aparece por primera vez. Esas son las <b>categorías</b> de la tabla: la columna de la izquierda.",
     check() { return revisarUni("F2", "B"); },
     ok: () => "¡Categorías listas! Hay " + GRUPOS() + " grupos sanguíneos distintos entre los 20 pacientes."
@@ -1931,10 +1930,11 @@ const MIS = [
     id: "fi1", nivel: 0, hoja: 0, t: "La primera frecuencia",
     html: () => `<p>¿Cuántos pacientes son <b>O+</b>? En <b>G2</b> escribe:</p>
       <p style="text-align:center"><code style="font-size:1.05rem">=CONTAR.SI($B$2:$B$21,F2)</code></p>
-      <p>Se lee: «cuenta en B2:B21 (fijo) las celdas que dicen lo mismo que F2».</p>`,
-    pistas: ["El rango lleva <b>$</b> antes de la letra y antes del número: <code>$B$2:$B$21</code>. F2 va sin $ y sin comillas.", "Escribe <code>=CONTAR.SI($B$2:$B$21,</code>, haz clic en <b>F2</b> y presiona Enter."],
-    saber: "El criterio es la celda F2, no el texto \"O+\". Así, cuando copies la fórmula, cada fila contará su propio grupo.",
-    check() { if (revisarUni("F2", "B") !== true) return "La lista de <b>F2</b> ya no está bien: vuelve a escribir <code>=UNICOS(B2:B21)</code>."; const x = revisarFi("G", "F", "B", 1); return x.ok === 1 || x.msg; },
+      <p>Se lee: «cuenta en B2:B21 (fijo) las celdas que dicen lo mismo que F2».</p>
+      <p>También vale el texto entre comillas: <code>=CONTAR.SI($B$2:$B$21,"O+")</code>.</p>`,
+    pistas: ["El rango lleva <b>$</b> antes de la letra y antes del número: <code>$B$2:$B$21</code>. El criterio es la celda F2 (sin $ ni comillas) o el texto <code>\"O+\"</code>.", "Escribe <code>=CONTAR.SI($B$2:$B$21,</code>, haz clic en <b>F2</b> y presiona Enter."],
+    saber: "Las dos formas cuentan lo mismo. La diferencia aparece al copiar: con la celda F2, cada fila cuenta su propio grupo; con \"O+\", tendrás que cambiar el texto en cada fila.",
+    check() { if (revisarUni("F2", "B") !== true) return "La lista de <b>F2</b> ya no está bien: vuelve a escribir <code>=UNIQUE(B2:B21)</code>."; const x = revisarFi("G", "F", "B", 1); return x.ok === 1 || x.msg; },
     ok: () => fmt(v0("G2")) + " pacientes con O+. ¡La mitad del servicio!"
   },
   {
@@ -1942,7 +1942,7 @@ const MIS = [
     html: () => `<p>Ahora la misma fórmula para los demás grupos, sin escribirla otra vez.</p>
       <ol><li>Selecciona <b>G2</b>.</li><li>Agarra el <b>cuadradito azul</b> de su esquina.</li><li>Arrástralo hasta <b>G6</b>.</li></ol>
       <p>Después toca G4 y mira la barra fx: ¿qué cambió y qué no?</p>`,
-    pistas: ["Otra forma: selecciona G2, <kbd>Ctrl</kbd>+<kbd>C</kbd>, selecciona G3:G6 y <kbd>Ctrl</kbd>+<kbd>V</kbd>.", "Si una fila sale mal, toca esa celda y mira su rango en la barra fx. ¿Tiene los $?"],
+    pistas: ["Otra forma: selecciona G2, <kbd>Ctrl</kbd>+<kbd>C</kbd>, selecciona G3:G6 y <kbd>Ctrl</kbd>+<kbd>V</kbd>.", "Si una fila sale mal, toca esa celda y mira su rango en la barra fx. ¿Tiene los $?", "Si usaste el texto entre comillas (\"O+\"), al copiar todas las filas cuentan O+: cambia el texto en cada fila (\"A+\", \"B+\"…) o usa la celda F2."],
     saber: "En G4 dice <code>=CONTAR.SI($B$2:$B$21,F4)</code>: el rango con $ se quedó quieto y F2 bajó a F4. Eso es lo que hace el $.",
     check() { const x = revisarFi("G", "F", "B", 5); return x.ok === 5 || (x.msg ? (x.ok > 1 ? "Llevas " + x.ok + " de 5. " : "") + x.msg : ""); },
     ok: () => "¡Las 5 frecuencias contadas con una sola fórmula!"
@@ -2070,7 +2070,7 @@ function panel() {
   const i = vista !== null ? vista : S.mis;
   const m = MIS[i];
   if (!m) {
-    h += '<div class="tarjeta final"><div class="medalla" style="color:#b3752c">' + ico("medalla") + '</div><h2>¡Tablas de frecuencia!</h2><p>Superaste los cuatro niveles, incluido el reto. Ya sabes sacar las categorías con UNICOS, contarlas con CONTAR.SI, fijar un rango con $, calcular la frecuencia relativa y el porcentaje, y hasta la frecuencia acumulada.</p><p>Prueba por tu cuenta: cambia el grupo sanguíneo de un paciente (por ejemplo, B2 a AB+) y mira cómo se actualizan solas todas las tablas.</p></div>';
+    h += '<div class="tarjeta final"><div class="medalla" style="color:#b3752c">' + ico("medalla") + '</div><h2>¡Tablas de frecuencia!</h2><p>Superaste los cuatro niveles, incluido el reto. Ya sabes sacar las categorías con UNIQUE, contarlas con CONTAR.SI, fijar un rango con $, calcular la frecuencia relativa y el porcentaje, y hasta la frecuencia acumulada.</p><p>Prueba por tu cuenta: cambia el grupo sanguíneo de un paciente (por ejemplo, B2 a AB+) y mira cómo se actualizan solas todas las tablas.</p></div>';
     if (fb.msg) h = '<div class="fb bien" style="margin:0 0 12px">' + fb.msg + "</div>" + h;
   } else {
     h += '<div class="tarjeta"><span class="chip n' + m.nivel + '">Nivel ' + NIVELES[m.nivel].n + " · misión " + (MIS.filter((x, j) => x.nivel === m.nivel && j <= i).length) + " de " + MIS.filter(x => x.nivel === m.nivel).length + "</span>";
@@ -2175,7 +2175,7 @@ function cerrarIntro() { animId++; $("intro").hidden = true; S.intro = true; gua
 $("bSig").onclick = () => slide === SLIDES.length - 1 ? cerrarIntro() : irSlide(slide + 1);
 $("bAtras").onclick = () => irSlide(slide - 1);
 $("bIntro").onclick = () => abrirIntro(1);
-INIT.gancho = () => { dibujarG(llego); $("gFb").innerHTML = llego ? "Así quedó: los mismos números que a mano, con UNICOS y CONTAR.SI. Puedes verlo otra vez." : "Presiona el botón amarillo: primero contamos a mano, como en el cuaderno."; };
+INIT.gancho = () => { dibujarG(llego); $("gFb").innerHTML = llego ? "Así quedó: los mismos números que a mano, con UNIQUE y CONTAR.SI. Puedes verlo otra vez." : "Presiona el botón amarillo: primero contamos a mano, como en el cuaderno."; };
 
 /* ---------- mini hoja reutilizable ---------- */
 function mini(el, anchos, filas, datos) {
@@ -2311,10 +2311,10 @@ function tally(n) {
 }
 function flashFila(tr) { if (!tr) return; tr.classList.remove("flash"); void tr.offsetWidth; tr.classList.add("flash"); }
 
-/* ---------- 0 · gancho: contar a mano vs. UNICOS + CONTAR.SI ---------- */
+/* ---------- 0 · gancho: contar a mano vs. UNIQUE + CONTAR.SI ---------- */
 const GG = [["Rosa", "O+"], ["Juan", "A+"], ["Lucía", "O+"], ["Pedro", "B+"], ["Ana", "O+"], ["Carlos", "O+"], ["Elena", "A+"], ["Miguel", "O-"], ["Sofía", "O+"], ["Jorge", "A+"]];
 const G_GR = ["O+", "A+", "B+", "O-"];
-const G_U = "=UNICOS(B2:B11)", G_C = "=CONTAR.SI($B$2:$B$11,D2)";
+const G_U = "=UNIQUE(B2:B11)", G_C = "=CONTAR.SI($B$2:$B$11,D2)";
 function datosG(paso, filas) {
   const d = { A1: "Paciente", B1: "Grupo", D1: "Grupo", E1: "fi" };
   GG.forEach(([n, g], i) => { d["A" + (i + 2)] = n; d["B" + (i + 2)] = g; });
@@ -2348,7 +2348,7 @@ async function animarG(id) {
   if (!await tipearEn(m, 3, 2, G_U, id)) return;
   await sleep(300); if (!vivo(id)) return;
   pintarMini(m, datosG(1), 5, 11, { hd: true }); selMini(m, 3, 2); m.fx.innerHTML = pintarRefs(G_U).html; nacer(m, [[3, 2], [3, 3], [3, 4], [3, 5]]);
-  explicar(gFb, "<b>UNICOS</b> sacó los grupos sin repetir: las <b>categorías</b>. Ahora, en E2, ¿cuántos son O+?");
+  explicar(gFb, "<b>UNIQUE</b> sacó los grupos sin repetir: las <b>categorías</b>. Ahora, en E2, ¿cuántos son O+?");
   await sleep(2600); if (!vivo(id)) return;
   if (!await tipearEn(m, 4, 2, G_C, id)) return;
   await sleep(300); if (!vivo(id)) return;
@@ -2359,7 +2359,7 @@ async function animarG(id) {
     pintarMini(m, datosG(2, k), 5, 11, { hd: true }); selMini(m, 4, 2, 4, k + 1); nacer(m, [[4, k + 1]]);
     await sleep(450); if (!vivo(id)) return;
   }
-  explicar(gFb, "Los mismos números que a mano, en un segundo… y con 200 pacientes tardaría lo mismo. Esto es una <b>tabla de frecuencia</b>, y la armas con lo que ya sabes: <b>UNICOS</b> y <b>CONTAR.SI</b>. ¿Viste los <b>$</b> en la fórmula? Ya verás para qué sirven.");
+  explicar(gFb, "Los mismos números que a mano, en un segundo… y con 200 pacientes tardaría lo mismo. Esto es una <b>tabla de frecuencia</b>, y la armas con lo que ya sabes: <b>UNIQUE</b> y <b>CONTAR.SI</b>. ¿Viste los <b>$</b> en la fórmula? Ya verás para qué sirven.");
   $("bGanchoOtra").hidden = false;
 }
 $("bGancho").onclick = () => {
@@ -2411,9 +2411,9 @@ $("llega").addEventListener("click", e => {
   explicar($("queFb"), "Llegó <b>" + esc(nom) + "</b> con riesgo <b>" + k + "</b>: la fi de " + k + " sube a <b>" + fi + "</b> y n sube a <b>" + queL.length + "</b>. Las otras fi no cambian.");
 });
 
-/* ---------- 2 · UNICOS + CONTAR.SI con la celda como criterio ---------- */
+/* ---------- 2 · UNIQUE + CONTAR.SI con la celda como criterio ---------- */
 function datosCs() {
-  const d = { A1: "Riesgo", C1: "Riesgo", D1: "fi", C2: "=UNICOS(A2:A11)" };
+  const d = { A1: "Riesgo", C1: "Riesgo", D1: "fi", C2: "=UNIQUE(A2:A11)" };
   RQ.forEach(([, k], i) => d["A" + (i + 2)] = k);
   return d;
 }
@@ -2441,9 +2441,9 @@ conEnter($("inCs"), $("okCs"), () => {
   if (v instanceof FErr) { explicar(el, outHtml(v) + " " + esc(v.msg)); return; }
   if (!RX_CS.test(f)) { explicar(el, outHtml(v) + " Para contar, usa <code>CONTAR.SI</code>."); return; }
   if (/"\s*\$?C\$?2\s*"/i.test(f)) { explicar(el, outHtml(v) + ' Pusiste <code>"C2"</code> entre comillas: así busca celdas que digan literalmente «C2». La celda va <b>sin comillas</b>.'); return; }
-  if (/"[^"]*"/.test(f)) { explicar(el, outHtml(v) + " Escribiste la categoría entre comillas. Funciona en esta fila, pero al copiar la fórmula hacia abajo seguiría contando lo mismo. Usa la celda <b>C2</b>."); return; }
-  if (!casi(v, 3)) { explicar(el, outHtml(v) + " Debería dar <b>3</b> (C2 dice Medio). Revisa el rango: los datos están en <b>A2:A11</b>, y el criterio es <b>C2</b>."); return; }
-  explicar(el, '<span class="out v">3</span> ¡Correcto! Hay 3 pacientes con riesgo Medio. Mira cómo se pintan:');
+  const texto = /"[^"]*"/.test(f);
+  if (!casi(v, 3)) { explicar(el, outHtml(v) + " Debería dar <b>3</b> (C2 dice Medio). Revisa el rango: los datos están en <b>A2:A11</b>, y el criterio es <b>C2</b> o <code>\"Medio\"</code>" + (texto ? ", escrito igual que en los datos." : ".")); return; }
+  explicar(el, '<span class="out v">3</span> ¡Correcto! Hay 3 pacientes con riesgo Medio. ' + (texto ? "Con el texto entre comillas también funciona; si usas <b>C2</b>, al copiar la fórmula cada fila cuenta su categoría." : "Mira cómo se pintan:"));
   csMostrar(2);
 });
 
@@ -2513,8 +2513,7 @@ conEnter($("inDl"), $("okDl"), () => {
   const v = evalMini(d, "D2", f);
   if (v instanceof FErr) { explicar(el, outHtml(v) + " " + esc(v.msg)); return; }
   if (!RX_CS.test(f)) { explicar(el, outHtml(v) + " Para contar, usa <code>CONTAR.SI</code>."); return; }
-  if (/"[^"]*"/.test(f)) { explicar(el, outHtml(v) + " La categoría va con la celda <b>C2</b>, sin comillas."); return; }
-  if (!casi(v, 2)) { explicar(el, outHtml(v) + " Debería dar <b>2</b> (C2 dice Alto). Los datos están en A2:A11 y el criterio es C2."); return; }
+  if (!casi(v, 2)) { explicar(el, outHtml(v) + " Debería dar <b>2</b> (C2 dice Alto). Los datos están en A2:A11 y el criterio es C2 o <code>\"Alto\"</code>."); return; }
   if (/\$?C\$2|\$C2/i.test(f)) { explicar(el, outHtml(v) + " Da 2, pero le pusiste $ a <b>C2</b>: al copiar, todas las filas contarían «Alto». La categoría va <b>sin $</b>."); return; }
   if (!/\$?A\$2:\$?A\$11(?![0-9])/i.test(f)) { explicar(el, outHtml(v) + " Da 2 aquí, pero sin $ el rango bajará al copiarla. Escribe <code>$A$2:$A$11</code>."); return; }
   explicar(el, '<span class="out v">2</span> ¡Correcto! El rango está fijo y C2 queda libre para bajar.');
