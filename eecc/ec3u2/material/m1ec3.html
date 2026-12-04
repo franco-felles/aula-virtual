@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- FICHA DEL MATERIAL: esto es lo que ve el alumno en la carpeta de la EC -->
+<meta name="material-titulo" content="Evaluación continua final">
+<meta name="material-tipo" content="practica">
+<meta name="material-descripcion" content="Evaluación de la unidad: una pregunta a la vez, sin volver atrás. No cierres ni minimices la pestaña: cada incidencia descuenta 1 punto. Tu docente revisa y publica la nota.">
+<title>Evaluación continua final</title>
+<script src="../../../conexion/aula.js" data-proteger data-sin-barra></script>
+<link rel="icon" type="image/png" href="../../../conexion/img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap">
+<style>
+  :root { --ink:#10231c; --paper:#f6f4ee; --moss:#35513f; --amber:#b3752c; --line:#d8d3c4; --mut:#6f6a58; --soft:#ece8dc; --ok:#2f7d4a; --bad:#b3362c; --sel:#1a73e8; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  html, body { margin:0; min-height:100%; background:var(--paper); font-family:"IBM Plex Sans", system-ui, sans-serif; color:var(--ink); }
+  button { font:inherit; color:inherit; cursor:pointer; }
+  header { display:flex; align-items:center; gap:14px; padding:10px 22px; background:var(--moss); color:#fff; }
+  header h1 { font-size:16px; margin:0; font-weight:600; }
+  header .prog { margin-left:auto; display:flex; align-items:center; gap:10px; font-size:13px; }
+  .barra { width:200px; height:8px; background:rgba(255,255,255,.25); border-radius:8px; overflow:hidden; }
+  .barra i { display:block; height:100%; background:#f2c879; transition:width .4s; }
+  .escena { max-width:1040px; margin:22px auto 30px; padding:0 18px; }
+  .diapo { background:#fff; border:1px solid var(--line); border-radius:16px; padding:26px 32px 22px; box-shadow:0 2px 10px rgba(16,35,28,.06); animation:entra .35s ease; }
+  @keyframes entra { from { opacity:0; transform:translateX(30px); } to { opacity:1; transform:none; } }
+  .numq { font-size:13px; font-weight:700; color:var(--amber); letter-spacing:.5px; text-transform:uppercase; }
+  .diapo h2 { margin:4px 0 6px; font-size:24px; line-height:1.25; }
+  .diapo .ind { margin:0 0 18px; color:#3f4b45; font-size:15.5px; line-height:1.5; }
+  .pie { display:flex; align-items:center; gap:12px; margin-top:22px; padding-top:16px; border-top:1px solid var(--soft); }
+  .pie .nota { font-size:13px; color:var(--mut); }
+  .btn { margin-left:auto; border:0; background:var(--moss); color:#fff; padding:11px 26px; border-radius:10px; font-weight:600; font-size:15px; }
+  .btn:hover { background:#2a4233; }
+  .btn.sec { background:#fff; color:var(--moss); border:1px solid var(--moss); margin-left:0; }
+  textarea, input.t { width:100%; font:15px "IBM Plex Sans", sans-serif; padding:9px 11px; border:1px solid #c4bea8; border-radius:9px; background:#fdfcf9; resize:vertical; }
+  textarea:focus, input.t:focus { outline:2px solid #9cc0f5; border-color:#7aa7ea; background:#fff; }
+  input.mono, textarea.mono { font-family:"IBM Plex Mono", monospace; font-size:14px; }
+  .lbl { display:block; font-weight:600; font-size:14.5px; margin:14px 0 6px; }
+  .lbl:first-child { margin-top:0; }
+  code, .f { font-family:"IBM Plex Mono", monospace; background:#eef1f6; color:#174ea6; padding:1px 6px; border-radius:5px; font-size:.92em; white-space:nowrap; }
+
+  /* tablas tipo hoja */
+  .hoja { border-collapse:collapse; font:13.5px Roboto, Arial, sans-serif; margin:0 0 14px; }
+  .hoja th { background:#f8f9fa; color:#5f6368; font-weight:normal; font-size:12px; border:1px solid #e2e3e3; padding:3px 8px; min-width:32px; }
+  .hoja td { border:1px solid #e2e3e3; padding:4px 10px; height:28px; white-space:nowrap; }
+  .hoja td.h { font-weight:700; background:#d9ead3; }
+  .hoja td.n { text-align:right; }
+  .cb { display:inline-block; width:15px; height:15px; border:2px solid #5f6368; border-radius:2px; vertical-align:middle; position:relative; }
+  .cb.on { background:var(--sel); border-color:var(--sel); }
+  .cb.on:after { content:""; position:absolute; left:3.5px; top:0; width:4px; height:8px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg); }
+  .chip { display:inline-flex; align-items:center; gap:5px; border-radius:11px; padding:1px 8px 1px 10px; font-size:12.5px; }
+  .chip:after { content:""; border:4px solid transparent; border-top:5px solid currentColor; margin-top:4px; opacity:.7; }
+  .c-e { background:#d4edbc; color:#11734b; } .c-o { background:#ffe5a0; color:#473821; } .c-c { background:#ffcfc9; color:#b10202; }
+  .dos { display:grid; grid-template-columns:auto 1fr; gap:26px; align-items:start; }
+
+  /* fórmulas con partes */
+  .formula { display:flex; flex-wrap:wrap; align-items:flex-start; gap:2px; font:700 34px "IBM Plex Mono", monospace; margin:6px 0 26px; }
+  .tok { position:relative; border:2px dashed transparent; border-radius:8px; padding:2px 5px; cursor:pointer; text-align:center; transition:background .15s; }
+  .tok:hover { background:#f1f4fa; border-color:#b8c7e6; }
+  .tok.lleno { border:2px solid #9cc0f5; background:#eef4fe; }
+  .tok .etq { display:block; font:600 11.5px "IBM Plex Sans", sans-serif; color:#35513f; max-width:130px; white-space:normal; line-height:1.2; margin-top:3px; }
+  .tok .badge { position:absolute; top:-12px; left:50%; transform:translateX(-50%); background:#d93025; color:#fff; font:700 12px "IBM Plex Sans"; border-radius:50%; width:20px; height:20px; display:grid; place-items:center; }
+  .t-eq { color:#b3752c; } .t-fn { color:#1a73e8; } .t-par { color:#9334e6; } .t-ref { color:#188038; } .t-sep { color:#d93025; } .t-str { color:#a0522d; }
+  .pop { position:absolute; z-index:40; background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.18); padding:14px; width:300px; }
+  .pop .q { font-size:13.5px; font-weight:600; margin:0 0 6px; }
+  .pop .acc { display:flex; gap:8px; justify-content:flex-end; margin-top:10px; }
+  .pop .acc button { border-radius:8px; padding:6px 14px; border:1px solid var(--line); background:#fff; font-size:13px; }
+  .pop .acc button.ok { background:var(--moss); color:#fff; border-color:var(--moss); }
+  .pop .lista { display:flex; flex-direction:column; gap:4px; max-height:300px; overflow:auto; }
+  .pop .lista button { text-align:left; border:1px solid var(--soft); background:#fcfbf8; border-radius:7px; padding:6px 10px; font-size:13.5px; }
+  .pop .lista button:hover { background:var(--soft); }
+  .pop .lista button.usado { color:#9a9483; }
+
+  /* arrastrar */
+  .pool { position:relative; min-height:150px; border:2px dashed var(--line); border-radius:14px; background:#fbfaf6; margin-bottom:16px; }
+  .pool .vacio-txt { position:absolute; inset:0; display:grid; place-items:center; color:var(--mut); font-size:14px; }
+  .dr { touch-action:none; user-select:none; cursor:grab; }
+  .dr.fantasma { position:fixed; z-index:100; pointer-events:none; transform:rotate(-3deg) scale(1.05); box-shadow:0 10px 24px rgba(0,0,0,.25); }
+  .dr.levantado { opacity:.25; }
+  .logo { width:118px; height:96px; background:#fff; border:1px solid #e3dfd2; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; box-shadow:0 2px 6px rgba(0,0,0,.08); }
+  .logo img { max-width:96px; max-height:52px; pointer-events:none; }
+  .logo span { font-size:11.5px; color:#4a5650; }
+  .flota { position:absolute; animation:flota 4s ease-in-out infinite; }
+  @keyframes flota { 0%,100% { transform:translateY(0) rotate(-2deg); } 50% { transform:translateY(-9px) rotate(2deg); } }
+  .sacos { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .saco { position:relative; min-height:230px; background:#e9dcc0; border:2px solid #b89b62; border-radius:28px 28px 70px 70px; padding:46px 14px 18px; display:flex; flex-wrap:wrap; gap:8px; align-content:flex-start; justify-content:center; transition:transform .15s, box-shadow .15s; }
+  .saco:before { content:""; position:absolute; top:-12px; left:50%; transform:translateX(-50%); width:110px; height:22px; background:#cdb27a; border:2px solid #b89b62; border-radius:12px; }
+  .saco .rot { position:absolute; top:14px; left:0; right:0; text-align:center; font-weight:700; font-size:17px; color:#5a4417; letter-spacing:.5px; }
+  .saco.encima, .caja.encima { transform:scale(1.02); box-shadow:0 0 0 4px #f2c879; }
+  .saco .logo { width:96px; height:78px; } .saco .logo img { max-width:78px; max-height:40px; }
+  .cajas { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .caja { min-height:160px; border:2px solid var(--line); border-radius:14px; padding:40px 12px 12px; position:relative; background:#fcfbf8; display:flex; flex-direction:column; gap:8px; transition:transform .15s, box-shadow .15s; }
+  .caja .rot { position:absolute; top:10px; left:14px; font-weight:700; font-size:15px; }
+  .tarjeta { background:#fff; border:1px solid #d9d3c0; border-radius:10px; padding:9px 12px; font-size:14px; line-height:1.35; box-shadow:0 1px 3px rgba(0,0,0,.07); }
+  .pool.tarjetas { display:flex; flex-wrap:wrap; gap:10px; padding:12px; min-height:90px; }
+  .pool.tarjetas .tarjeta { max-width:440px; }
+  .fchip { font:600 14px "IBM Plex Mono", monospace; background:#fff; border:1px solid #c9d4ea; color:#174ea6; border-radius:9px; padding:8px 12px; box-shadow:0 1px 3px rgba(0,0,0,.07); }
+
+  /* periféricos */
+  .peri { display:grid; grid-template-columns:1.3fr auto 1.2fr; gap:10px 14px; align-items:center; }
+  .peri .eq { font-size:14.5px; font-weight:600; }
+  .peri .opts { display:flex; gap:6px; }
+  .op { border:1px solid #c4bea8; background:#fff; border-radius:18px; padding:5px 12px; font-size:13px; white-space:nowrap; }
+  .op.on { background:var(--moss); border-color:var(--moss); color:#fff; }
+  .peri input { padding:6px 9px; font-size:13.5px; }
+
+  /* CV */
+  .cv { border:1px solid var(--line); border-radius:12px; overflow:hidden; max-width:720px; }
+  .cv .fila { display:grid; grid-template-columns:130px 1fr; border-bottom:1px solid var(--soft); cursor:pointer; transition:background .15s; }
+  .cv .fila:last-child { border-bottom:0; }
+  .cv .fila:hover { background:#f8f6f0; }
+  .cv .fila b { padding:8px 12px; background:#f4f2ea; font-size:13px; color:#4a5650; }
+  .cv .fila span { padding:8px 12px; font-size:14.5px; }
+  .cv .fila.mal { background:#fbe1dd; }
+  .cv .fila.mal span { color:#a3261c; text-decoration:line-through; text-decoration-thickness:2px; }
+  .cv .fila.mal b { background:#f6cfc9; color:#a3261c; }
+
+  /* captura interactiva de Sheets */
+  .gsm-marco { width:100%; overflow:hidden; border:1px solid #c7c7c7; border-radius:10px; }
+  .gsm { width:1100px; height:600px; position:relative; transform-origin:0 0; font-family:Arial, Helvetica, sans-serif; background:#fff; color:#202124; }
+  .gsm .top { height:46px; display:flex; align-items:center; padding:0 14px; gap:10px; background:#f9fbfd; }
+  .gsm .lg { width:26px; height:34px; background:#0f9d58; border-radius:3px; position:relative; }
+  .gsm .lg:after { content:""; position:absolute; left:6px; top:11px; width:14px; height:15px; border:2px solid #fff; background:linear-gradient(#fff,#fff) 0 6px/100% 2px no-repeat, linear-gradient(#fff,#fff) 5px 0/2px 100% no-repeat; }
+  .gsm .menus { height:26px; display:flex; gap:16px; padding-left:52px; font-size:13.5px; background:#f9fbfd; margin-top:-6px; }
+  .gsm .tool { height:38px; margin:6px 10px; background:#edf2fa; border-radius:20px; display:flex; align-items:center; gap:18px; padding-left:18px; font-size:13px; color:#444; }
+  .gsm .tool span { display:inline-block; width:16px; height:4px; background:#9aa0a6; border-radius:2px; }
+  .gsm .fbar { height:30px; display:flex; align-items:center; border-top:1px solid #e1e3e1; border-bottom:1px solid #e1e3e1; font-size:13px; }
+  .gsm .nbox { width:96px; height:100%; display:flex; align-items:center; padding-left:10px; border-right:1px solid #e1e3e1; }
+  .gsm .fx { width:40px; text-align:center; color:#80868b; font-style:italic; font-family:Georgia, serif; border-right:1px solid #e1e3e1; height:100%; line-height:30px; }
+  .gsm table { border-collapse:collapse; font-size:13px; table-layout:fixed; }
+  .gsm td, .gsm th { border:1px solid #e1e3e1; height:27px; padding:0 6px; white-space:nowrap; overflow:hidden; }
+  .gsm th { background:#f8f9fa; color:#5f6368; font-weight:normal; text-align:center; font-size:12px; }
+  .gsm tr.h td { font-weight:bold; background:#d9ead3; }
+  .gsm .num { text-align:right; } .gsm .cf { background:#f4c7c3; color:#a50e0e; } .gsm .ctr { text-align:center; }
+  .gsm .frzr { border-bottom:4px solid #bdc1c6 !important; } .gsm .frzc { border-right:4px solid #bdc1c6 !important; }
+  .gsm .sel { outline:2px solid #1a73e8; outline-offset:-2px; position:relative; }
+  .gsm .asa { position:absolute; right:-4px; bottom:-4px; width:8px; height:8px; background:#1a73e8; border:1px solid #fff; }
+  .gsm .tabs { position:absolute; left:0; right:0; bottom:0; height:38px; background:#f9fbfd; border-top:1px solid #e1e3e1; display:flex; align-items:center; padding-left:60px; gap:6px; font-size:13px; }
+  .gsm .tab { padding:7px 16px; border-radius:4px; } .gsm .tab.on { background:#e1e9f7; color:#0b57d0; font-weight:bold; }
+  .gsm .ln { position:absolute; height:3px; background:#d93025; transform-origin:0 50%; z-index:4; }
+  .gsm .mk { position:absolute; width:32px; height:32px; border-radius:50%; background:#d93025; color:#fff; font-weight:bold; font-size:16px; display:grid; place-items:center; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.45); z-index:5; cursor:pointer; padding:0; }
+  .gsm .mk:hover { transform:scale(1.12); }
+  .gsm .mk.lleno { background:#2f7d4a; }
+  .gsm .mk-etq { position:absolute; z-index:6; background:#fff; border:2px solid #2f7d4a; color:#1f5c35; font:600 13px "IBM Plex Sans"; border-radius:8px; padding:2px 8px; white-space:nowrap; pointer-events:none; }
+  .gsm .mk.ejemplo { background:#7c7763; cursor:default; }
+
+  .inicio { text-align:center; padding:20px 10px 6px; }
+  .inicio h2 { font-size:28px; }
+  .inicio ul { text-align:left; max-width:560px; margin:14px auto 20px; line-height:1.7; font-size:15px; color:#3f4b45; }
+  .inicio input { max-width:420px; text-align:center; font-size:17px; }
+  .resumen { font-size:14px; line-height:1.5; }
+  .resumen .q { border-bottom:1px solid var(--soft); padding:9px 0; }
+  .resumen .q b { color:var(--moss); }
+  .resumen pre { white-space:pre-wrap; font:13.5px "IBM Plex Sans", sans-serif; margin:4px 0 0; color:#3f4b45; }
+  .auto { background:#f2f9f4; border:1px solid #b9dcc4; border-radius:12px; padding:12px 16px; margin:14px 0; font-size:14px; }
+  .toast { position:fixed; left:50%; bottom:26px; transform:translateX(-50%); background:#202124; color:#fff; padding:11px 20px; border-radius:8px; font-size:14px; z-index:200; max-width:560px; text-align:center; }
+  .aviso { position:fixed; inset:0; background:rgba(16,35,28,.35); z-index:150; display:grid; place-items:center; }
+  .aviso div { background:#fff; border-radius:14px; padding:22px 24px; max-width:420px; box-shadow:0 10px 30px rgba(0,0,0,.3); }
+  .aviso p { margin:0 0 16px; font-size:15px; line-height:1.5; }
+  .aviso .acc { display:flex; gap:10px; justify-content:flex-end; }
+  .aviso .acc .btn { margin-left:0; }
+  .docente { position:fixed; right:10px; bottom:8px; font-size:11px; color:#b5ae98; background:none; border:0; }
+  /* evaluación: reglas, incidencias, docente */
+  .quien-al { opacity:.85; }
+  .incid-badge { background:#b3362c; color:#fff; border-radius:20px; padding:3px 10px; font-weight:600; }
+  .numq .vale { color:var(--mut); text-transform:none; font-weight:600; letter-spacing:0; }
+  .reglas { text-align:left; max-width:620px; margin:16px auto; background:#fdf3e4; border:1px solid #ecd3a8; border-radius:12px; padding:14px 18px; color:#6b4510; font-size:15px; line-height:1.55; }
+  .reglas ul { margin:8px 0 0; padding-left:20px; max-width:none; color:inherit; }
+  .check { display:flex; gap:10px; align-items:center; justify-content:center; font-size:15px; margin:10px 0 0; cursor:pointer; }
+  .check input { width:18px; height:18px; }
+  .quienes { display:flex; flex-direction:column; gap:10px; align-items:center; margin-top:14px; }
+  .quienes .btn { min-width:320px; }
+  .incid-caja { background:#fdecea; border:1px solid #efc3bf; color:#7d211b; border-radius:12px; padding:12px 16px; margin:14px auto; max-width:640px; font-size:15px; line-height:1.5; }
+  .ok-caja { background:#f2f9f4; border:1px solid #b9dcc4; color:#1f5c35; border-radius:12px; padding:12px 16px; margin:14px auto; max-width:640px; font-size:15px; }
+  .aviso h3 { margin:0 0 10px; font-size:19px; }
+  .aviso .rojo, .rojo { color:#b3362c; font-weight:600; }
+  .cuenta { display:flex; justify-content:center; gap:14px; margin:18px 0; flex-wrap:wrap; }
+  .cuenta div { border:1px solid var(--line); border-radius:12px; padding:12px 20px; min-width:150px; }
+  .cuenta small { display:block; font-size:12.5px; color:var(--mut); }
+  .cuenta b { font:700 30px "IBM Plex Mono", monospace; }
+  .cuenta .menos b { color:#b3362c; } .cuenta .igual { background:#f2f9f4; border-color:#9cc9aa; } .cuenta .igual b { color:#1f5c35; }
+  .escena.ancha { max-width:1180px; }
+  .doc-cab { display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; align-items:flex-end; }
+  .doc-cab h2 { margin:4px 0 6px; font-size:26px; }
+  .doc-cab .ind { max-width:640px; color:#3f4b45; margin:0; }
+  .stats { display:flex; gap:8px; flex-wrap:wrap; }
+  .stats span { background:#fff; border:1px solid var(--line); border-radius:10px; padding:7px 11px; font-size:13px; color:var(--mut); }
+  .stats b { color:var(--moss); font-size:16px; }
+  .doc-tools { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 4px; }
+  .doc-tools .btn, .ficha-acc .btn { padding:8px 16px; font-size:14px; }
+  h3.grupo { margin:22px 0 10px; font-size:17px; }
+  .alumnos { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:8px; }
+  button.alumno { display:flex; align-items:center; gap:10px; text-align:left; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+  button.alumno:hover { border-color:var(--moss); background:#f2f6f3; }
+  button.alumno.sin { opacity:.55; }
+  button.alumno .t { flex:1; min-width:0; } button.alumno .t b { display:block; font-size:14px; } button.alumno .t small { font-size:12px; color:var(--mut); }
+  button.alumno .g { flex:none; font:700 12.5px "IBM Plex Mono", monospace; border-radius:8px; padding:5px 9px; background:#ece8dc; color:var(--mut); }
+  button.alumno .g.cal { background:var(--moss); color:#fff; font-size:15px; } button.alumno .g.ent { background:#b3752c; color:#fff; } button.alumno .g.cur { background:#e6eefc; color:#1a4fb0; }
+  .volver { background:none; border:0; color:var(--moss); font-weight:600; padding:0; margin-bottom:10px; }
+  .ficha-cab { display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; align-items:flex-end; margin-bottom:6px; }
+  .ficha-cab h2 { margin:0; font-size:24px; } .mut { color:var(--mut); font-size:14px; margin:4px 0 0; }
+  .ficha-acc { display:flex; gap:8px; flex-wrap:wrap; }
+  .rq { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin:12px 0; }
+  .rq-cab { display:flex; justify-content:space-between; gap:10px; align-items:baseline; }
+  .rq-pts { font:600 13px "IBM Plex Mono", monospace; color:var(--moss); white-space:nowrap; }
+  .rq-resp { white-space:pre-wrap; font:14px "IBM Plex Sans", sans-serif; background:#f8f7f2; border-radius:10px; padding:10px 12px; margin:10px 0; color:#22302a; }
+  .rq-nota { font-size:13.5px; color:#7d211b; background:#fdecea; border-radius:8px; padding:7px 10px; margin-bottom:8px; }
+  .items { display:grid; gap:6px; }
+  .item { display:flex; align-items:center; gap:10px; border:1px solid var(--soft); border-radius:10px; padding:7px 10px; transition:background .15s; }
+  .item.si { background:#eaf5ee; border-color:#9cc9aa; } .item.no { background:#fdf0ee; border-color:#efc3bf; }
+  .it-t { flex:1; min-width:0; font-size:14px; } .it-t small { display:block; color:var(--mut); font-size:12.5px; margin-top:2px; }
+  .it-p { font:600 13px "IBM Plex Mono", monospace; color:var(--mut); }
+  .sug { font-size:11.5px; border-radius:6px; padding:2px 6px; } .sug.s-si { background:#eaf5ee; color:#1f5c35; } .sug.s-no { background:#fdf0ee; color:#7d211b; }
+  .item button { width:40px; height:34px; border-radius:8px; border:1px solid var(--line); background:#fff; font-weight:700; font-size:17px; }
+  .item button:disabled { opacity:.4; cursor:not-allowed; }
+  .item.si .mk-si { background:#2f7d4a; color:#fff; border-color:#2f7d4a; } .item.no .mk-no { background:#b3362c; color:#fff; border-color:#b3362c; }
+  .barra-nota { position:sticky; bottom:0; display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:#10231c; color:#fff; border-radius:14px 14px 0 0; padding:12px 18px; margin-top:16px; box-shadow:0 -6px 20px rgba(16,35,28,.2); }
+  .bn-cuenta { display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; font-size:14px; }
+  .bn-cuenta b { font:700 20px "IBM Plex Mono", monospace; } .bn-cuenta .menos b { color:#f19d94; } .bn-cuenta .igual b { color:#f2c879; font-size:24px; } .bn-cuenta .falta { color:#f2c879; font-size:13px; }
+  .barra-nota .btn { background:#f2c879; color:#10231c; } .barra-nota .btn:disabled { opacity:.5; }
+</style>
+</head>
+<body>
+<header><h1>Evaluación continua final · Herramientas Informáticas</h1><div class="prog"><span class="quien-al" id="quien-al"></span><span class="incid-badge" id="incid" hidden></span><span id="prog-txt"></span><div class="barra"><i id="prog-bar" style="width:0"></i></div></div></header>
+<div class="escena" id="escena"></div>
+
+<script>
+const LOGOS = {}; ["chrome","google","firefox","bingw","opera","yahoo","samsung","ecosia","ddg","edge","ask","brave","qwant","vivaldi","yandex","tor"].forEach(k => LOGOS[k] = "recursos/logos/" + k + ".png");
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+let toastT;
+function toast(m) { document.querySelectorAll(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 3500); }
+
+/* ---------- estado ---------- */
+let S = { i: -1, r: {}, inc: 0 };
+const R = id => S.r[id] || (S.r[id] = {});
+
+/* ---------- utilidades de interacción ---------- */
+function cerrarPop() { document.querySelectorAll(".pop").forEach(p => p.remove()); }
+document.addEventListener("mousedown", e => { if (!e.target.closest(".pop, .tok, .mk")) cerrarPop(); });
+function popCampos(ancla, campos, valores, alGuardar) {
+  cerrarPop();
+  const p = document.createElement("div"); p.className = "pop";
+  p.innerHTML = campos.map((c, i) => `<div class="q">${esc(c)}</div><input class="t" data-i="${i}" value="${esc(valores[i] || "")}">`).join('<div style="height:8px"></div>') +
+    `<div class="acc"><button class="no">Cancelar</button><button class="ok">Guardar</button></div>`;
+  document.body.appendChild(p); ubicar(p, ancla);
+  const ok = () => { alGuardar([...p.querySelectorAll("input")].map(i => i.value.trim())); cerrarPop(); };
+  p.querySelector(".ok").onclick = ok; p.querySelector(".no").onclick = cerrarPop;
+  p.querySelectorAll("input").forEach((inp, i, all) => inp.onkeydown = e => { if (e.key === "Enter") { if (i < all.length - 1) all[i + 1].focus(); else ok(); } if (e.key === "Escape") cerrarPop(); });
+  setTimeout(() => p.querySelector("input").focus(), 0);
+}
+function popLista(ancla, titulo, opciones, usadas, alElegir) {
+  cerrarPop();
+  const p = document.createElement("div"); p.className = "pop";
+  p.innerHTML = `<div class="q">${esc(titulo)}</div><div class="lista">${opciones.map((o, i) => `<button data-i="${i}" class="${usadas.includes(o) ? "usado" : ""}">${esc(o)}</button>`).join("")}</div><div class="acc"><button class="no">Quitar respuesta</button></div>`;
+  document.body.appendChild(p); ubicar(p, ancla);
+  p.querySelectorAll(".lista button").forEach(b => b.onclick = () => { alElegir(opciones[+b.dataset.i]); cerrarPop(); });
+  p.querySelector(".no").onclick = () => { alElegir(""); cerrarPop(); };
+}
+function ubicar(p, ancla) {
+  const r = ancla.getBoundingClientRect();
+  let x = r.left + window.scrollX + r.width / 2 - p.offsetWidth / 2;
+  x = Math.max(10, Math.min(x, window.scrollX + document.documentElement.clientWidth - p.offsetWidth - 10));
+  p.style.left = x + "px"; p.style.top = (r.bottom + window.scrollY + 8) + "px";
+}
+/* arrastrar y soltar (ratón y pantalla táctil) */
+function arrastrable(el, alSoltar) {
+  el.classList.add("dr");
+  el.addEventListener("pointerdown", e => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const r = el.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    const g = el.cloneNode(true); g.classList.add("fantasma"); g.classList.remove("flota");
+    g.style.width = r.width + "px"; g.style.left = r.left + "px"; g.style.top = r.top + "px"; g.style.margin = 0;
+    document.body.appendChild(g); el.classList.add("levantado");
+    let encima = null;
+    const mover = ev => {
+      g.style.left = (ev.clientX - dx) + "px"; g.style.top = (ev.clientY - dy) + "px";
+      const z = document.elementFromPoint(ev.clientX, ev.clientY); const zona = z && z.closest("[data-zona]");
+      if (encima && encima !== zona) encima.classList.remove("encima");
+      if (zona) zona.classList.add("encima"); encima = zona;
+    };
+    const soltar = ev => {
+      document.removeEventListener("pointermove", mover); document.removeEventListener("pointerup", soltar);
+      g.remove(); el.classList.remove("levantado"); if (encima) encima.classList.remove("encima");
+      const z = document.elementFromPoint(ev.clientX, ev.clientY); const zona = z && z.closest("[data-zona]");
+      if (zona) alSoltar(zona.dataset.zona);
+    };
+    document.addEventListener("pointermove", mover); document.addEventListener("pointerup", soltar);
+  });
+}
+const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973; return h; };
+function tablaHoja(cols, filas, desde) {
+  // cols: letras; filas: arrays de celdas {v, h, n, html}
+  let h = `<table class="hoja"><tr><th></th>${cols.map(c => `<th>${c}</th>`).join("")}</tr>`;
+  filas.forEach((f, i) => { h += `<tr><th>${(desde || 1) + i}</th>${f.map(c => { if (c === null || c === undefined) c = ""; if (typeof c !== "object") c = { v: c }; return `<td class="${c.h ? "h" : ""} ${c.n ? "n" : ""}">${c.html || esc(c.v)}</td>`; }).join("")}</tr>`; });
+  return h + "</table>";
+}
+function campoTexto(id, k, etiqueta, opts) {
+  opts = opts || {};
+  const v = R(id)[k] || "";
+  const ctl = opts.linea ? `<input class="t ${opts.mono ? "mono" : ""}" data-id="${id}" data-k="${k}" value="${esc(v)}" placeholder="${esc(opts.ph || "")}" spellcheck="false">`
+                         : `<textarea rows="${opts.filas || 3}" class="${opts.mono ? "mono" : ""}" data-id="${id}" data-k="${k}" placeholder="${esc(opts.ph || "")}">${esc(v)}</textarea>`;
+  return (etiqueta ? `<label class="lbl">${etiqueta}</label>` : "") + ctl;
+}
+function enlazarCampos(raiz) {
+  raiz.querySelectorAll("[data-k]").forEach(el => el.addEventListener("input", () => { R(el.dataset.id)[el.dataset.k] = el.value; guardar(); }));
+}
+
+/* ---------- datos ---------- */
+const PAC = [
+  ["Ana Torres", "38.4", "Observación", true, "Alto"], ["Luis Ramos", "36.8", "Estable", false, "Bajo"],
+  ["María Quispe", "37.1", "Estable", false, "Medio"], ["Jorge Díaz", "39.1", "Crítico", true, "Alto"],
+  ["Rosa Huamán", "37.2", "Estable", false, "Bajo"], ["Pedro Salas", "38.0", "Observación", true, "Medio"],
+  ["Carla Ríos", "36.5", "Estable", false, "Bajo"], ["Diego Flores", "37.9", "Observación", false, "Alto"]
+];
+const chipEstado = e => `<span class="chip ${e === "Estable" ? "c-e" : e === "Crítico" ? "c-c" : "c-o"}">${e}</span>`;
+
+/* ---------- componente: fórmula con partes para nombrar ---------- */
+function formulaPartes(id, clave, tokens, campos, numerar) {
+  const r = R(id); const d = r[clave] || (r[clave] = {});
+  const cls = t => t === "=" ? "t-eq" : /^[A-Z.]+\($/.test(t) || /^[A-ZÁÉÍÓÚ.]+$/.test(t) && !/\d/.test(t) ? "t-fn" : t === "(" || t === ")" || t.endsWith("(") ? "t-par" : t === "," ? "t-sep" : t[0] === '"' ? "t-str" : "t-ref";
+  let n = 0;
+  return `<div class="formula" data-f="${clave}">${tokens.map((t, i) => {
+    const sel = Array.isArray(t) ? t[1] : true; const txt = Array.isArray(t) ? t[0] : t;
+    if (!sel) return `<span class="tok ${cls(txt)}" style="cursor:default">${esc(txt)}</span>`;
+    n++;
+    const v = d[i] || []; const lleno = v.some(Boolean);
+    return `<span class="tok ${cls(txt)} ${lleno ? "lleno" : ""}" data-i="${i}">${numerar ? `<span class="badge">${n}</span>` : ""}${esc(txt)}${lleno ? `<span class="etq">${esc(v.filter(Boolean).join(" · "))}</span>` : ""}</span>`;
+  }).join("")}</div>`;
+}
+function enlazarPartes(raiz, id, campos, rehacer) {
+  raiz.querySelectorAll(".formula").forEach(fd => fd.querySelectorAll(".tok[data-i]").forEach(tk => tk.onclick = () => {
+    const d = R(id)[fd.dataset.f], i = tk.dataset.i;
+    popCampos(tk, campos, d[i] || [], vals => { d[i] = vals; guardar(); rehacer(); });
+  }));
+}
+
+/* ============================================================
+   DIAPOSITIVAS
+   ============================================================ */
+const D = [];
+
+/* 1. partes de funciones */
+D.push({ id: "q1", t: "Señala las partes de las funciones",
+  ind: "Haz clic en cada parte de la función y escribe su nombre. Se abrirá un cuadrito para que lo escribas.",
+  html() {
+    return formulaPartes("q1", "max", ["=", "MAX", "(", "C2", ",", "C5", ",", "C7", ")"]) +
+           formulaPartes("q1", "prom", ["=", "PROMEDIO", "(", "B2:B4", ",", "B6:B7", ")"]);
+  },
+  enlazar(el, re) { enlazarPartes(el, "q1", ["¿Cómo se llama esta parte?"], re); },
+  vacio: () => !Object.values(R("q1")).some(o => Object.values(o).some(v => v.some(Boolean))),
+  resumen() {
+    const tx = (k, toks) => toks.map((t, i) => { const v = (R("q1")[k] || {})[i]; return v && v[0] ? `  ${t} → ${v[0]}` : null; }).filter(Boolean).join("\n") || "  (sin responder)";
+    return "=MAX(C2,C5,C7)\n" + tx("max", ["=", "MAX", "(", "C2", ",", "C5", ",", "C7", ")"]) + "\n=PROMEDIO(B2:B4,B6:B7)\n" + tx("prom", ["=", "PROMEDIO", "(", "B2:B4", ",", "B6:B7", ")"]);
+  } });
+
+/* 2. periféricos */
+const PERI = ["Pantalla táctil del monitor de signos vitales", "Lector de huella digital del control de asistencia", "Proyector del aula de capacitación", "Auriculares con micrófono para la teleconsulta", "Micrófono para el informe del turno", "Lector de código de barras de los medicamentos"];
+const PERI_OK = ["Entrada y salida", "Entrada", "Salida", "Entrada y salida", "Entrada", "Entrada"];
+D.push({ id: "q2", t: "Periféricos del hospital",
+  ind: "Elige qué tipo de periférico es cada equipo y escribe por qué.",
+  html() {
+    const r = R("q2");
+    return `<div class="peri">${PERI.map((p, i) => `<div class="eq">${esc(p)}</div><div class="opts">${["Entrada", "Salida", "Entrada y salida"].map(o => `<button class="op ${r["t" + i] === o ? "on" : ""}" data-i="${i}" data-o="${o}">${o}</button>`).join("")}</div>
+      <input class="t" data-id="q2" data-k="p${i}" value="${esc(r["p" + i] || "")}" placeholder="¿Por qué?">`).join("")}</div>`;
+  },
+  enlazar(el, re) { el.querySelectorAll(".op").forEach(b => b.onclick = () => { R("q2")["t" + b.dataset.i] = b.dataset.o; guardar(); re(); }); },
+  vacio: () => !PERI.some((_, i) => R("q2")["t" + i]),
+  auto: () => ({ ok: PERI_OK.filter((o, i) => R("q2")["t" + i] === o).length, de: 6 }),
+  resumen: () => PERI.map((p, i) => `${p}: ${R("q2")["t" + i] || "—"} · ${R("q2")["p" + i] || "—"}`).join("\n") });
+
+/* 3. RAM o disco */
+const MEM = [
+  ["a", "Estabas llenando la hoja de enfermería en Docs y se fue la luz antes de guardar. Lo que no se guardó estaba en la…", "ram"],
+  ["b", "Las fotos de los carnés de vacunación que descargaste ayer siguen ahí aunque apagaste la computadora. Están en el…", "disco"],
+  ["c", "La computadora del tópico se pone lenta cuando abres muchas pestañas y programas a la vez. Le falta más…", "ram"],
+  ["d", "Ya no puedes instalar el programa de citas porque aparece «espacio insuficiente». Está lleno el…", "disco"],
+  ["e", "Memoria temporal que trabaja solo mientras la computadora está prendida.", "ram"]
+];
+D.push({ id: "q3", t: "¿RAM o disco?",
+  ind: "Arrastra cada situación a la caja que corresponde.",
+  html() {
+    const r = R("q3"); const card = m => `<div class="tarjeta" data-c="${m[0]}"><b>${m[0]})</b> ${esc(m[1])}</div>`;
+    const sueltas = MEM.filter(m => !r[m[0]]);
+    return `<div class="pool tarjetas" data-zona="pool">${sueltas.map(card).join("") || '<span style="color:var(--mut);font-size:14px;margin:auto">Ya ubicaste todas. Puedes moverlas si cambias de opinión.</span>'}</div>
+      <div class="cajas"><div class="caja" data-zona="ram"><span class="rot">Memoria RAM</span>${MEM.filter(m => r[m[0]] === "ram").map(card).join("")}</div>
+      <div class="caja" data-zona="disco"><span class="rot">Disco (SSD)</span>${MEM.filter(m => r[m[0]] === "disco").map(card).join("")}</div></div>`;
+  },
+  enlazar(el, re) { el.querySelectorAll(".tarjeta[data-c]").forEach(c => arrastrable(c, z => { R("q3")[c.dataset.c] = z === "pool" ? "" : z; guardar(); re(); })); },
+  vacio: () => !MEM.some(m => R("q3")[m[0]]),
+  auto: () => ({ ok: MEM.filter(m => R("q3")[m[0]] === m[2]).length, de: 5 }),
+  resumen: () => MEM.map(m => `${m[0]}) ${R("q3")[m[0]] === "ram" ? "RAM" : R("q3")[m[0]] === "disco" ? "Disco" : "—"}`).join("   ") });
+
+/* 4. buscador vs navegador */
+D.push({ id: "q4", t: "¿Cuál es la diferencia entre buscador y navegador?",
+  ind: "Explícalo con tus palabras.",
+  html: () => campoTexto("q4", "r", "", { filas: 6, ph: "Escribe tu respuesta aquí…" }),
+  vacio: () => !(R("q4").r || "").trim(), resumen: () => R("q4").r || "—" });
+
+/* 5. logos en sacos */
+const LG = [["chrome", "Chrome", "nav"], ["google", "Google", "bus"], ["firefox", "Firefox", "nav"], ["bingw", "Bing", "bus"], ["opera", "Opera", "nav"], ["yahoo", "Yahoo", "bus"], ["samsung", "Samsung Internet", "nav"], ["ecosia", "Ecosia", "bus"],
+            ["ddg", "DuckDuckGo", "bus"], ["edge", "Microsoft Edge", "nav"], ["ask", "Ask", "bus"], ["brave", "Brave", "nav"], ["qwant", "Qwant", "bus"], ["vivaldi", "Vivaldi", "nav"], ["yandex", "Yandex", "bus"], ["tor", "Tor", "nav"]];
+D.push({ id: "q5", t: "¿Buscador o navegador?",
+  ind: "Agarra cada logo y suéltalo en el saco que corresponde. Si te equivocas, puedes sacarlo y moverlo al otro saco.",
+  html() {
+    const r = R("q5");
+    const logo = (l, flota, i) => `<div class="logo ${flota ? "flota" : ""}" data-l="${l[0]}" ${flota ? `style="left:${(i % 8) * 12 + 1 + (hash(l[0]) % 3)}%;top:${Math.floor(i / 8) * 118 + 12 + hash(l[1]) % 18}px;animation-delay:-${hash(l[0]) % 40 / 10}s"` : ""}><img src="${LOGOS[l[0]]}" alt=""><span>${esc(l[1])}</span></div>`;
+    const sueltos = LG.filter(l => !r[l[0]]);
+    return `<div class="pool" data-zona="pool" style="height:260px">${sueltos.map((l, i) => logo(l, true, i)).join("")}${sueltos.length ? "" : '<div class="vacio-txt">¡Listo! Ya guardaste todos los logos.</div>'}</div>
+      <div class="sacos"><div class="saco" data-zona="nav"><span class="rot">NAVEGADORES</span>${LG.filter(l => r[l[0]] === "nav").map(l => logo(l)).join("")}</div>
+      <div class="saco" data-zona="bus"><span class="rot">BUSCADORES</span>${LG.filter(l => r[l[0]] === "bus").map(l => logo(l)).join("")}</div></div>`;
+  },
+  enlazar(el, re) { el.querySelectorAll(".logo").forEach(c => arrastrable(c, z => { R("q5")[c.dataset.l] = z === "pool" ? "" : z; guardar(); re(); })); },
+  vacio: () => !LG.some(l => R("q5")[l[0]]),
+  auto: () => ({ ok: LG.filter(l => R("q5")[l[0]] === l[2]).length, de: 16 }),
+  resumen: () => "Navegadores: " + (LG.filter(l => R("q5")[l[0]] === "nav").map(l => l[1]).join(", ") || "—") + "\nBuscadores: " + (LG.filter(l => R("q5")[l[0]] === "bus").map(l => l[1]).join(", ") || "—") });
+
+/* 6. CV */
+const CV = [["Foto", "Selfie en la playa con filtro de orejitas", 1], ["Nombre", "Kiara Lucía Mendoza Ríos", 0], ["Correo", "kiara_bebita_2006@hotmail.com", 1], ["Contacto", "Celular 9XX XXX XXX · DNI 7XXXXXXX", 0],
+  ["Datos", "Religión: católica · Signo: Leo · Peso: 52 kg", 1], ["Perfil", "«Necesito trabajar urgente porque tengo que pagar mis estudios.»", 1], ["Formación", "Técnica en Enfermería – IES Arzobispo Loayza (en curso)", 0],
+  ["Curso", "Primeros Auxilios y RCP – Cruz Roja Peruana, 40 h", 0], ["Curso", "Taller de Numerología", 1], ["Prácticas", "Centro de Salud Vista Alegre (2026)", 0], ["Experiencia", "Mixóloga", 1],
+  ["Referencia", "Lic. Rosa Paredes, jefa de prácticas", 0], ["Referencia", "Carmen Ríos, mi tía", 1]];
+D.push({ id: "q6", t: "¿Qué no debería ir en el CV?",
+  ind: "Haz clic en los <b>7 datos</b> que no deberían ir en un CV, según lo trabajado en clase. Se pintarán de rojo. Haz clic otra vez para desmarcar.",
+  html() { const r = R("q6"); const n = CV.filter((_, i) => r[i]).length; return `<div class="cv">${CV.map((c, i) => `<div class="fila ${r[i] ? "mal" : ""}" data-i="${i}"><b>${c[0]}</b><span>${esc(c[1])}</span></div>`).join("")}</div><p style="font-size:14px;color:var(--mut);margin:10px 0 0">Marcaste <b>${n}</b> de 7.</p>`; },
+  enlazar(el, re) { el.querySelectorAll(".fila").forEach(f => f.onclick = () => { const r = R("q6"); r[f.dataset.i] = !r[f.dataset.i]; guardar(); re(); }); },
+  vacio: () => !CV.some((_, i) => R("q6")[i]),
+  auto: () => { const r = R("q6"); const mal = CV.filter((c, i) => r[i] && !c[2]).length; return { ok: CV.filter((c, i) => r[i] && c[2]).length, de: 7, extra: mal ? " (además marcó " + mal + " que sí van en el CV)" : "" }; },
+  resumen: () => "Marcó: " + (CV.filter((_, i) => R("q6")[i]).map(c => c[1]).join(" | ") || "—") });
+
+/* 7. cómo se lee */
+const LEE = [['=SI(B2>=38,"Fiebre","Normal")', "B2 tiene la temperatura."], ['=SI(E2="Alto","Usar barandas","Vigilar")', "E2 tiene el riesgo de caída."], ['=SI(F2<>"Pendiente","Listo","Pendiente")', "F2 tiene el estado de la tarea."]];
+D.push({ id: "q7", t: "¿Cómo se lee?",
+  ind: "Escribe debajo de cada función cómo la leerías en voz alta.",
+  html: () => LEE.map((l, i) => `<label class="lbl">${"abc"[i]}) <code style="font-size:15px">${esc(l[0])}</code> <span style="font-weight:400;color:var(--mut);font-size:13px">${l[1]}</span></label>` + campoTexto("q7", "r" + i, "", { filas: 2, ph: "Si…" })).join(""),
+  vacio: () => !LEE.some((_, i) => (R("q7")["r" + i] || "").trim()), resumen: () => LEE.map((l, i) => `${"abc"[i]}) ${R("q7")["r" + i] || "—"}`).join("\n") });
+
+/* 8. al revés */
+const REV = ["«Si la saturación de oxígeno en la celda C2 es menor a 90, muestra \"Oxígeno\"; de lo contrario, muestra \"Ok\".»", "«Si el grupo sanguíneo en la celda D2 es igual a O+, entonces escribe \"Donante\"; de lo contrario, escribe \"Revisar\".»"];
+D.push({ id: "q8", t: "Ahora al revés",
+  ind: "Lee la indicación de la jefa de enfermeras y escribe la fórmula con la función SI que cumpla con lo que pide.",
+  html: () => REV.map((t, i) => campoTexto("q8", "r" + i, `${"ab"[i]}) ${esc(t)}`, { linea: 1, mono: 1, ph: "=SI(…" })).join(""),
+  vacio: () => !REV.some((_, i) => (R("q8")["r" + i] || "").trim()), resumen: () => REV.map((_, i) => `${"ab"[i]}) ${R("q8")["r" + i] || "—"}`).join("\n") });
+
+/* 9. partes de SI */
+const SI_T = [["=", 0], ["SI(", 0], ["B2>=38", 1], [",", 0], ['"Fiebre"', 1], [",", 0], ['"Normal"', 1], [")", 0]];
+D.push({ id: "q9", t: "Las partes de la función SI",
+  ind: "Haz clic en cada parte numerada. Escribe el <b>nombre del argumento</b> y <b>qué hace</b>.",
+  html: () => formulaPartes("q9", "si", SI_T, null, true),
+  enlazar(el, re) { enlazarPartes(el, "q9", ["Nombre del argumento", "¿Qué hace?"], re); },
+  vacio: () => !Object.values((R("q9").si || {})).some(v => v.some(Boolean)),
+  resumen: () => [2, 4, 6].map((i, n) => { const v = (R("q9").si || {})[i] || []; return `${n + 1} (${SI_T[i][0]}): ${v[0] || "—"} · ${v[1] || "—"}`; }).join("\n") });
+
+/* 10. signo igual */
+D.push({ id: "q10", t: "La importancia del signo igual (=)",
+  ind: "¿Por qué toda fórmula debe empezar con <code>=</code>? ¿Qué pasaría si en una celda escribes <code>SI(B2>=38,\"Fiebre\",\"Normal\")</code> sin el signo igual?",
+  html: () => campoTexto("q10", "r", "", { filas: 6, ph: "Escribe tu respuesta aquí…" }),
+  vacio: () => !(R("q10").r || "").trim(), resumen: () => R("q10").r || "—" });
+
+/* 11. captura interactiva */
+const BANCO = ["casilla de verificación", "pestaña de hoja", "barra de fórmulas", "fila inmovilizada (bloqueada)", "formato condicional", "posición de celda", "menú desplegable", "controlador de relleno (cuadrito azul)", "columna inmovilizada (bloqueada)", "columna"];
+const MK = [[1, 66, 104, 32, 127], [2, 262, 104, 200, 127], [3, 450, 160, 402, 160], [4, 955, 232, 880, 203], [5, 130, 470, 204, 440], [6, 452, 241, 399, 241], [7, 556, 215, 532, 215], [8, 238, 322, 262, 302], [9, 238, 268, 311, 254], [10, 123, 543, 123, 568]];
+const MK_OK = { 1: "posición de celda", 2: "barra de fórmulas", 3: "columna", 4: "fila inmovilizada (bloqueada)", 5: "columna inmovilizada (bloqueada)", 6: "menú desplegable", 7: "casilla de verificación", 8: "formato condicional", 9: "controlador de relleno (cuadrito azul)", 10: "pestaña de hoja" };
+function gsMock() {
+  const fil = PAC.map((p, i) => `<tr><th>${i + 2}</th><td class="frzc">${p[0]}</td><td class="num ${+p[1] >= 38 ? "cf" : ""} ${i === 1 ? "sel" : ""}">${p[1]}${i === 1 ? '<div class="asa"></div>' : ""}</td><td>${chipEstado(p[2])}</td><td class="ctr"><span class="cb ${p[3] ? "on" : ""}"></span></td><td>${p[4]}</td><td>${+p[1] >= 38 ? "Fiebre" : "Normal"}</td><td></td></tr>`).join("");
+  const vac = [10, 11, 12, 13].map(n => `<tr><th>${n}</th><td class="frzc"></td>${"<td></td>".repeat(6)}</tr>`).join("");
+  return `<div class="gsm"><div class="top"><div class="lg"></div><div style="font-size:17px">Control de pacientes - Piso 3</div></div>
+    <div class="menus"><span>Archivo</span><span>Editar</span><span>Ver</span><span>Insertar</span><span>Formato</span><span>Datos</span><span>Herramientas</span><span>Extensiones</span><span>Ayuda</span></div>
+    <div class="tool"><span></span><span></span><span></span><span></span><b>100%</b><span></span><span></span><b>B</b><i>I</i><span></span><span></span><span></span></div>
+    <div class="fbar"><div class="nbox">B3</div><div class="fx">fx</div><div style="padding-left:10px">36.8</div></div>
+    <table><tr><th style="width:46px"></th><th style="width:160px">A</th><th style="width:110px">B</th><th style="width:150px">C</th><th style="width:110px">D</th><th style="width:110px">E</th><th style="width:110px">F</th><th style="width:110px">G</th></tr>
+    <tr class="h"><th>1</th><td class="frzr frzc">Paciente</td><td class="frzr">Temperatura</td><td class="frzr">Estado</td><td class="frzr">¿Medicado?</td><td class="frzr">Riesgo</td><td class="frzr">Fiebre</td><td class="frzr"></td></tr>${fil}${vac}</table>
+    <div class="tabs"><b style="font-size:18px;color:#5f6368">+</b><span class="tab on">Pacientes</span><span class="tab">Turnos</span></div>
+    ${MK.map(([n, x, y, tx, ty]) => { const dx = tx - x, dy = ty - y; return `<div class="ln" style="left:${x}px;top:${y - 1.5}px;width:${Math.hypot(dx, dy)}px;transform:rotate(${Math.atan2(dy, dx)}rad)"></div>`; }).join("")}
+    <div id="mks"></div></div>`;
+}
+D.push({ id: "q11", t: "Las partes de Google Sheets",
+  ind: "Haz clic en cada número rojo y elige su nombre de la lista. El número 9 ya está resuelto como ejemplo.",
+  html: () => `<div class="gsm-marco" id="gsm-marco">${gsMock()}</div>`,
+  enlazar(el, re) {
+    const marco = el.querySelector("#gsm-marco"), gs = marco.querySelector(".gsm");
+    const escala = () => { const k = marco.clientWidth / 1100; gs.style.transform = `scale(${k})`; marco.style.height = (600 * k) + "px"; };
+    escala(); window.onresize = escala;
+    const r = R("q11"), box = gs.querySelector("#mks");
+    box.innerHTML = MK.map(([n, x, y]) => {
+      const v = n === 9 ? MK_OK[9] : r[n];
+      const lado = x > 800 ? "right" : "left";
+      return `<button class="mk ${v ? "lleno" : ""} ${n === 9 ? "ejemplo" : ""}" data-n="${n}" style="left:${x - 16}px;top:${y - 16}px">${n}</button>` +
+        (v ? `<div class="mk-etq" style="${lado === "left" ? `left:${x + 20}px` : `right:${1100 - x + 20}px`};top:${y - 12}px">${esc(v)}</div>` : "");
+    }).join("");
+    box.querySelectorAll(".mk").forEach(b => b.onclick = () => {
+      const n = +b.dataset.n; if (n === 9) return toast("El 9 es el ejemplo: ya está resuelto.");
+      const usadas = Object.values(r);
+      popLista(b, "Parte número " + n, BANCO.filter(o => o !== MK_OK[9]), usadas, v => { r[n] = v; guardar(); re(); });
+    });
+  },
+  vacio: () => !Object.values(R("q11")).some(Boolean),
+  auto: () => ({ ok: MK.filter(([n]) => n !== 9 && R("q11")[n] === MK_OK[n]).length, de: 9 }),
+  resumen: () => MK.filter(([n]) => n !== 9).map(([n]) => `${n}: ${R("q11")[n] || "—"}`).join("   ") });
+
+/* 12. CONTAR y CONTARA */
+const T12 = [["38.4"], ["36.8"], ["pendiente"], ["39.1"], [""], ["37.2"]];
+D.push({ id: "q12", t: "CONTAR y CONTARA",
+  ind: "La columna B registra las temperaturas de los pacientes en el turno noche. Escribe el resultado de cada fórmula y explica por qué.",
+  html: () => `<div class="dos"><div>${tablaHoja(["B"], [[{ v: "Temperatura", h: 1 }], ...T12.map(f => [{ v: f[0], n: /^\d/.test(f[0]) }])])}</div><div>
+     ${campoTexto("q12", "a", "<code>=CONTAR(B2:B7)</code> da como resultado:", { linea: 1, ph: "Número" })}${campoTexto("q12", "ap", "¿Por qué?", { filas: 2 })}
+     ${campoTexto("q12", "b", "<code>=CONTARA(B2:B7)</code> da como resultado:", { linea: 1, ph: "Número" })}${campoTexto("q12", "bp", "¿Por qué?", { filas: 2 })}</div></div>`,
+  vacio: () => !["a", "b"].some(k => (R("q12")[k] || "").trim()),
+  auto: () => ({ ok: (R("q12").a || "").trim() === "4" ? 1 + ((R("q12").b || "").trim() === "5") : +((R("q12").b || "").trim() === "5"), de: 2 }),
+  resumen: () => `CONTAR: ${R("q12").a || "—"} · ${R("q12").ap || "—"}\nCONTARA: ${R("q12").b || "—"} · ${R("q12").bp || "—"}` });
+
+/* 13. CONTAR.SI */
+D.push({ id: "q13", t: "Contar a los pacientes estables",
+  ind: "Escribe la fórmula que cuenta cuántos pacientes están «Estable» en la columna C, y su resultado.",
+  html: () => `<div class="dos"><div>${tablaHoja(["A", "C"], [[{ v: "Paciente", h: 1 }, { v: "Estado", h: 1 }], ...PAC.map(p => [p[0], { html: chipEstado(p[2]) }])])}</div><div>
+     ${campoTexto("q13", "f", "Fórmula:", { linea: 1, mono: 1, ph: "=" })}${campoTexto("q13", "r", "Resultado:", { linea: 1 })}</div></div>`,
+  vacio: () => !(R("q13").f || "").trim(),
+  auto: () => ({ ok: +((R("q13").r || "").trim() === "4"), de: 1 }),
+  resumen: () => `${R("q13").f || "—"} → ${R("q13").r || "—"}` });
+
+/* 14. definición: filtrar datos iguales */
+const OP14 = ["SORT", "UNIQUE", "SPLIT", "AVERAGE"];
+D.push({ id: "q14", t: "¿Qué función es?",
+  ind: "Lee la definición y elige la función que corresponde.",
+  html() {
+    const r = R("q14");
+    return `<div class="tarjeta" style="font-size:18px;line-height:1.5;padding:18px 22px;max-width:760px;margin-bottom:20px">Es la función encargada de <b>filtrar</b> los datos iguales: de una lista con datos repetidos, deja cada dato <b>una sola vez</b>.</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">${OP14.map(o => `<button class="op ${r.r === o ? "on" : ""}" data-o="${o}" style="font:600 18px 'IBM Plex Mono', monospace;padding:12px 26px;border-radius:12px">${o}</button>`).join("")}</div>`;
+  },
+  enlazar(el, re) { el.querySelectorAll(".op").forEach(b => b.onclick = () => { R("q14").r = b.dataset.o; guardar(); re(); }); },
+  vacio: () => !R("q14").r,
+  auto: () => ({ ok: +(R("q14").r === "UNIQUE"), de: 1 }),
+  resumen: () => R("q14").r || "—" });
+
+/* 15. SPLIT con separadores distintos */
+const SEP = [["120/80", "/"], ["Ana-Torres", "-"], ["O+;A+;B+", ";"], ["Lima|Callao|Ica", "|"], ["Rosa Huamán", "espacio"]];
+D.push({ id: "q15", t: "Cada dato con su propio separador",
+  ind: "Cada fila tiene datos separados por un símbolo distinto. Escribe en la columna B la fórmula que separa los datos de su fila en varias celdas.",
+  html: () => `<table class="hoja" style="width:100%"><tr><th></th><th style="width:34%">A</th><th>B (tu fórmula)</th></tr><tr><th>1</th><td class="h">Dato</td><td class="h">Fórmula para separarlo</td></tr>
+    ${SEP.map((s, i) => `<tr><th>${i + 2}</th><td style="font-size:15px">${esc(s[0])}</td><td style="padding:3px"><input class="t mono" style="padding:5px 8px" data-id="q15" data-k="r${i}" value="${esc(R("q15")["r" + i] || "")}" placeholder="=" spellcheck="false"></td></tr>`).join("")}</table>`,
+  vacio: () => !SEP.some((_, i) => (R("q15")["r" + i] || "").trim()),
+  resumen: () => SEP.map((s, i) => `A${i + 2} ${s[0]} → ${R("q15")["r" + i] || "—"}`).join("\n") });
+
+/* 16. cambiar la orientación */
+D.push({ id: "q16", t: "Cambiar la orientación de los datos",
+  ind: "Los turnos están escritos en una fila, de A1 a E1. La jefa los quiere en una columna.",
+  html: () => tablaHoja(["A", "B", "C", "D", "E"], [["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"].map(v => ({ v, h: 1 }))]) +
+    campoTexto("q16", "a", "a) ¿Qué harías tú para cambiar la orientación de los datos? Escribe el paso a paso.", { filas: 4, ph: "1. …" }) +
+    campoTexto("q16", "b", "b) Da un ejemplo de cuándo te serviría cambiar la orientación de los datos en tu trabajo.", { filas: 2 }),
+  vacio: () => !["a", "b"].some(k => (R("q16")[k] || "").trim()), resumen: () => `a) ${R("q16").a || "—"}\nb) ${R("q16").b || "—"}` });
+
+/* 17. desplegable */
+D.push({ id: "q17", t: "Solo tres opciones",
+  ind: "La columna «Estado» debe aceptar solo tres opciones: Estable, Observación o Crítico.",
+  html: () => `<div class="dos"><div>${tablaHoja(["A", "B"], [[{ v: "Paciente", h: 1 }, { v: "Estado", h: 1 }], ...PAC.slice(0, 5).map(p => [p[0], ""])])}</div><div>
+    ${campoTexto("q17", "a", "a) ¿Qué harías para que en esa columna solo se pueda elegir una de esas tres opciones? Escribe el paso a paso.", { filas: 4, ph: "1. …" })}
+    ${campoTexto("q17", "b", "b) ¿Qué ventaja tiene hacerlo así en vez de que cada uno escriba el estado a mano?", { filas: 3 })}</div></div>`,
+  vacio: () => !["a", "b"].some(k => (R("q17")[k] || "").trim()), resumen: () => `a) ${R("q17").a || "—"}\nb) ${R("q17").b || "—"}` });
+
+/* 18. casillas */
+D.push({ id: "q18", t: "La columna ¿Medicado?",
+  ind: "Observa la columna D.",
+  html: () => `<div class="dos"><div>${tablaHoja(["A", "D"], [[{ v: "Paciente", h: 1 }, { v: "¿Medicado?", h: 1 }], ...PAC.map(p => [p[0], { html: `<div style="text-align:center"><span class="cb ${p[3] ? "on" : ""}"></span></div>` }])])}</div><div>
+    ${campoTexto("q18", "a", "a) ¿Cómo se insertan los cuadritos que se marcan de la columna D? Escribe el paso a paso.", { filas: 3, ph: "1. …" })}
+    ${campoTexto("q18", "b", "b) ¿Qué valor guarda la celda cuando el cuadrito está marcado? ¿Y cuando no está marcado?", { filas: 2 })}
+    ${campoTexto("q18", "c", "c) ¿Qué resultado da <code>=CONTAR.SI(D2:D9,VERDADERO)</code>?", { linea: 1 })}</div></div>`,
+  vacio: () => !["a", "b", "c"].some(k => (R("q18")[k] || "").trim()), resumen: () => `a) ${R("q18").a || "—"}\nb) ${R("q18").b || "—"}\nc) ${R("q18").c || "—"}` });
+
+/* 19. tabla de frecuencia */
+const G19 = ["O+", "A+", "O+", "B+", "O+", "A+", "AB+", "O+"];
+const FCH = [["=UNIQUE(D2:D9)", 1], ["=CONTAR(D2:D9)", 0], ['=CONTAR.SI(D2:D9,F2)', 1], ['=SPLIT(D2,"+")', 0], ["=TRANSPONER(D2:D9)", 0], ["=CONTARA(D2:D9)", 0], ['=SI(D2="O+","Sí","No")', 0]];
+D.push({ id: "q19", t: "¿Qué fórmulas se usaron?",
+  ind: "Con los datos de la columna D se armó la tabla de frecuencia de F y G. Arrastra al recuadro verde las fórmulas que se usaron para hacerla.",
+  html() {
+    const r = R("q19"); const chip = (f, i) => `<div class="fchip" data-i="${i}">${esc(f[0])}</div>`;
+    return `<div style="display:flex;gap:30px;flex-wrap:wrap;align-items:flex-start">${tablaHoja(["D"], [[{ v: "Grupo", h: 1 }], ...G19.map(g => [g])])}
+      ${tablaHoja(["F", "G"], [[{ v: "Grupo", h: 1 }, { v: "Pacientes", h: 1 }], ["O+", { v: 4, n: 1 }], ["A+", { v: 2, n: 1 }], ["B+", { v: 1, n: 1 }], ["AB+", { v: 1, n: 1 }]])}</div>
+      <div class="cajas"><div class="caja" data-zona="pool" style="flex-direction:row;flex-wrap:wrap;align-content:flex-start"><span class="rot">Cajón de fórmulas</span>${FCH.map((f, i) => r[i] ? "" : chip(f, i)).join("")}</div>
+      <div class="caja" data-zona="si" style="border-color:#9cc9aa;background:#f2f9f4;flex-direction:row;flex-wrap:wrap;align-content:flex-start"><span class="rot" style="color:#1f5c35">Fórmulas que se usaron</span>${FCH.map((f, i) => r[i] ? chip(f, i) : "").join("")}</div></div>
+      ${campoTexto("q19", "celdas", "¿En qué celda escribirías cada fórmula que elegiste?", { filas: 2, ph: "Ejemplo: la fórmula … va en …" })}`;
+  },
+  enlazar(el, re) { el.querySelectorAll(".fchip").forEach(c => arrastrable(c, z => { R("q19")[c.dataset.i] = z === "si"; guardar(); re(); })); },
+  vacio: () => !FCH.some((_, i) => R("q19")[i]),
+  auto: () => ({ ok: FCH.filter((f, i) => !!R("q19")[i] === !!f[1]).length, de: FCH.length }),
+  resumen: () => "Eligió: " + (FCH.filter((_, i) => R("q19")[i]).map(f => f[0]).join("  ") || "—") + "\nCeldas: " + (R("q19").celdas || "—") });
+
+/* 20. encuentra el error */
+const ERR = ['=SI(B2>=38,Fiebre,"Normal")', '=CONTARSI(E2:E9,"Alto")', '=SI(B2>=38,"Fiebre","Normal"', "=CONTAR.SI(C2:C9)"];
+D.push({ id: "q20", t: "Encuentra el error",
+  ind: "Cada fórmula tiene un error. Explica cuál es y escríbela bien.",
+  html: () => `<table class="hoja" style="width:100%"><tr><td class="h" style="width:32%">Fórmula con error</td><td class="h">¿Cuál es el error?</td><td class="h" style="width:32%">Fórmula corregida</td></tr>
+    ${ERR.map((f, i) => `<tr><td><code style="font-size:13.5px">${esc(f)}</code></td><td style="padding:3px"><input class="t" style="padding:5px 8px" data-id="q20" data-k="e${i}" value="${esc(R("q20")["e" + i] || "")}"></td><td style="padding:3px"><input class="t mono" style="padding:5px 8px" data-id="q20" data-k="c${i}" value="${esc(R("q20")["c" + i] || "")}" placeholder="=" spellcheck="false"></td></tr>`).join("")}</table>`,
+  vacio: () => !ERR.some((_, i) => (R("q20")["e" + i] || R("q20")["c" + i] || "").trim()),
+  resumen: () => ERR.map((f, i) => `${f} → error: ${R("q20")["e" + i] || "—"} · corregida: ${R("q20")["c" + i] || "—"}`).join("\n") });
+
+/* 21. caso */
+D.push({ id: "q21", t: "Caso del turno",
+  ind: "La jefa quiere que en la columna G aparezca «Avisar al médico» cuando el estado (columna C) sea «Crítico»; si no, «Seguir control».",
+  html: () => `<div class="dos"><div>${tablaHoja(["A", "C", "G"], [[{ v: "Paciente", h: 1 }, { v: "Estado", h: 1 }, { v: "Aviso", h: 1 }], ...PAC.map(p => [p[0], { html: chipEstado(p[2]) }, ""])])}</div><div>
+    ${campoTexto("q21", "f", "a) Escribe la fórmula para G2.", { linea: 1, mono: 1, ph: "=" })}
+    ${campoTexto("q21", "j", "b) ¿Qué saldrá para Jorge Díaz (fila 5)?", { linea: 1 })}
+    ${campoTexto("q21", "a", "c) ¿Y para Ana Torres (fila 2)?", { linea: 1 })}</div></div>`,
+  vacio: () => !(R("q21").f || "").trim(), resumen: () => `${R("q21").f || "—"}\nJorge: ${R("q21").j || "—"} · Ana: ${R("q21").a || "—"}` });
+
+/* puntaje de cada pregunta (suma 20) */
+const PTS = { q1: 1, q2: 1.2, q3: 1, q4: 1, q5: 1.6, q6: 1.4, q7: 1.2, q8: 1, q9: 0.9, q10: 0.5, q11: 0.9, q12: 0.8, q13: 0.6, q14: 0.5, q15: 1, q16: 0.8, q17: 0.8, q18: 0.9, q19: 1, q20: 1, q21: 0.9 };
+D.forEach(d => d.pts = PTS[d.id]);
+
+/* ============================================================
+   EVALUACIÓN: alumno (rinde) · docente (revisa y califica)
+   ============================================================ */
+const EVAL_ID = "ec3u2-m1ec3";
+const TOTAL_PTS = 20;
+let ALUMNO = null, PREVIA = false, vigilando = false, ultInc = 0, avisoPend = false, servT = null, enviando = false;
+const fmtPts = n => String(Math.round(n * 100) / 100).replace(".", ",");
+const fmtHora = iso => { try { return new Date(iso).toLocaleString("es-PE", { dateStyle: "medium", timeStyle: "short" }); } catch (e) { return ""; } };
+const LKEY = () => "ec-" + EVAL_ID + ":" + (ALUMNO ? ALUMNO.codigo : "previa");
+
+function guardarLocal() { try { localStorage.setItem(LKEY(), JSON.stringify(S)); } catch (e) {} }
+function guardar() { guardarLocal(); clearTimeout(servT); servT = setTimeout(() => enviarAvance(), 8000); }
+function cuerpoGuardar(entregar) { return { id: EVAL_ID, codigo: ALUMNO.codigo, paso: Math.max(0, S.i), respuestas: S.r, incidentes: S.inc, entregar: !!entregar }; }
+async function enviarAvance(entregar) {
+  clearTimeout(servT);
+  if (PREVIA || !ALUMNO) return;
+  return Aula.api("evalGuardar", cuerpoGuardar(entregar));
+}
+/* Envío que sobrevive al cierre de la pestaña (para registrar la incidencia aunque cierre) */
+function enviarYa() {
+  if (PREVIA || !ALUMNO) return;
+  try {
+    const s = Aula.sesion();
+    fetch(String(window.AULA_API || "").trim(), { method: "POST", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(Object.assign({ accion: "evalGuardar", token: s && s.token }, cuerpoGuardar(false))) }).catch(() => {});
+  } catch (e) {}
+}
+
+/* ---------- incidencias ---------- */
+function incidente() {
+  if (!vigilando) return;
+  const now = Date.now(); if (now - ultInc < 1500) return; ultInc = now;
+  S.inc = (S.inc || 0) + 1; guardarLocal(); enviarYa(); avisoPend = true; pintarIncid();
+}
+function alVolver() {
+  if (!vigilando || !avisoPend || document.hidden) return;
+  avisoPend = false;
+  modal(`<h3>Saliste de la evaluación</h3><p>Se registró la <b>incidencia ${S.inc}</b>. Por cada incidencia se descuenta <b>1 punto</b> de tu nota.</p><p class="rojo">Llevas ${S.inc} punto${S.inc === 1 ? "" : "s"} menos.</p><p>No cierres, no minimices y no cambies de ventana hasta terminar.</p>`, [["Entendido", true]]);
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) incidente(); else alVolver(); });
+window.addEventListener("blur", incidente);
+window.addEventListener("focus", () => setTimeout(alVolver, 50));
+window.addEventListener("beforeunload", e => { if (vigilando) { e.preventDefault(); e.returnValue = ""; } });
+function pintarIncid() {
+  const b = $("incid"); if (!b) return;
+  b.hidden = !(S.inc > 0) || PREVIA || !ALUMNO;
+  b.textContent = "Incidencias: " + S.inc + " (−" + S.inc + " pt" + (S.inc === 1 ? "" : "s") + ")";
+}
+
+/* ---------- ventanas ---------- */
+function modal(html, botones) {
+  return new Promise(res => {
+    const a = document.createElement("div"); a.className = "aviso";
+    a.innerHTML = `<div>${html}<div class="acc">${botones.map((b, i) => `<button class="btn ${b[1] ? "" : "sec"}" data-i="${i}">${esc(b[0])}</button>`).join("")}</div></div>`;
+    document.body.appendChild(a);
+    a.querySelectorAll("button[data-i]").forEach(b => b.onclick = () => { a.remove(); res(+b.dataset.i); });
+  });
+}
+function confirmar(txt, si, txtSi, txtNo) { modal(`<p>${esc(txt)}</p>`, [[txtNo || "Quedarme", false], [txtSi || "Avanzar", true]]).then(i => { if (i === 1) si(); }); }
+function pantalla(html) { cerrarPop(); window.onresize = null; $("escena").innerHTML = `<div class="diapo inicio">${html}</div>`; }
+const REGLAS = `<div class="reglas"><b>Antes de empezar, lee con atención:</b><ul>
+  <li><b>No cierres</b> esta pestaña, <b>no la minimices</b>, <b>no recargues</b> la página y <b>no cambies</b> a otra ventana o programa.</li>
+  <li>Cada vez que lo hagas se registra una <b>incidencia</b> y se te <b>descuenta 1 punto</b> de la nota.</li>
+  <li>Verás <b>una pregunta a la vez</b>. Cuando pases a la siguiente <b>no podrás volver</b>.</li>
+  <li>Tus respuestas se guardan solas. Al final pulsa <b>Terminar</b> para entregar.</li></ul></div>`;
+
+/* ---------- progreso ---------- */
+function progreso() {
+  const n = D.length, i = Math.max(0, Math.min(S.i, n));
+  $("prog-txt").textContent = S.i < 0 ? "Inicio" : S.i >= n ? "Terminado" : `Pregunta ${S.i + 1} de ${n}`;
+  $("prog-bar").style.width = (100 * i / n) + "%";
+  pintarIncid();
+}
+
+/* ---------- una pregunta ---------- */
+function mostrar() {
+  cerrarPop(); window.onresize = null; progreso();
+  if (S.i >= D.length) return;
+  const d = D[S.i];
+  $("escena").innerHTML = `<div class="diapo"><div class="numq">Pregunta ${S.i + 1} <span class="vale">· ${fmtPts(d.pts)} pt${d.pts === 1 ? "" : "s"}</span></div><h2>${esc(d.t)}</h2><p class="ind">${d.ind}</p><div id="cuerpo"></div>
+    <div class="pie"><span class="nota">Al pasar a la siguiente no podrás volver a esta.</span><button class="btn" id="sig">${S.i === D.length - 1 ? "Terminar y entregar" : "Siguiente"}</button></div></div>`;
+  const cuerpo = $("cuerpo");
+  const pintar = () => { cuerpo.innerHTML = d.html(); enlazarCampos(cuerpo); if (d.enlazar) d.enlazar(cuerpo, pintar); };
+  pintar();
+  $("sig").onclick = () => {
+    const ultima = S.i === D.length - 1;
+    const avanzar = () => {
+      if (ultima) return entregar();
+      S.i++; guardarLocal(); enviarAvance().catch(() => {}); window.scrollTo(0, 0); mostrar();
+    };
+    if (d.vacio && d.vacio()) return confirmar("Todavía no respondiste esta pregunta. Si avanzas, ya no podrás volver. ¿Quieres avanzar igual?", avanzar);
+    if (ultima) return confirmar("¿Entregar la evaluación? Después ya no podrás cambiar tus respuestas.", avanzar, "Entregar", "Revisar esta pregunta");
+    avanzar();
+  };
+}
+
+async function entregar() {
+  if (enviando) return; enviando = true;
+  vigilando = false; S.i = D.length; guardarLocal(); progreso();
+  if (PREVIA) { enviando = false; return pantalla(`<h2>Fin de la vista previa</h2><p>Así termina la evaluación para el alumno. No se guardó nada.</p><div class="pie" style="justify-content:center"><button class="btn" style="margin-left:0" onclick="location.reload()">Volver al panel del docente</button></div>`); }
+  pantalla(`<h2>Enviando tus respuestas…</h2><p>No cierres esta pestaña.</p>`);
+  for (let k = 1; k <= 3; k++) {
+    try { const r = await enviarAvance(true); enviando = false; try { localStorage.removeItem(LKEY()); } catch (e) {} return pantallaEntregado(r.incidentes); }
+    catch (ex) { if (/ya entregaste/i.test(ex.message)) { enviando = false; return pantallaEntregado(S.inc); } if (k === 3) { enviando = false; pantalla(`<h2>No se pudo enviar</h2><p>${esc(ex.message)}</p><p>Tus respuestas siguen guardadas. No cierres la pestaña.</p><div class="pie" style="justify-content:center"><button class="btn" id="reint" style="margin-left:0">Reintentar</button></div>`); $("reint").onclick = entregar; } }
+  }
+}
+function textoIncid(n) {
+  return n ? `<div class="incid-caja">Se registr${n === 1 ? "ó" : "aron"} <b>${n} incidencia${n === 1 ? "" : "s"}</b> (cerrar, minimizar, recargar o cambiar de ventana): se descontará${n === 1 ? "" : "n"} <b>${n} punto${n === 1 ? "" : "s"}</b> de tu nota.</div>`
+           : `<div class="ok-caja">No tuviste incidencias: no se te descontará ningún punto.</div>`;
+}
+function botonFinal() {
+  const s = Aula.sesion() || {};
+  return (s.alumnos || []).length > 1 ? `<div class="pie" style="justify-content:center"><button class="btn" style="margin-left:0" onclick="location.reload()">Que rinda mi compañero</button></div>` : "";
+}
+function pantallaEntregado(inc) {
+  pantalla(`<div class="numq">Entregado</div><h2>¡Listo, ${esc(nombreCorto(ALUMNO))}!</h2><p class="ind">Tus respuestas quedaron guardadas. Tu docente las revisará; cuando las califique verás aquí tu nota.</p>${textoIncid(inc)}${botonFinal()}`);
+  $("prog-txt").textContent = "Entregado"; $("prog-bar").style.width = "100%";
+}
+function pantallaNota(r) {
+  pantalla(`<div class="numq">Calificado</div><h2>${esc(nombreCorto(ALUMNO))}, esta es tu nota</h2>
+    <div class="cuenta"><div><small>Puntaje de tus respuestas</small><b>${fmtPts(r.puntaje)}</b></div><div class="menos"><small>Incidencias</small><b>−${fmtPts(r.descuento)}</b></div><div class="igual"><small>Nota final</small><b>${fmtPts(r.nota)}</b></div></div>
+    ${r.descuento ? `<p class="ind">Se te descontó${r.descuento === 1 ? "" : "aron"} ${r.descuento} punto${r.descuento === 1 ? "" : "s"} por las incidencias registradas durante la evaluación.</p>` : `<p class="ind">No tuviste incidencias.</p>`}${botonFinal()}`);
+  $("prog-txt").textContent = "Calificado"; $("prog-bar").style.width = "100%";
+}
+const nombreCorto = a => { const p = Aula.nombreBonito(a.nombre || "").split(" "); return p.length >= 3 ? p[2] : p[0] || ""; };
+
+/* ---------- alumno: entrada ---------- */
+function elegirAlumno(alumnos) {
+  if (alumnos.length === 1) return cargarAlumno(alumnos[0]);
+  pantalla(`<h2>¿Quién va a rendir la evaluación?</h2><p class="ind">Es individual: rinde uno y luego el otro.</p><div class="quienes">${alumnos.map((a, i) => `<button class="btn sec" data-i="${i}">${esc(Aula.nombreBonito(a.nombre))}</button>`).join("")}</div>`);
+  document.querySelectorAll(".quienes button").forEach(b => b.onclick = () => cargarAlumno(alumnos[+b.dataset.i]));
+}
+async function cargarAlumno(a) {
+  ALUMNO = a; $("quien-al").textContent = Aula.nombreBonito(a.nombre); $("prog-txt").textContent = "Inicio";
+  pantalla(`<p>Cargando…</p>`);
+  let r;
+  try { r = await Aula.api("evalVer", { id: EVAL_ID, codigo: a.codigo }); }
+  catch (ex) { return pantalla(`<h2>No se pudo abrir la evaluación</h2><p class="ind">${/desconocida/i.test(ex.message) ? "La evaluación todavía no está habilitada. Avísale a tu docente." : esc(ex.message)}</p>`); }
+  let local = null; try { local = JSON.parse(localStorage.getItem(LKEY())); } catch (e) {}
+  if (r.estado === "calificado") return pantallaNota(r);
+  if (r.estado === "entregado") return pantallaEntregado(r.incidentes);
+  if (r.estado === "nuevo") {
+    S = { i: -1, r: {}, inc: 0 };
+    pantalla(`<div class="numq">Evaluación continua 3 · Unidad 2</div><h2>Evaluación continua final</h2><p class="ind">${esc(Aula.nombreBonito(a.nombre))}</p>${REGLAS}
+      <label class="check"><input type="checkbox" id="acepto"> Leí las reglas y entiendo que cada incidencia me descuenta 1 punto.</label>
+      <div class="pie" style="justify-content:center"><button class="btn" id="empezar" style="margin-left:0">Empezar la evaluación</button></div>`);
+    $("empezar").onclick = async () => {
+      if (!$("acepto").checked) return toast("Marca la casilla para confirmar que leíste las reglas.");
+      $("empezar").disabled = true;
+      S = { i: 0, r: {}, inc: 0 };
+      try { await enviarAvance(); } catch (ex) { $("empezar").disabled = false; return toast("No se pudo empezar: " + ex.message); }
+      guardarLocal(); vigilando = true; mostrar();
+    };
+    return;
+  }
+  // en curso: continúa donde se quedó (lo más avanzado entre el Panel y esta computadora)
+  S = { i: r.paso || 0, r: r.respuestas || {}, inc: r.incidentes || 0 };
+  if (local && local.r && (local.i || 0) >= S.i) { S.i = Math.min(local.i, D.length - 1); S.r = local.r; }
+  S.inc = Math.max(S.inc, (local && local.inc) || 0);
+  if (S.i >= D.length) S.i = D.length - 1;
+  pantalla(`<div class="numq">Evaluación en curso</div><h2>Tu evaluación sigue abierta</h2><p class="ind">Continuarás en la pregunta ${S.i + 1} de ${D.length}.</p>
+    ${S.inc ? `<div class="incid-caja">Llevas <b>${S.inc} incidencia${S.inc === 1 ? "" : "s"}</b>: se descontará${S.inc === 1 ? "" : "n"} <b>${S.inc} punto${S.inc === 1 ? "" : "s"}</b>. Recuerda: no cierres, no minimices ni cambies de ventana.</div>` : REGLAS}
+    <div class="pie" style="justify-content:center"><button class="btn" id="seguir" style="margin-left:0">Continuar</button></div>`);
+  $("seguir").onclick = () => { vigilando = true; guardarLocal(); mostrar(); };
+}
+
+/* ============================================================
+   DOCENTE
+   ============================================================ */
+function cargarRevision() {
+  return new Promise((res, rej) => { if (window.EC_REV) return res(); const s = document.createElement("script"); s.src = "recursos/m1ec3-revision.js?v=" + Date.now(); s.onload = res; s.onerror = () => rej(new Error("No se encontró la clave de revisión.")); document.head.appendChild(s); });
+}
+async function vistaDocente() {
+  document.body.classList.add("modo-docente");
+  $("prog-txt").textContent = "Revisión"; $("quien-al").textContent = "Docente";
+  pantalla(`<p>Cargando respuestas…</p>`);
+  let d;
+  try { await cargarRevision(); d = await Aula.api("evalLista", { id: EVAL_ID }); }
+  catch (ex) {
+    return pantalla(`<h2>No se pudo cargar</h2><p class="ind">${/desconocida/i.test(ex.message) ? "El Panel todavía no tiene las acciones de esta evaluación. En Apps Script pega el <b>api.gs</b> nuevo y publica: Implementar → Gestionar implementaciones → ✏ → Versión: Nueva versión → Implementar." : esc(ex.message)}</p>
+      <div class="pie" style="justify-content:center"><button class="btn sec" id="prev" style="margin-left:0">Ver como alumno (vista previa)</button></div>`), $("prev").onclick = vistaPrevia;
+  }
+  const filas = {}; d.filas.forEach(f => filas[f.codigo] = f);
+  const alumnos = d.alumnos;
+  const grupos = [...new Set(alumnos.map(a => a.grupo))].sort();
+  const nEnt = d.filas.filter(f => f.estado === "entregado").length, nCal = d.filas.filter(f => f.estado === "calificado").length, nCur = d.filas.filter(f => f.estado === "en curso").length;
+  const esc_ = $("escena"); esc_.classList.add("ancha");
+  esc_.innerHTML = `<div class="doc-cab"><div><div class="numq">Docente · revisión</div><h2>Evaluación continua final</h2>
+      <p class="ind">Haz clic en un alumno para revisar sus respuestas. Marca ✓ o ✗ en cada parte: los ✓ suman. Al guardar, el sistema descuenta 1 punto por cada incidencia.</p></div>
+      <div class="stats"><span><b>${nCur}</b> respondiendo</span><span><b>${nEnt}</b> por calificar</span><span><b>${nCal}</b> calificados</span><span><b>${alumnos.length}</b> activos</span></div></div>
+    <div class="doc-tools"><button class="btn sec" id="prev">Ver como alumno (vista previa)</button><button class="btn sec" id="csv">Descargar notas (Excel)</button><button class="btn sec" id="recargar">Actualizar</button></div>
+    <div id="lista"></div>`;
+  $("prev").onclick = vistaPrevia; $("recargar").onclick = vistaDocente; $("csv").onclick = () => descargarCSV(alumnos, filas);
+  const etiqueta = f => !f ? ["—", ""] : f.estado === "calificado" ? [fmtPts(f.nota), "cal"] : f.estado === "entregado" ? ["Por calificar", "ent"] : ["Respondiendo " + (f.paso + 1) + "/" + D.length, "cur"];
+  $("lista").innerHTML = grupos.map(g => `<h3 class="grupo">Grupo ${esc(g)}</h3><div class="alumnos">${alumnos.filter(a => a.grupo === g).sort((x, y) => (x.n || 0) - (y.n || 0)).map(a => {
+    const f = filas[a.codigo], [t, c] = etiqueta(f);
+    return `<button class="alumno ${f ? "" : "sin"}" data-c="${esc(a.codigo)}"><span class="t"><b>${esc(Aula.nombreBonito(a.nombre))}</b><small>${esc(a.codigo)}${f && f.incidentes ? ` · ${f.incidentes} incidencia${f.incidentes === 1 ? "" : "s"}` : ""}</small></span><span class="g ${c}">${esc(t)}</span></button>`;
+  }).join("")}</div>`).join("");
+  document.querySelectorAll(".alumno[data-c]").forEach(b => b.onclick = () => {
+    const a = alumnos.find(x => x.codigo === b.dataset.c), f = filas[a.codigo];
+    if (!f) return toast("Este alumno todavía no empieza la evaluación.");
+    revisar(a, f);
+  });
+}
+
+function revisar(a, f) {
+  const rev = JSON.parse(JSON.stringify(f.revision || {}));         // { q1: {0: true, 1: false}, ... }
+  const resp = f.respuestas || {};
+  const guardado = S; S = { i: 0, r: JSON.parse(JSON.stringify(resp)), inc: 0 };   // los resúmenes leen S.r
+  const resumenes = D.map(d => { try { return d.resumen(); } catch (e) { return "(no se pudo mostrar)"; } });
+  const notas = D.map(d => { const x = EC_REV[d.id]; try { return x && x.nota ? x.nota(S.r[d.id] || {}, S.r) : ""; } catch (e) { return ""; } });
+  const autos = D.map(d => (EC_REV[d.id] ? EC_REV[d.id].items : []).map(it => { try { return it.auto ? it.auto(S.r[d.id] || {}, S.r) : null; } catch (e) { return null; } }));
+  S = guardado;
+  const puede = f.estado !== "en curso";
+  const esc_ = $("escena"); esc_.classList.add("ancha");
+  esc_.innerHTML = `<button class="volver" id="volver">← Todos los alumnos</button>
+    <div class="ficha-cab"><div><h2>${esc(Aula.nombreBonito(a.nombre))}</h2><p class="mut">${esc(a.codigo)} · ${esc(a.grupo)} · ${f.estado === "en curso" ? "respondiendo (pregunta " + (f.paso + 1) + " de " + D.length + ")" : f.estado}${f.hora ? " · " + fmtHora(f.hora) : ""}</p></div>
+      <div class="ficha-acc"><button class="btn sec" id="auto">Sugerir las cerradas</button><button class="btn sec" id="reini">Reiniciar su evaluación</button></div></div>
+    ${puede ? "" : `<div class="incid-caja">El alumno todavía está respondiendo. Podrás calificar cuando entregue.</div>`}
+    ${f.incidentes ? `<div class="incid-caja">${f.incidentes} incidencia${f.incidentes === 1 ? "" : "s"} registrada${f.incidentes === 1 ? "" : "s"}: se descontará${f.incidentes === 1 ? "" : "n"} ${f.incidentes} punto${f.incidentes === 1 ? "" : "s"} al guardar.</div>` : ""}
+    <div id="preguntas">${D.map((d, qi) => {
+      const items = EC_REV[d.id] ? EC_REV[d.id].items : [];
+      return `<div class="rq"><div class="rq-cab"><b>${qi + 1}. ${esc(d.t)}</b><span class="rq-pts" id="pts-${d.id}"></span></div>
+        <pre class="rq-resp">${esc(resumenes[qi])}</pre>${notas[qi] ? `<div class="rq-nota">${esc(notas[qi])}</div>` : ""}
+        <div class="items">${items.map((it, k) => `<div class="item" data-q="${d.id}" data-k="${k}"><div class="it-t"><b>${esc(it.t)}</b>${it.esp ? `<small>Esperado: ${esc(it.esp)}</small>` : ""}</div>
+          <span class="it-p">${fmtPts(it.pts)}</span>${autos[qi][k] === null ? "" : `<span class="sug ${autos[qi][k] ? "s-si" : "s-no"}" title="Sugerencia automática">${autos[qi][k] ? "sugiere ✓" : "sugiere ✗"}</span>`}
+          <button class="mk-si" ${puede ? "" : "disabled"}>✓</button><button class="mk-no" ${puede ? "" : "disabled"}>✗</button></div>`).join("")}</div></div>`;
+    }).join("")}</div>
+    <div class="barra-nota" id="barra-nota"></div>`;
+  $("volver").onclick = vistaDocente;
+  $("reini").onclick = () => modal(`<p>¿Reiniciar la evaluación de <b>${esc(Aula.nombreBonito(a.nombre))}</b>? Se borran sus respuestas, incidencias y nota, y podrá empezar de nuevo.</p>`, [["Cancelar", false], ["Reiniciar", true]]).then(async i => {
+    if (i !== 1) return;
+    try { await Aula.api("evalReiniciar", { id: EVAL_ID, codigos: [a.codigo] }); toast("Evaluación reiniciada."); vistaDocente(); } catch (ex) { toast("No se pudo: " + ex.message); }
+  });
+  $("auto").onclick = () => {
+    if (!puede) return;
+    let n = 0;
+    D.forEach((d, qi) => autos[qi].forEach((v, k) => { if (v === null) return; rev[d.id] = rev[d.id] || {}; if (rev[d.id][k] === undefined) { rev[d.id][k] = !!v; n++; } }));
+    pintarMarcas(); toast(n ? `Se marcaron ${n} partes cerradas. Revisa y cambia lo que quieras.` : "Las partes cerradas ya estaban marcadas.");
+  };
+  document.querySelectorAll(".item").forEach(it => {
+    const q = it.dataset.q, k = it.dataset.k;
+    it.querySelector(".mk-si").onclick = () => { rev[q] = rev[q] || {}; rev[q][k] = rev[q][k] === true ? undefined : true; pintarMarcas(); };
+    it.querySelector(".mk-no").onclick = () => { rev[q] = rev[q] || {}; rev[q][k] = rev[q][k] === false ? undefined : false; pintarMarcas(); };
+  });
+  const puntaje = () => Math.round(100 * D.reduce((t, d) => t + (EC_REV[d.id] ? EC_REV[d.id].items : []).reduce((s, it, k) => s + ((rev[d.id] || {})[k] === true ? it.pts : 0), 0), 0)) / 100;
+  const faltan = () => D.reduce((t, d) => t + (EC_REV[d.id] ? EC_REV[d.id].items : []).filter((it, k) => (rev[d.id] || {})[k] === undefined).length, 0);
+  function pintarMarcas() {
+    document.querySelectorAll(".item").forEach(it => {
+      const v = (rev[it.dataset.q] || {})[it.dataset.k];
+      it.classList.toggle("si", v === true); it.classList.toggle("no", v === false);
+    });
+    D.forEach(d => {
+      const items = EC_REV[d.id] ? EC_REV[d.id].items : [];
+      const got = items.reduce((s, it, k) => s + ((rev[d.id] || {})[k] === true ? it.pts : 0), 0), max = items.reduce((s, it) => s + it.pts, 0);
+      const el = $("pts-" + d.id); if (el) el.textContent = fmtPts(got) + " / " + fmtPts(max) + " pts";
+    });
+    const p = puntaje(), inc = f.incidentes || 0, nota = Math.max(0, Math.round((p - inc) * 10) / 10), fl = faltan();
+    $("barra-nota").innerHTML = `<div class="bn-cuenta"><span>Puntaje <b>${fmtPts(p)}</b> / ${TOTAL_PTS}</span><span class="menos">Incidencias <b>−${inc}</b></span><span class="igual">Nota <b>${fmtPts(nota)}</b></span>${fl ? `<span class="falta">${fl} parte${fl === 1 ? "" : "s"} sin marcar</span>` : ""}</div>
+      <button class="btn" id="ok" ${puede ? "" : "disabled"}>OK, guardar nota</button>`;
+    $("ok").onclick = () => {
+      const txt = `<h3>Guardar la nota de ${esc(Aula.nombreBonito(a.nombre))}</h3><p>Puntaje: <b>${fmtPts(p)}</b><br>Incidencias: <b>${inc}</b> (−${inc} pt${inc === 1 ? "" : "s"})<br>Nota final: <b>${fmtPts(nota)}</b></p>${fl ? `<p class="rojo">Hay ${fl} parte${fl === 1 ? "" : "s"} sin marcar: cuentan como 0.</p>` : ""}<p>El alumno verá su nota y el descuento al abrir la evaluación.</p>`;
+      modal(txt, [["Cancelar", false], ["Guardar", true]]).then(async i => {
+        if (i !== 1) return;
+        const limpio = {}; Object.keys(rev).forEach(q => { limpio[q] = {}; Object.keys(rev[q]).forEach(k => { if (rev[q][k] !== undefined) limpio[q][k] = rev[q][k]; }); });
+        try { const r = await Aula.api("evalCalificar", { id: EVAL_ID, codigo: a.codigo, revision: limpio, puntaje: p }); toast(`Nota guardada: ${fmtPts(r.nota)} (puntaje ${fmtPts(r.puntaje)} − ${r.descuento}).`); vistaDocente(); }
+        catch (ex) { toast("No se guardó: " + ex.message); }
+      });
+    };
+  }
+  pintarMarcas(); window.scrollTo(0, 0);
+}
+function descargarCSV(alumnos, filas) {
+  const c = v => { v = v == null ? "" : String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const out = [["GRUPO", "N", "CODIGO", "ALUMNO", "ESTADO", "PUNTAJE", "INCIDENCIAS", "DESCUENTO", "NOTA"]];
+  alumnos.slice().sort((x, y) => String(x.grupo).localeCompare(String(y.grupo)) || (x.n || 0) - (y.n || 0)).forEach(a => {
+    const f = filas[a.codigo];
+    out.push([a.grupo, a.n, a.codigo, Aula.nombreBonito(a.nombre), f ? f.estado : "no empezó", f && f.estado === "calificado" ? f.puntaje : "", f ? f.incidentes : "", f && f.estado === "calificado" ? f.descuento : "", f && f.estado === "calificado" ? f.nota : ""]);
+  });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + out.map(r => r.map(c).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  a.download = "EC3 U2 - notas.csv"; document.body.appendChild(a); a.click(); a.remove();
+}
+function vistaPrevia() {
+  PREVIA = true; ALUMNO = { codigo: "previa", nombre: "Vista previa" }; $("escena").classList.remove("ancha");
+  S = { i: 0, r: {}, inc: 0 }; $("quien-al").textContent = "Vista previa (no se guarda)";
+  toast("Vista previa: así lo ve el alumno. No se guarda nada ni cuenta incidencias.");
+  mostrar();
+}
+
+/* ---------- arranque ---------- */
+(async () => {
+  const s = await Aula.listo;
+  if (s.rol === "docente") vistaDocente(); else elegirAlumno(s.alumnos || []);
+})();
+</script>
+</body>
+</html>

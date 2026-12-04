@@ -16,7 +16,7 @@
    ========================================================== */
 
 const TOKEN_SEG = 6 * 60 * 60;
-const VERSION_API = 5;          // 2 = quizzes con mensaje por alternativa y RETRO · 3 = entregas en PDF · 4 = devolver evaluaciones (el alumno descarga su PDF corregido) · 5 = entregas en Excel (la web avisa si el Panel tiene una versión menor)
+const VERSION_API = 6;          // 2 = quizzes con mensaje por alternativa y RETRO · 3 = entregas en PDF · 4 = devolver evaluaciones (el alumno descarga su PDF corregido) · 5 = entregas en Excel · 6 = evaluaciones en HTML con revisión del docente (la web avisa si el Panel tiene una versión menor)
 const CAB_QUIZ = ["ID", "TITULO", "CLASE", "MOSTRAR", "ABIERTO", "NPREG", "PREGUNTAS", "ACTUALIZADO", "OCULTO", "REPETIR", "PUNTAJE", "ERRORES", "PENALIZAR", "RETRO"];
 const CAB_RES = ["QUIZ", "CODIGO", "ALUMNO", "GRUPO", "ACIERTOS", "TOTAL", "NOTA", "CORRECCION", "INCIDENTES", "HORA", "DETALLE", "INTENTOS", "DESCUENTO"];
 
@@ -40,7 +40,8 @@ const ACCIONES = {
   pasoVer: apiPasoVer, pasoFijar: apiPasoFijar,
   tareaLista: apiTareaLista, tareaGuardar: apiTareaGuardar, tareaOpciones: apiTareaOpciones, tareaBorrar: apiTareaBorrar,
   tareaVer: apiTareaVer, tareaSubir: apiTareaSubir, tareaPdf: apiTareaPdf, tareaCalificar: apiTareaCalificar, tareaReiniciar: apiTareaReiniciar,
-  tareaMiPdf: apiTareaMiPdf, tareaHoja: apiTareaHoja
+  tareaMiPdf: apiTareaMiPdf, tareaHoja: apiTareaHoja,
+  evalVer: apiEvalVer, evalGuardar: apiEvalGuardar, evalLista: apiEvalLista, evalCalificar: apiEvalCalificar, evalReiniciar: apiEvalReiniciar
 };
 
 /* ======================= SESIÓN ======================= */
@@ -936,6 +937,97 @@ function apiPasoFijar(req) {
   PropertiesService.getScriptProperties().setProperty(k, v);
   cache().put(k, v, PASO_SEG);
   return { paso: Number(v) };
+}
+
+/* ======================= EVALUACIONES EN HTML (revisión del docente) =======================
+   Un material de una EC (eecc/<id>/material/m#ec#.html) guarda aquí lo que responde cada alumno.
+   Pestaña «Evaluaciones»: una fila por alumno y evaluación.
+     ESTADO: en curso (va respondiendo; se guarda en cada pregunta) · entregado · calificado
+     INCIDENTES: veces que cerró, recargó, minimizó o cambió de ventana (1 punto menos cada una)
+     RESPUESTAS: JSON con todo lo que respondió · PASO: pregunta en la que va
+     REVISION: JSON con los ✓ / ✗ del docente · PUNTAJE: suma de los ✓ · DESCUENTO = INCIDENTES · NOTA = PUNTAJE − DESCUENTO (mínimo 0)
+   El alumno solo ve su nota cuando el docente la guarda (ESTADO calificado). */
+const CAB_EVAL = ["EVAL", "CODIGO", "ALUMNO", "GRUPO", "ESTADO", "PASO", "INCIDENTES", "INICIO", "HORA", "RESPUESTAS",
+                  "REVISION", "PUNTAJE", "DESCUENTO", "NOTA", "CALIFICADO"];
+const normEval = v => { const k = String(v || "").toLowerCase().replace(/[^a-z0-9-]/g, ""); if (!k) throw new Error("Falta la evaluación."); return k; };
+const leerJSON = (v, def) => { try { return v ? JSON.parse(v) : def; } catch (_) { return def; } };
+function evalFilas(id) { const sh = tablaFija("Evaluaciones", CAB_EVAL), t = leerTabla(sh); return { sh, t, filas: t.filas.filter(f => f.EVAL === id) }; }
+function evalPublica(f, conRespuestas) {
+  const o = { codigo: f.CODIGO, alumno: f.ALUMNO, grupo: f.GRUPO, estado: f.ESTADO || "en curso", paso: Number(f.PASO) || 0,
+              incidentes: Number(f.INCIDENTES) || 0, inicio: f.INICIO, hora: f.HORA };
+  if (conRespuestas) o.respuestas = leerJSON(f.RESPUESTAS, {});
+  return o;
+}
+const conNota = (o, f) => Object.assign(o, { puntaje: Number(f.PUNTAJE) || 0, descuento: Number(f.DESCUENTO) || 0, nota: Number(f.NOTA) || 0, calificado: f.CALIFICADO });
+
+/** Alumno: su avance (para continuar donde se quedó) o, si ya fue calificado, su nota. */
+function apiEvalVer(req) {
+  const s = sesionDe(req, "alumno");
+  const a = alumnoDeSesion(s, req.codigo), id = normEval(req.id);
+  const f = evalFilas(id).filas.find(x => x.CODIGO === a.CODIGO);
+  if (!f) return { estado: "nuevo", version: VERSION_API };
+  const o = evalPublica(f, f.ESTADO === "en curso" || !f.ESTADO);
+  if (f.ESTADO === "calificado") conNota(o, f);
+  return Object.assign(o, { version: VERSION_API });
+}
+
+/** Alumno: guarda su avance; con entregar:true la cierra. Las incidencias nunca bajan. */
+function apiEvalGuardar(req) {
+  const s = sesionDe(req, "alumno");
+  const a = alumnoDeSesion(s, req.codigo), id = normEval(req.id);
+  const resp = JSON.stringify(req.respuestas || {});
+  if (resp.length > 45000) throw new Error("Las respuestas son demasiado largas.");
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const { sh, t, filas } = evalFilas(id);
+    const f = filas.find(x => x.CODIGO === a.CODIGO);
+    if (f && f.ESTADO && f.ESTADO !== "en curso") throw new Error("Ya entregaste esta evaluación.");
+    const inc = Math.max(f ? Number(f.INCIDENTES) || 0 : 0, Math.max(0, Math.floor(Number(req.incidentes) || 0)));
+    const paso = Math.max(f ? Number(f.PASO) || 0 : 0, Math.max(0, Math.floor(Number(req.paso) || 0)));
+    const cambios = { ESTADO: req.entregar ? "entregado" : "en curso", PASO: paso, INCIDENTES: inc, HORA: new Date(), RESPUESTAS: resp };
+    if (f) escribirFila(sh, t, f._fila, cambios);
+    else sh.appendRow(filaDesde(t.cab, Object.assign({ EVAL: id, CODIGO: a.CODIGO, ALUMNO: a["APELLIDOS Y NOMBRES"], GRUPO: a.GRUPO, INICIO: new Date() }, cambios)));
+    return { estado: cambios.ESTADO, incidentes: inc, paso };
+  } finally { lock.releaseLock(); }
+}
+
+/** Docente: todos los alumnos activos con su estado, respuestas y revisión. */
+function apiEvalLista(req) {
+  sesionDe(req, "docente");
+  const id = normEval(req.id);
+  return { filas: evalFilas(id).filas.map(f => Object.assign(conNota(evalPublica(f, true), f), { revision: leerJSON(f.REVISION, {}) })),
+           alumnos: alumnosTodos().filter(esActivo).map(pub), version: VERSION_API };
+}
+
+/** Docente: guarda los ✓ / ✗ y el puntaje; el Panel descuenta 1 punto por incidencia. */
+function apiEvalCalificar(req) {
+  sesionDe(req, "docente");
+  const id = normEval(req.id);
+  const puntaje = Math.max(0, Math.min(20, Number(req.puntaje) || 0));
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const { sh, t, filas } = evalFilas(id);
+    const f = filas.find(x => x.CODIGO === req.codigo);
+    if (!f) throw new Error("Ese alumno no tiene respuestas.");
+    if (!f.ESTADO || f.ESTADO === "en curso") throw new Error("El alumno todavía no entrega.");
+    const descuento = Number(f.INCIDENTES) || 0;
+    const nota = Math.max(0, redondear(puntaje - descuento, 1));
+    escribirFila(sh, t, f._fila, { ESTADO: "calificado", REVISION: JSON.stringify(req.revision || {}), PUNTAJE: redondear(puntaje, 2),
+                                    DESCUENTO: descuento, NOTA: nota, CALIFICADO: new Date() });
+    return { puntaje: redondear(puntaje, 2), descuento, nota };
+  } finally { lock.releaseLock(); }
+}
+
+/** Docente: borra el intento de esos alumnos para que vuelvan a empezar. */
+function apiEvalReiniciar(req) {
+  sesionDe(req, "docente");
+  const id = normEval(req.id), codigos = req.codigos || [];
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const { sh, filas } = evalFilas(id);
+    filas.filter(f => codigos.indexOf(f.CODIGO) >= 0).map(f => f._fila).sort((x, y) => y - x).forEach(n => sh.deleteRow(n));
+  } finally { lock.releaseLock(); }
+  return {};
 }
 
 /* ======================= UTILIDADES ======================= */
