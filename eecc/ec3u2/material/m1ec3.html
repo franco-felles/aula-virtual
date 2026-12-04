@@ -653,7 +653,7 @@ window.addEventListener("focus", () => setTimeout(alVolver, 50));
 window.addEventListener("beforeunload", e => { if (vigilando) { e.preventDefault(); e.returnValue = ""; } });
 function pintarIncid() {
   const b = $("incid"); if (!b) return;
-  b.hidden = !(S.inc > 0) || PREVIA || !ALUMNO;
+  b.hidden = !(S.inc > 0) || !ALUMNO;
   b.textContent = "Incidencias: " + S.inc + " (−" + S.inc + " pt" + (S.inc === 1 ? "" : "s") + ")";
 }
 
@@ -707,7 +707,14 @@ function mostrar() {
 async function entregar() {
   if (enviando) return; enviando = true;
   vigilando = false; S.i = D.length; guardarLocal(); progreso();
-  if (PREVIA) { enviando = false; return pantalla(`<h2>Fin de la vista previa</h2><p>Así termina la evaluación para el alumno. No se guardó nada.</p><div class="pie" style="justify-content:center"><button class="btn" style="margin-left:0" onclick="location.reload()">Volver al panel del docente</button></div>`); }
+  if (PREVIA) {
+    enviando = false;
+    pantalla(`<div class="numq">Vista previa · entregado</div><h2>Fin de la evaluación</h2><p class="ind">Así termina para el alumno. Esta prueba no se guardó en el Panel.</p>${textoIncid(S.inc)}
+      <div class="pie" style="justify-content:center"><button class="btn sec" id="pv-volver">Volver al panel</button><button class="btn" id="pv-corregir" style="margin-left:0">Corregir mi prueba</button></div>`);
+    $("pv-volver").onclick = vistaDocente;
+    $("pv-corregir").onclick = () => revisar({ codigo: "previa", nombre: "Mi prueba (vista previa)", grupo: "docente" }, { estado: "entregado", respuestas: JSON.parse(JSON.stringify(S.r)), incidentes: S.inc, revision: {} }, true);
+    return;
+  }
   pantalla(`<h2>Enviando tus respuestas…</h2><p>No cierres esta pestaña.</p>`);
   for (let k = 1; k <= 3; k++) {
     try { const r = await enviarAvance(true); enviando = false; try { localStorage.removeItem(LKEY()); } catch (e) {} return pantallaEntregado(r.incidentes); }
@@ -781,6 +788,7 @@ function cargarRevision() {
   return new Promise((res, rej) => { if (window.EC_REV) return res(); const s = document.createElement("script"); s.src = "recursos/m1ec3-revision.js?v=" + Date.now(); s.onload = res; s.onerror = () => rej(new Error("No se encontró la clave de revisión.")); document.head.appendChild(s); });
 }
 async function vistaDocente() {
+  PREVIA = false; ALUMNO = null; vigilando = false; S = { i: -1, r: {}, inc: 0 }; pintarIncid(); $("escena").classList.remove("ancha");
   document.body.classList.add("modo-docente");
   $("prog-txt").textContent = "Revisión"; $("quien-al").textContent = "Docente";
   pantalla(`<p>Cargando respuestas…</p>`);
@@ -813,7 +821,7 @@ async function vistaDocente() {
   });
 }
 
-function revisar(a, f) {
+function revisar(a, f, previa) {
   const rev = JSON.parse(JSON.stringify(f.revision || {}));         // { q1: {0: true, 1: false}, ... }
   const resp = f.respuestas || {};
   const guardado = S; S = { i: 0, r: JSON.parse(JSON.stringify(resp)), inc: 0 };   // los resúmenes leen S.r
@@ -825,7 +833,7 @@ function revisar(a, f) {
   const esc_ = $("escena"); esc_.classList.add("ancha");
   esc_.innerHTML = `<button class="volver" id="volver">← Todos los alumnos</button>
     <div class="ficha-cab"><div><h2>${esc(Aula.nombreBonito(a.nombre))}</h2><p class="mut">${esc(a.codigo)} · ${esc(a.grupo)} · ${f.estado === "en curso" ? "respondiendo (pregunta " + (f.paso + 1) + " de " + D.length + ")" : f.estado}${f.hora ? " · " + fmtHora(f.hora) : ""}</p></div>
-      <div class="ficha-acc"><button class="btn sec" id="auto">Sugerir las cerradas</button><button class="btn sec" id="reini">Reiniciar su evaluación</button></div></div>
+      <div class="ficha-acc"><button class="btn sec" id="auto">Sugerir las cerradas</button>${previa ? "" : `<button class="btn sec" id="reini">Reiniciar su evaluación</button>`}</div></div>
     ${puede ? "" : `<div class="incid-caja">El alumno todavía está respondiendo. Podrás calificar cuando entregue.</div>`}
     ${f.incidentes ? `<div class="incid-caja">${f.incidentes} incidencia${f.incidentes === 1 ? "" : "s"} registrada${f.incidentes === 1 ? "" : "s"}: se descontará${f.incidentes === 1 ? "" : "n"} ${f.incidentes} punto${f.incidentes === 1 ? "" : "s"} al guardar.</div>` : ""}
     <div id="preguntas">${D.map((d, qi) => {
@@ -838,7 +846,8 @@ function revisar(a, f) {
     }).join("")}</div>
     <div class="barra-nota" id="barra-nota"></div>`;
   $("volver").onclick = vistaDocente;
-  $("reini").onclick = () => modal(`<p>¿Reiniciar la evaluación de <b>${esc(Aula.nombreBonito(a.nombre))}</b>? Se borran sus respuestas, incidencias y nota, y podrá empezar de nuevo.</p>`, [["Cancelar", false], ["Reiniciar", true]]).then(async i => {
+  if (previa) $("volver").textContent = "← Volver al panel (la prueba se descarta)";
+  if (!previa) $("reini").onclick = () => modal(`<p>¿Reiniciar la evaluación de <b>${esc(Aula.nombreBonito(a.nombre))}</b>? Se borran sus respuestas, incidencias y nota, y podrá empezar de nuevo.</p>`, [["Cancelar", false], ["Reiniciar", true]]).then(async i => {
     if (i !== 1) return;
     try { await Aula.api("evalReiniciar", { id: EVAL_ID, codigos: [a.codigo] }); toast("Evaluación reiniciada."); vistaDocente(); } catch (ex) { toast("No se pudo: " + ex.message); }
   });
@@ -869,10 +878,11 @@ function revisar(a, f) {
     $("barra-nota").innerHTML = `<div class="bn-cuenta"><span>Puntaje <b>${fmtPts(p)}</b> / ${TOTAL_PTS}</span><span class="menos">Incidencias <b>−${inc}</b></span><span class="igual">Nota <b>${fmtPts(nota)}</b></span>${fl ? `<span class="falta">${fl} parte${fl === 1 ? "" : "s"} sin marcar</span>` : ""}</div>
       <button class="btn" id="ok" ${puede ? "" : "disabled"}>OK, guardar nota</button>`;
     $("ok").onclick = () => {
-      const txt = `<h3>Guardar la nota de ${esc(Aula.nombreBonito(a.nombre))}</h3><p>Puntaje: <b>${fmtPts(p)}</b><br>Incidencias: <b>${inc}</b> (−${inc} pt${inc === 1 ? "" : "s"})<br>Nota final: <b>${fmtPts(nota)}</b></p>${fl ? `<p class="rojo">Hay ${fl} parte${fl === 1 ? "" : "s"} sin marcar: cuentan como 0.</p>` : ""}<p>El alumno verá su nota y el descuento al abrir la evaluación.</p>`;
+      const txt = `<h3>Guardar la nota de ${esc(Aula.nombreBonito(a.nombre))}</h3><p>Puntaje: <b>${fmtPts(p)}</b><br>Incidencias: <b>${inc}</b> (−${inc} pt${inc === 1 ? "" : "s"})<br>Nota final: <b>${fmtPts(nota)}</b></p>${fl ? `<p class="rojo">Hay ${fl} parte${fl === 1 ? "" : "s"} sin marcar: cuentan como 0.</p>` : ""}${previa ? "<p>Es tu prueba: no se guarda en el Panel. Verás la nota como la vería el alumno.</p>" : "<p>El alumno verá su nota y el descuento al abrir la evaluación.</p>"}`;
       modal(txt, [["Cancelar", false], ["Guardar", true]]).then(async i => {
         if (i !== 1) return;
         const limpio = {}; Object.keys(rev).forEach(q => { limpio[q] = {}; Object.keys(rev[q]).forEach(k => { if (rev[q][k] !== undefined) limpio[q][k] = rev[q][k]; }); });
+        if (previa) return notaPrevia({ puntaje: p, descuento: inc, nota });
         try { const r = await Aula.api("evalCalificar", { id: EVAL_ID, codigo: a.codigo, revision: limpio, puntaje: p }); toast(`Nota guardada: ${fmtPts(r.nota)} (puntaje ${fmtPts(r.puntaje)} − ${r.descuento}).`); vistaDocente(); }
         catch (ex) { toast("No se guardó: " + ex.message); }
       });
@@ -893,9 +903,23 @@ function descargarCSV(alumnos, filas) {
 }
 function vistaPrevia() {
   PREVIA = true; ALUMNO = { codigo: "previa", nombre: "Vista previa" }; $("escena").classList.remove("ancha");
-  S = { i: 0, r: {}, inc: 0 }; $("quien-al").textContent = "Vista previa (no se guarda)";
-  toast("Vista previa: así lo ve el alumno. No se guarda nada ni cuenta incidencias.");
-  mostrar();
+  S = { i: -1, r: {}, inc: 0 }; $("quien-al").textContent = "Vista previa (no se guarda)"; progreso();
+  pantalla(`<div class="numq">Vista previa del docente</div><h2>Evaluación continua final</h2><p class="ind">Así la ve el alumno. Las incidencias se cuentan igual para que pruebes el descuento, pero nada se guarda en el Panel. Al final podrás corregir tu prueba.</p>${REGLAS}
+    <label class="check"><input type="checkbox" id="acepto"> Leí las reglas y entiendo que cada incidencia me descuenta 1 punto.</label>
+    <div class="pie" style="justify-content:center"><button class="btn sec" id="pv-volver">Volver al panel</button><button class="btn" id="empezar" style="margin-left:0">Empezar la evaluación</button></div>`);
+  $("pv-volver").onclick = vistaDocente;
+  $("empezar").onclick = () => {
+    if (!$("acepto").checked) return toast("Marca la casilla para confirmar que leíste las reglas.");
+    S = { i: 0, r: {}, inc: 0 }; vigilando = true; mostrar();
+  };
+}
+function notaPrevia(r) {
+  $("escena").classList.remove("ancha");
+  pantalla(`<div class="numq">Vista previa · calificado</div><h2>Así vería el alumno su nota</h2>
+    <div class="cuenta"><div><small>Puntaje de tus respuestas</small><b>${fmtPts(r.puntaje)}</b></div><div class="menos"><small>Incidencias</small><b>−${fmtPts(r.descuento)}</b></div><div class="igual"><small>Nota final</small><b>${fmtPts(r.nota)}</b></div></div>
+    ${r.descuento ? `<p class="ind">Se te descontó${r.descuento === 1 ? "" : "aron"} ${r.descuento} punto${r.descuento === 1 ? "" : "s"} por las incidencias registradas durante la evaluación.</p>` : `<p class="ind">No tuviste incidencias.</p>`}
+    <div class="pie" style="justify-content:center"><button class="btn" id="pv-volver" style="margin-left:0">Volver al panel</button></div>`);
+  $("pv-volver").onclick = vistaDocente; window.scrollTo(0, 0);
 }
 
 /* ---------- arranque ---------- */
