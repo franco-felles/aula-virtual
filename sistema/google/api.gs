@@ -41,7 +41,7 @@ const ACCIONES = {
   tareaLista: apiTareaLista, tareaGuardar: apiTareaGuardar, tareaOpciones: apiTareaOpciones, tareaBorrar: apiTareaBorrar,
   tareaVer: apiTareaVer, tareaSubir: apiTareaSubir, tareaPdf: apiTareaPdf, tareaCalificar: apiTareaCalificar, tareaReiniciar: apiTareaReiniciar,
   tareaMiPdf: apiTareaMiPdf, tareaHoja: apiTareaHoja,
-  evalVer: apiEvalVer, evalGuardar: apiEvalGuardar, evalLista: apiEvalLista, evalCalificar: apiEvalCalificar, evalReiniciar: apiEvalReiniciar
+  evalVer: apiEvalVer, evalGuardar: apiEvalGuardar, evalLista: apiEvalLista, evalCalificar: apiEvalCalificar, evalReiniciar: apiEvalReiniciar, evalAcceso: apiEvalAcceso
 };
 
 /* ======================= SESIÓN ======================= */
@@ -958,6 +958,8 @@ function evalPublica(f, conRespuestas) {
   if (conRespuestas) o.respuestas = leerJSON(f.RESPUESTAS, {});
   return o;
 }
+/** Grupos con el acceso cerrado a esa evaluación (se guardan en las propiedades del script). */
+function evalCerrados(id) { return leerJSON(PropertiesService.getScriptProperties().getProperty("evalCerrados_" + id), []); }
 const conNota = (o, f) => Object.assign(o, { puntaje: Number(f.PUNTAJE) || 0, descuento: Number(f.DESCUENTO) || 0, nota: Number(f.NOTA) || 0, calificado: f.CALIFICADO });
 
 /** Alumno: su avance (para continuar donde se quedó) o, si ya fue calificado, su nota. */
@@ -965,6 +967,8 @@ function apiEvalVer(req) {
   const s = sesionDe(req, "alumno");
   const a = alumnoDeSesion(s, req.codigo), id = normEval(req.id);
   const f = evalFilas(id).filas.find(x => x.CODIGO === a.CODIGO);
+  const cerrada = evalCerrados(id).indexOf(a.GRUPO) >= 0;
+  if (cerrada && (!f || !f.ESTADO || f.ESTADO === "en curso")) return { estado: "cerrado", version: VERSION_API };
   if (!f) return { estado: "nuevo", version: VERSION_API };
   const o = evalPublica(f, f.ESTADO === "en curso" || !f.ESTADO);
   if (f.ESTADO === "calificado") conNota(o, f);
@@ -982,6 +986,8 @@ function apiEvalGuardar(req) {
     const { sh, t, filas } = evalFilas(id);
     const f = filas.find(x => x.CODIGO === a.CODIGO);
     if (f && f.ESTADO && f.ESTADO !== "en curso") throw new Error("Ya entregaste esta evaluación.");
+    // con el acceso cerrado ya no se avanza, pero quien estaba respondiendo sí puede entregar lo que tiene
+    if (evalCerrados(id).indexOf(a.GRUPO) >= 0 && !(f && req.entregar)) throw new Error("La evaluación está cerrada para tu grupo.");
     const inc = Math.max(f ? Number(f.INCIDENTES) || 0 : 0, Math.max(0, Math.floor(Number(req.incidentes) || 0)));
     const paso = Math.max(f ? Number(f.PASO) || 0 : 0, Math.max(0, Math.floor(Number(req.paso) || 0)));
     const cambios = { ESTADO: req.entregar ? "entregado" : "en curso", PASO: paso, INCIDENTES: inc, HORA: new Date(), RESPUESTAS: resp };
@@ -996,7 +1002,7 @@ function apiEvalLista(req) {
   sesionDe(req, "docente");
   const id = normEval(req.id);
   return { filas: evalFilas(id).filas.map(f => Object.assign(conNota(evalPublica(f, true), f), { revision: leerJSON(f.REVISION, {}) })),
-           alumnos: alumnosTodos().filter(esActivo).map(pub), version: VERSION_API };
+           alumnos: alumnosTodos().filter(esActivo).map(pub), cerrados: evalCerrados(id), version: VERSION_API };
 }
 
 /** Docente: guarda los ✓ / ✗ y el puntaje; el Panel descuenta 1 punto por incidencia. */
@@ -1015,6 +1021,19 @@ function apiEvalCalificar(req) {
     escribirFila(sh, t, f._fila, { ESTADO: "calificado", REVISION: JSON.stringify(req.revision || {}), PUNTAJE: redondear(puntaje, 2),
                                     DESCUENTO: descuento, NOTA: nota, CALIFICADO: new Date() });
     return { puntaje: redondear(puntaje, 2), descuento, nota };
+  } finally { lock.releaseLock(); }
+}
+
+/** Docente: abre o cierra la evaluación para uno o varios grupos. */
+function apiEvalAcceso(req) {
+  sesionDe(req, "docente");
+  const id = normEval(req.id), grupos = [].concat(req.grupos || []).map(String);
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    let c = evalCerrados(id).filter(g => grupos.indexOf(g) < 0);
+    if (req.cerrar) c = c.concat(grupos);
+    PropertiesService.getScriptProperties().setProperty("evalCerrados_" + id, JSON.stringify(c));
+    return { cerrados: c };
   } finally { lock.releaseLock(); }
 }
 

@@ -191,12 +191,26 @@
   .doc-tools .btn, .ficha-acc .btn { padding:8px 16px; font-size:14px; }
   h3.grupo { margin:22px 0 10px; font-size:17px; }
   .alumnos { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:8px; }
-  button.alumno { display:flex; align-items:center; gap:10px; text-align:left; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
-  button.alumno:hover { border-color:var(--moss); background:#f2f6f3; }
-  button.alumno.sin { opacity:.55; }
-  button.alumno .t { flex:1; min-width:0; } button.alumno .t b { display:block; font-size:14px; } button.alumno .t small { font-size:12px; color:var(--mut); }
-  button.alumno .g { flex:none; font:700 12.5px "IBM Plex Mono", monospace; border-radius:8px; padding:5px 9px; background:#ece8dc; color:var(--mut); }
-  button.alumno .g.cal { background:var(--moss); color:#fff; font-size:15px; } button.alumno .g.ent { background:#b3752c; color:#fff; } button.alumno .g.cur { background:#e6eefc; color:#1a4fb0; }
+  .alumno { display:flex; align-items:center; gap:10px; text-align:left; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+  .alumno:hover { border-color:var(--moss); background:#f2f6f3; }
+  .alumno.sin { opacity:.55; }
+  .alumno .abrir { display:flex; align-items:center; gap:10px; flex:1; min-width:0; background:none; border:0; padding:0; text-align:left; }
+  .alumno .borrar { flex:none; width:28px; height:28px; border-radius:8px; border:1px solid var(--line); background:#fff; color:#b3362c; font-size:17px; line-height:1; }
+  .alumno .borrar:hover { background:#fdecea; border-color:#efc3bf; }
+  .doc-filtros { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0 0; }
+  .doc-filtros input { flex:1 1 300px; font:15px "IBM Plex Sans", sans-serif; padding:10px 13px; border:1px solid #c4bea8; border-radius:10px; background:#fff; }
+  .doc-filtros select { font:15px "IBM Plex Sans", sans-serif; padding:9px 11px; border:1px solid #c4bea8; border-radius:10px; background:#fff; }
+  .grupo-cab { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin:22px 0 10px; padding-top:12px; border-top:1px solid var(--line); }
+  .grupo-cab h3.grupo { margin:0; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .grupo-cab h3 small { font-size:13px; font-weight:400; color:var(--mut); }
+  .acceso { font-size:12px; font-weight:600; border-radius:20px; padding:3px 10px; }
+  .acceso.abierto { background:#eaf5ee; color:#1f5c35; } .acceso.cerrado { background:#fdecea; color:#7d211b; }
+  .g-acc { display:flex; gap:6px; flex-wrap:wrap; } .g-acc .btn { padding:6px 12px; font-size:13px; }
+  .btn.sec.rojo-b { color:#b3362c; border-color:#e3a59e; }
+  .oculto-txt { margin:0 0 6px; }
+  .alumno .t { flex:1; min-width:0; } .alumno .t b { display:block; font-size:14px; } .alumno .t small { font-size:12px; color:var(--mut); }
+  .alumno .g { flex:none; font:700 12.5px "IBM Plex Mono", monospace; border-radius:8px; padding:5px 9px; background:#ece8dc; color:var(--mut); }
+  .alumno .g.cal { background:var(--moss); color:#fff; font-size:15px; } .alumno .g.ent { background:#b3752c; color:#fff; } .alumno .g.cur { background:#e6eefc; color:#1a4fb0; }
   .volver { background:none; border:0; color:var(--moss); font-weight:600; padding:0; margin-bottom:10px; }
   .ficha-cab { display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; align-items:flex-end; margin-bottom:6px; }
   .ficha-cab h2 { margin:0; font-size:24px; } .mut { color:var(--mut); font-size:14px; margin:4px 0 0; }
@@ -755,6 +769,7 @@ async function cargarAlumno(a) {
   catch (ex) { return pantalla(`<h2>No se pudo abrir la evaluación</h2><p class="ind">${/desconocida/i.test(ex.message) ? "La evaluación todavía no está habilitada. Avísale a tu docente." : esc(ex.message)}</p>`); }
   let local = null; try { local = JSON.parse(localStorage.getItem(LKEY())); } catch (e) {}
   if (r.estado === "calificado") return pantallaNota(r);
+  if (r.estado === "cerrado") return pantalla(`<div class="numq">Evaluación cerrada</div><h2>La evaluación está cerrada para tu grupo</h2><p class="ind">Tu docente cerró el acceso. Si crees que es un error, avísale.</p>${botonFinal()}`);
   if (r.estado === "entregado") return pantallaEntregado(r.incidentes);
   if (r.estado === "nuevo") {
     S = { i: -1, r: {}, inc: 0 };
@@ -801,24 +816,78 @@ async function vistaDocente() {
   const filas = {}; d.filas.forEach(f => filas[f.codigo] = f);
   const alumnos = d.alumnos;
   const grupos = [...new Set(alumnos.map(a => a.grupo))].sort();
-  const nEnt = d.filas.filter(f => f.estado === "entregado").length, nCal = d.filas.filter(f => f.estado === "calificado").length, nCur = d.filas.filter(f => f.estado === "en curso").length;
+  let cerrados = d.cerrados || [];
+  let ocultos = []; try { ocultos = JSON.parse(localStorage.getItem("ec3-ocultos")) || []; } catch (e) {}
+  let filtro = "", soloEstado = "";
   const esc_ = $("escena"); esc_.classList.add("ancha");
   esc_.innerHTML = `<div class="doc-cab"><div><div class="numq">Docente · revisión</div><h2>Evaluación continua final</h2>
       <p class="ind">Haz clic en un alumno para revisar sus respuestas. Marca ✓ o ✗ en cada parte: los ✓ suman. Al guardar, el sistema descuenta 1 punto por cada incidencia.</p></div>
-      <div class="stats"><span><b>${nCur}</b> respondiendo</span><span><b>${nEnt}</b> por calificar</span><span><b>${nCal}</b> calificados</span><span><b>${alumnos.length}</b> activos</span></div></div>
-    <div class="doc-tools"><button class="btn sec" id="prev">Ver como alumno (vista previa)</button><button class="btn sec" id="csv">Descargar notas (Excel)</button><button class="btn sec" id="recargar">Actualizar</button></div>
+      <div class="stats" id="stats"></div></div>
+    <div class="doc-tools"><button class="btn sec" id="prev">Ver como alumno (vista previa)</button><button class="btn sec" id="csv">Descargar notas (Excel)</button><button class="btn sec" id="recargar">Actualizar</button>
+      <button class="btn sec" id="cerrar-todo">Cerrar acceso a todos</button><button class="btn sec" id="abrir-todo">Abrir acceso a todos</button></div>
+    <div class="doc-filtros"><input id="buscar" type="search" placeholder="Buscar alumno por nombre o código…" autocomplete="off">
+      <select id="estado"><option value="">Todos los estados</option><option value="ent">Por calificar</option><option value="cur">Respondiendo</option><option value="cal">Calificados</option><option value="sin">No empezaron</option></select></div>
     <div id="lista"></div>`;
   $("prev").onclick = vistaPrevia; $("recargar").onclick = vistaDocente; $("csv").onclick = () => descargarCSV(alumnos, filas);
-  const etiqueta = f => !f ? ["—", ""] : f.estado === "calificado" ? [fmtPts(f.nota), "cal"] : f.estado === "entregado" ? ["Por calificar", "ent"] : ["Respondiendo " + (f.paso + 1) + "/" + D.length, "cur"];
-  $("lista").innerHTML = grupos.map(g => `<h3 class="grupo">Grupo ${esc(g)}</h3><div class="alumnos">${alumnos.filter(a => a.grupo === g).sort((x, y) => (x.n || 0) - (y.n || 0)).map(a => {
-    const f = filas[a.codigo], [t, c] = etiqueta(f);
-    return `<button class="alumno ${f ? "" : "sin"}" data-c="${esc(a.codigo)}"><span class="t"><b>${esc(Aula.nombreBonito(a.nombre))}</b><small>${esc(a.codigo)}${f && f.incidentes ? ` · ${f.incidentes} incidencia${f.incidentes === 1 ? "" : "s"}` : ""}</small></span><span class="g ${c}">${esc(t)}</span></button>`;
-  }).join("")}</div>`).join("");
-  document.querySelectorAll(".alumno[data-c]").forEach(b => b.onclick = () => {
-    const a = alumnos.find(x => x.codigo === b.dataset.c), f = filas[a.codigo];
-    if (!f) return toast("Este alumno todavía no empieza la evaluación.");
-    revisar(a, f);
-  });
+  $("buscar").oninput = e => { filtro = e.target.value; lista(); };
+  $("estado").onchange = e => { soloEstado = e.target.value; lista(); };
+  $("cerrar-todo").onclick = () => acceso(grupos, true);
+  $("abrir-todo").onclick = () => acceso(grupos, false);
+  const etiqueta = f => !f ? ["No empezó", "sin"] : f.estado === "calificado" ? [fmtPts(f.nota), "cal"] : f.estado === "entregado" ? ["Por calificar", "ent"] : ["Respondiendo " + (f.paso + 1) + "/" + D.length, "cur"];
+  const pl = (n, s, p) => n + " " + (n === 1 ? s : p);
+
+  function pintarStats() {
+    const fs = Object.values(filas), cuenta = e => fs.filter(f => f.estado === e).length;
+    $("stats").innerHTML = `<span><b>${cuenta("en curso")}</b> respondiendo</span><span><b>${cuenta("entregado")}</b> por calificar</span><span><b>${cuenta("calificado")}</b> calificados</span><span><b>${alumnos.length}</b> activos</span>`;
+  }
+  function lista() {
+    pintarStats();
+    const pal = Aula.norm(filtro).split(/\s+/).filter(Boolean), buscando = pal.length > 0 || !!soloEstado;
+    $("lista").innerHTML = grupos.map(g => {
+      const delG = alumnos.filter(a => a.grupo === g).sort((x, y) => (x.n || 0) - (y.n || 0));
+      const hits = delG.filter(a => (!pal.length || pal.every(w => Aula.norm(a.nombre + " " + a.codigo).includes(w))) && (!soloEstado || etiqueta(filas[a.codigo])[1] === soloEstado));
+      if (buscando && !hits.length) return "";
+      const oculto = ocultos.includes(g) && !buscando, cerr = cerrados.includes(g), con = delG.filter(a => filas[a.codigo]).length;
+      return `<div class="grupo-cab"><h3 class="grupo">Grupo ${esc(g)} <span class="acceso ${cerr ? "cerrado" : "abierto"}">${cerr ? "Acceso cerrado" : "Acceso abierto"}</span><small>${con} de ${delG.length} con intento</small></h3>
+        <div class="g-acc" data-g="${esc(g)}"><button class="btn sec" data-acc="ver">${oculto ? "Mostrar" : "Ocultar"}</button><button class="btn sec" data-acc="acceso">${cerr ? "Abrir acceso" : "Cerrar acceso"}</button><button class="btn sec rojo-b" data-acc="borrar">Borrar intentos del grupo</button></div></div>
+        ${oculto ? `<p class="mut oculto-txt">Grupo oculto (${pl(delG.length, "alumno", "alumnos")}).</p>` : `<div class="alumnos">${hits.map(a => {
+          const f = filas[a.codigo], [t, c] = etiqueta(f);
+          return `<div class="alumno ${f ? "" : "sin"}"><button class="abrir" data-c="${esc(a.codigo)}"><span class="t"><b>${esc(Aula.nombreBonito(a.nombre))}</b><small>${esc(a.codigo)}${f && f.incidentes ? " · " + pl(f.incidentes, "incidencia", "incidencias") : ""}</small></span><span class="g ${c}">${esc(t)}</span></button>${f ? `<button class="borrar" data-c="${esc(a.codigo)}" title="Borrar su intento">×</button>` : ""}</div>`;
+        }).join("")}</div>`}`;
+    }).join("") || `<p class="mut">Nadie coincide con la búsqueda.</p>`;
+    document.querySelectorAll(".alumno .abrir").forEach(b => b.onclick = () => {
+      const a = alumnos.find(x => x.codigo === b.dataset.c), f = filas[a.codigo];
+      if (!f) return toast("Este alumno todavía no empieza la evaluación.");
+      revisar(a, f);
+    });
+    document.querySelectorAll(".alumno .borrar").forEach(b => b.onclick = () => { const a = alumnos.find(x => x.codigo === b.dataset.c); borrar([a.codigo], Aula.nombreBonito(a.nombre)); });
+    document.querySelectorAll(".g-acc").forEach(box => {
+      const g = box.dataset.g;
+      box.querySelector('[data-acc="ver"]').onclick = () => {
+        ocultos = ocultos.includes(g) ? ocultos.filter(x => x !== g) : ocultos.concat(g);
+        try { localStorage.setItem("ec3-ocultos", JSON.stringify(ocultos)); } catch (e) {}
+        lista();
+      };
+      box.querySelector('[data-acc="acceso"]').onclick = () => acceso([g], !cerrados.includes(g));
+      box.querySelector('[data-acc="borrar"]').onclick = () => borrar(alumnos.filter(a => a.grupo === g && filas[a.codigo]).map(a => a.codigo), "todo el grupo " + g);
+    });
+  }
+  async function acceso(gs, cerrar) {
+    const quien = gs.length === 1 ? "el grupo " + gs[0] : "todos los grupos";
+    const i = await modal(cerrar ? `<h3>Cerrar el acceso a ${esc(quien)}</h3><p>Nadie de ahí podrá empezar ni continuar la evaluación. Quien la tenga abierta todavía podrá <b>entregar</b> lo que ya respondió. Lo ya entregado no se pierde.</p>`
+                                 : `<h3>Abrir el acceso a ${esc(quien)}</h3><p>Podrán empezar la evaluación o continuarla donde se quedaron.</p>`, [["Cancelar", false], [cerrar ? "Cerrar acceso" : "Abrir acceso", true]]);
+    if (i !== 1) return;
+    try { const r = await Aula.api("evalAcceso", { id: EVAL_ID, grupos: gs, cerrar }); cerrados = r.cerrados || []; lista(); toast((cerrar ? "Acceso cerrado: " : "Acceso abierto: ") + quien + "."); }
+    catch (ex) { toast("No se pudo: " + ex.message); }
+  }
+  async function borrar(codigos, quien) {
+    if (!codigos.length) return toast("Nadie de ese grupo tiene un intento todavía.");
+    const i = await modal(`<h3>Borrar intento${codigos.length === 1 ? "" : "s"}</h3><p>¿Borrar el intento de <b>${esc(quien)}</b>? ${codigos.length === 1 ? "Se elimina 1 intento" : "Se eliminan " + codigos.length + " intentos"}: respuestas, incidencias y nota. Podrán empezar de nuevo.</p><p class="rojo">No se puede deshacer.</p>`, [["Cancelar", false], ["Borrar", true]]);
+    if (i !== 1) return;
+    try { await Aula.api("evalReiniciar", { id: EVAL_ID, codigos }); codigos.forEach(c => delete filas[c]); lista(); toast(pl(codigos.length, "intento borrado", "intentos borrados") + "."); }
+    catch (ex) { toast("No se pudo: " + ex.message); }
+  }
+  lista();
 }
 
 function revisar(a, f, previa) {
@@ -833,7 +902,7 @@ function revisar(a, f, previa) {
   const esc_ = $("escena"); esc_.classList.add("ancha");
   esc_.innerHTML = `<button class="volver" id="volver">← Todos los alumnos</button>
     <div class="ficha-cab"><div><h2>${esc(Aula.nombreBonito(a.nombre))}</h2><p class="mut">${esc(a.codigo)} · ${esc(a.grupo)} · ${f.estado === "en curso" ? "respondiendo (pregunta " + (f.paso + 1) + " de " + D.length + ")" : f.estado}${f.hora ? " · " + fmtHora(f.hora) : ""}</p></div>
-      <div class="ficha-acc"><button class="btn sec" id="auto">Sugerir las cerradas</button>${previa ? "" : `<button class="btn sec" id="reini">Reiniciar su evaluación</button>`}</div></div>
+      <div class="ficha-acc"><button class="btn sec" id="auto">Sugerir las cerradas</button>${previa ? "" : `<button class="btn sec" id="reini">Borrar su intento</button>`}</div></div>
     ${puede ? "" : `<div class="incid-caja">El alumno todavía está respondiendo. Podrás calificar cuando entregue.</div>`}
     ${f.incidentes ? `<div class="incid-caja">${f.incidentes} incidencia${f.incidentes === 1 ? "" : "s"} registrada${f.incidentes === 1 ? "" : "s"}: se descontará${f.incidentes === 1 ? "" : "n"} ${f.incidentes} punto${f.incidentes === 1 ? "" : "s"} al guardar.</div>` : ""}
     <div id="preguntas">${D.map((d, qi) => {
