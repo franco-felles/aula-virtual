@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-03T19:03:16.173Z",
+ "generado": "2026-12-04T14:43:18.256Z",
  "v": 1,
  "clases": [
   {
@@ -229,6 +229,14 @@
    "abierto": true,
    "repetir": true,
    "npreg": 33
+  },
+  {
+   "id": "qzmx935d9s2bed",
+   "titulo": "FINAL",
+   "clase": "",
+   "abierto": true,
+   "repetir": true,
+   "npreg": 32
   }
  ]
 }
