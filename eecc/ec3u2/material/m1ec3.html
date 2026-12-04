@@ -262,7 +262,11 @@ function mezclar(arr, semilla) {
 const mez = (arr, k) => S.r && S.r._sem ? mezclar(arr, S.r._sem + ":" + k) : arr;
 const idx = arr => arr.map((_, i) => i);
 const nuevaSemilla = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-const ORDEN = () => mez(D, "preguntas");
+const NPREG = 20;   // a cada alumno le salen 20 de las 21 preguntas (la que no sale también es al azar)
+const ORDEN = () => S.r && S.r._sem ? mezclar(D, S.r._sem + ":preguntas").slice(0, NPREG) : D;
+/* con semilla cada pregunta vale 1 punto (20 × 1 = 20); sin semilla (intentos antiguos) conserva su puntaje original */
+const valorDe = (d, r) => r && r._sem ? TOTAL_PTS / NPREG : d.pts;
+const nPreg = r => r && r._sem ? NPREG : D.length;
 
 /* ---------- utilidades de interacción ---------- */
 function cerrarPop() { document.querySelectorAll(".pop").forEach(p => p.remove()); }
@@ -704,7 +708,7 @@ const REGLAS = `<div class="reglas"><b>Antes de empezar, lee con atención:</b><
 
 /* ---------- progreso ---------- */
 function progreso() {
-  const n = D.length, i = Math.max(0, Math.min(S.i, n));
+  const n = nPreg(S.r), i = Math.max(0, Math.min(S.i, n));
   $("prog-txt").textContent = S.i < 0 ? "Inicio" : S.i >= n ? "Terminado" : `Pregunta ${S.i + 1} de ${n}`;
   $("prog-bar").style.width = (100 * i / n) + "%";
   pintarIncid();
@@ -713,15 +717,15 @@ function progreso() {
 /* ---------- una pregunta ---------- */
 function mostrar() {
   cerrarPop(); window.onresize = null; progreso();
-  if (S.i >= D.length) return;
-  const d = ORDEN()[S.i];
-  $("escena").innerHTML = `<div class="diapo"><div class="numq">Pregunta ${S.i + 1} <span class="vale">· ${fmtPts(d.pts)} pt${d.pts === 1 ? "" : "s"}</span></div><h2>${esc(d.t)}</h2><p class="ind">${d.ind}</p><div id="cuerpo"></div>
-    <div class="pie"><span class="nota">Al pasar a la siguiente no podrás volver a esta.</span><button class="btn" id="sig">${S.i === D.length - 1 ? "Terminar y entregar" : "Siguiente"}</button></div></div>`;
+  if (S.i >= nPreg(S.r)) return;
+  const d = ORDEN()[S.i], vale = valorDe(d, S.r);
+  $("escena").innerHTML = `<div class="diapo"><div class="numq">Pregunta ${S.i + 1} <span class="vale">· ${fmtPts(vale)} pt${vale === 1 ? "" : "s"}</span></div><h2>${esc(d.t)}</h2><p class="ind">${d.ind}</p><div id="cuerpo"></div>
+    <div class="pie"><span class="nota">Al pasar a la siguiente no podrás volver a esta.</span><button class="btn" id="sig">${S.i === nPreg(S.r) - 1 ? "Terminar y entregar" : "Siguiente"}</button></div></div>`;
   const cuerpo = $("cuerpo");
   const pintar = () => { cuerpo.innerHTML = d.html(); enlazarCampos(cuerpo); if (d.enlazar) d.enlazar(cuerpo, pintar); };
   pintar();
   $("sig").onclick = () => {
-    const ultima = S.i === D.length - 1;
+    const ultima = S.i === nPreg(S.r) - 1;
     const avanzar = () => {
       if (ultima) return entregar();
       S.i++; guardarLocal(); enviarAvance().catch(() => {}); window.scrollTo(0, 0); mostrar();
@@ -734,7 +738,7 @@ function mostrar() {
 
 async function entregar() {
   if (enviando) return; enviando = true;
-  vigilando = false; S.i = D.length; guardarLocal(); progreso();
+  vigilando = false; S.i = nPreg(S.r); guardarLocal(); progreso();
   if (PREVIA) {
     enviando = false;
     pantalla(`<div class="numq">Vista previa · entregado</div><h2>Fin de la evaluación</h2><p class="ind">Así termina para el alumno. Esta prueba no se guardó en el Panel.</p>${textoIncid(S.inc)}
@@ -801,10 +805,10 @@ async function cargarAlumno(a) {
   }
   // en curso: continúa donde se quedó (lo más avanzado entre el Panel y esta computadora)
   S = { i: r.paso || 0, r: r.respuestas || {}, inc: r.incidentes || 0 };
-  if (local && local.r && (local.i || 0) >= S.i) { S.i = Math.min(local.i, D.length - 1); S.r = local.r; }
+  if (local && local.r && (local.i || 0) >= S.i) { S.r = local.r; S.i = Math.min(local.i, nPreg(S.r) - 1); }
   S.inc = Math.max(S.inc, (local && local.inc) || 0);
-  if (S.i >= D.length) S.i = D.length - 1;
-  pantalla(`<div class="numq">Evaluación en curso</div><h2>Tu evaluación sigue abierta</h2><p class="ind">Continuarás en la pregunta ${S.i + 1} de ${D.length}.</p>
+  if (S.i >= nPreg(S.r)) S.i = nPreg(S.r) - 1;
+  pantalla(`<div class="numq">Evaluación en curso</div><h2>Tu evaluación sigue abierta</h2><p class="ind">Continuarás en la pregunta ${S.i + 1} de ${nPreg(S.r)}.</p>
     ${S.inc ? `<div class="incid-caja">Llevas <b>${S.inc} incidencia${S.inc === 1 ? "" : "s"}</b>: se descontará${S.inc === 1 ? "" : "n"} <b>${S.inc} punto${S.inc === 1 ? "" : "s"}</b>. Recuerda: no cierres, no minimices ni cambies de ventana.</div>` : REGLAS}
     <div class="pie" style="justify-content:center"><button class="btn" id="seguir" style="margin-left:0">Continuar</button></div>`);
   $("seguir").onclick = () => { vigilando = true; guardarLocal(); mostrar(); };
@@ -847,7 +851,7 @@ async function vistaDocente() {
   $("estado").onchange = e => { soloEstado = e.target.value; lista(); };
   $("cerrar-todo").onclick = () => acceso(grupos, true);
   $("abrir-todo").onclick = () => acceso(grupos, false);
-  const etiqueta = f => !f ? ["No empezó", "sin"] : f.estado === "calificado" ? [fmtPts(f.nota), "cal"] : f.estado === "entregado" ? ["Por calificar", "ent"] : ["Respondiendo " + (f.paso + 1) + "/" + D.length, "cur"];
+  const etiqueta = f => !f ? ["No empezó", "sin"] : f.estado === "calificado" ? [fmtPts(f.nota), "cal"] : f.estado === "entregado" ? ["Por calificar", "ent"] : ["Respondiendo " + (f.paso + 1) + "/" + nPreg(f.respuestas), "cur"];
   const pl = (n, s, p) => n + " " + (n === 1 ? s : p);
 
   function pintarStats() {
@@ -908,23 +912,26 @@ function revisar(a, f, previa) {
   const rev = JSON.parse(JSON.stringify(f.revision || {}));         // { q1: {0: true, 1: false}, ... }
   const resp = f.respuestas || {};
   const guardado = S; S = { i: 0, r: JSON.parse(JSON.stringify(resp)), inc: 0 };   // los resúmenes leen S.r
-  const resumenes = D.map(d => { try { return d.resumen(); } catch (e) { return "(no se pudo mostrar)"; } });
-  const notas = D.map(d => { const x = EC_REV[d.id]; try { return x && x.nota ? x.nota(S.r[d.id] || {}, S.r) : ""; } catch (e) { return ""; } });
-  const autos = D.map(d => (EC_REV[d.id] ? EC_REV[d.id].items : []).map(it => { try { return it.auto ? it.auto(S.r[d.id] || {}, S.r) : null; } catch (e) { return null; } }));
+  // solo las preguntas que le salieron, en el orden original; cada parte escalada al valor de su pregunta
+  const DS = ORDEN().slice().sort((x, y) => D.indexOf(x) - D.indexOf(y)), conSem = !!S.r._sem;
+  const VAL = TOTAL_PTS / NPREG, ip = (d, it) => conSem ? it.pts * VAL / d.pts : it.pts;   // S se restaura abajo: no leer S.r aquí
+  const resumenes = DS.map(d => { try { return d.resumen(); } catch (e) { return "(no se pudo mostrar)"; } });
+  const notas = DS.map(d => { const x = EC_REV[d.id]; try { return x && x.nota ? x.nota(S.r[d.id] || {}, S.r) : ""; } catch (e) { return ""; } });
+  const autos = DS.map(d => (EC_REV[d.id] ? EC_REV[d.id].items : []).map(it => { try { return it.auto ? it.auto(S.r[d.id] || {}, S.r) : null; } catch (e) { return null; } }));
   S = guardado;
   const puede = f.estado !== "en curso";
   const esc_ = $("escena"); esc_.classList.add("ancha");
   esc_.innerHTML = `<button class="volver" id="volver">← Todos los alumnos</button>
-    <div class="ficha-cab"><div><h2>${esc(Aula.nombreBonito(a.nombre))}</h2><p class="mut">${esc(a.codigo)} · ${esc(a.grupo)} · ${f.estado === "en curso" ? "respondiendo (pregunta " + (f.paso + 1) + " de " + D.length + ")" : f.estado}${f.hora ? " · " + fmtHora(f.hora) : ""}</p></div>
+    <div class="ficha-cab"><div><h2>${esc(Aula.nombreBonito(a.nombre))}</h2><p class="mut">${esc(a.codigo)} · ${esc(a.grupo)} · ${f.estado === "en curso" ? "respondiendo (pregunta " + (f.paso + 1) + " de " + DS.length + ")" : f.estado}${f.hora ? " · " + fmtHora(f.hora) : ""}</p></div>
       <div class="ficha-acc"><button class="btn sec" id="auto">Sugerir las cerradas</button>${previa ? "" : `<button class="btn sec" id="reini">Borrar su intento</button>`}</div></div>
     ${puede ? "" : `<div class="incid-caja">El alumno todavía está respondiendo. Podrás calificar cuando entregue.</div>`}
     ${f.incidentes ? `<div class="incid-caja">${f.incidentes} incidencia${f.incidentes === 1 ? "" : "s"} registrada${f.incidentes === 1 ? "" : "s"}: se descontará${f.incidentes === 1 ? "" : "n"} ${f.incidentes} punto${f.incidentes === 1 ? "" : "s"} al guardar.</div>` : ""}
-    <div id="preguntas">${D.map((d, qi) => {
+    <div id="preguntas">${DS.map((d, qi) => {
       const items = EC_REV[d.id] ? EC_REV[d.id].items : [];
       return `<div class="rq"><div class="rq-cab"><b>${qi + 1}. ${esc(d.t)}</b><span class="rq-pts" id="pts-${d.id}"></span></div>
         <pre class="rq-resp">${esc(resumenes[qi])}</pre>${notas[qi] ? `<div class="rq-nota">${esc(notas[qi])}</div>` : ""}
         <div class="items">${items.map((it, k) => `<div class="item" data-q="${d.id}" data-k="${k}"><div class="it-t"><b>${esc(it.t)}</b>${it.esp ? `<small>Esperado: ${esc(it.esp)}</small>` : ""}</div>
-          <span class="it-p">${fmtPts(it.pts)}</span>${autos[qi][k] === null ? "" : `<span class="sug ${autos[qi][k] ? "s-si" : "s-no"}" title="Sugerencia automática">${autos[qi][k] ? "sugiere ✓" : "sugiere ✗"}</span>`}
+          <span class="it-p">${fmtPts(ip(d, it))}</span>${autos[qi][k] === null ? "" : `<span class="sug ${autos[qi][k] ? "s-si" : "s-no"}" title="Sugerencia automática">${autos[qi][k] ? "sugiere ✓" : "sugiere ✗"}</span>`}
           <button class="mk-si" ${puede ? "" : "disabled"}>✓</button><button class="mk-no" ${puede ? "" : "disabled"}>✗</button></div>`).join("")}</div></div>`;
     }).join("")}</div>
     <div class="barra-nota" id="barra-nota"></div>`;
@@ -937,7 +944,7 @@ function revisar(a, f, previa) {
   $("auto").onclick = () => {
     if (!puede) return;
     let n = 0;
-    D.forEach((d, qi) => autos[qi].forEach((v, k) => { if (v === null) return; rev[d.id] = rev[d.id] || {}; if (rev[d.id][k] === undefined) { rev[d.id][k] = !!v; n++; } }));
+    DS.forEach((d, qi) => autos[qi].forEach((v, k) => { if (v === null) return; rev[d.id] = rev[d.id] || {}; if (rev[d.id][k] === undefined) { rev[d.id][k] = !!v; n++; } }));
     pintarMarcas(); toast(n ? `Se marcaron ${n} partes cerradas. Revisa y cambia lo que quieras.` : "Las partes cerradas ya estaban marcadas.");
   };
   document.querySelectorAll(".item").forEach(it => {
@@ -945,16 +952,16 @@ function revisar(a, f, previa) {
     it.querySelector(".mk-si").onclick = () => { rev[q] = rev[q] || {}; rev[q][k] = rev[q][k] === true ? undefined : true; pintarMarcas(); };
     it.querySelector(".mk-no").onclick = () => { rev[q] = rev[q] || {}; rev[q][k] = rev[q][k] === false ? undefined : false; pintarMarcas(); };
   });
-  const puntaje = () => Math.round(100 * D.reduce((t, d) => t + (EC_REV[d.id] ? EC_REV[d.id].items : []).reduce((s, it, k) => s + ((rev[d.id] || {})[k] === true ? it.pts : 0), 0), 0)) / 100;
-  const faltan = () => D.reduce((t, d) => t + (EC_REV[d.id] ? EC_REV[d.id].items : []).filter((it, k) => (rev[d.id] || {})[k] === undefined).length, 0);
+  const puntaje = () => Math.round(100 * DS.reduce((t, d) => t + (EC_REV[d.id] ? EC_REV[d.id].items : []).reduce((s, it, k) => s + ((rev[d.id] || {})[k] === true ? ip(d, it) : 0), 0), 0)) / 100;
+  const faltan = () => DS.reduce((t, d) => t + (EC_REV[d.id] ? EC_REV[d.id].items : []).filter((it, k) => (rev[d.id] || {})[k] === undefined).length, 0);
   function pintarMarcas() {
     document.querySelectorAll(".item").forEach(it => {
       const v = (rev[it.dataset.q] || {})[it.dataset.k];
       it.classList.toggle("si", v === true); it.classList.toggle("no", v === false);
     });
-    D.forEach(d => {
+    DS.forEach(d => {
       const items = EC_REV[d.id] ? EC_REV[d.id].items : [];
-      const got = items.reduce((s, it, k) => s + ((rev[d.id] || {})[k] === true ? it.pts : 0), 0), max = items.reduce((s, it) => s + it.pts, 0);
+      const got = items.reduce((s, it, k) => s + ((rev[d.id] || {})[k] === true ? ip(d, it) : 0), 0), max = items.reduce((s, it) => s + ip(d, it), 0);
       const el = $("pts-" + d.id); if (el) el.textContent = fmtPts(got) + " / " + fmtPts(max) + " pts";
     });
     const p = puntaje(), inc = f.incidentes || 0, nota = Math.max(0, Math.round((p - inc) * 10) / 10), fl = faltan();
