@@ -250,6 +250,20 @@ function toast(m) { document.querySelectorAll(".toast").forEach(t => t.remove())
 let S = { i: -1, r: {}, inc: 0 };
 const R = id => S.r[id] || (S.r[id] = {});
 
+/* ---------- orden aleatorio por alumno ----------
+   Al empezar se guarda una semilla en S.r._sem. Con ella el orden de las preguntas y de las
+   opciones es siempre el mismo para ese alumno (aunque recargue o cambie de computadora).
+   Sin semilla (intentos empezados antes del cambio) todo queda en el orden original. */
+function mezclar(arr, semilla) {
+  let h = 2166136261; for (const c of String(semilla)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  const rnd = () => { h = (h + 0x6D2B79F5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a;
+}
+const mez = (arr, k) => S.r && S.r._sem ? mezclar(arr, S.r._sem + ":" + k) : arr;
+const idx = arr => arr.map((_, i) => i);
+const nuevaSemilla = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const ORDEN = () => mez(D, "preguntas");
+
 /* ---------- utilidades de interacción ---------- */
 function cerrarPop() { document.querySelectorAll(".pop").forEach(p => p.remove()); }
 document.addEventListener("mousedown", e => { if (!e.target.closest(".pop, .tok, .mk")) cerrarPop(); });
@@ -376,8 +390,8 @@ const PERI_OK = ["Entrada y salida", "Entrada", "Salida", "Entrada y salida", "E
 D.push({ id: "q2", t: "Periféricos del hospital",
   ind: "Elige qué tipo de periférico es cada equipo y escribe por qué.",
   html() {
-    const r = R("q2");
-    return `<div class="peri">${PERI.map((p, i) => `<div class="eq">${esc(p)}</div><div class="opts">${["Entrada", "Salida", "Entrada y salida"].map(o => `<button class="op ${r["t" + i] === o ? "on" : ""}" data-i="${i}" data-o="${o}">${o}</button>`).join("")}</div>
+    const r = R("q2"), ops = mez(["Entrada", "Salida", "Entrada y salida"], "q2-op");
+    return `<div class="peri">${mez(idx(PERI), "q2").map(i => `<div class="eq">${esc(PERI[i])}</div><div class="opts">${ops.map(o => `<button class="op ${r["t" + i] === o ? "on" : ""}" data-i="${i}" data-o="${o}">${o}</button>`).join("")}</div>
       <input class="t" data-id="q2" data-k="p${i}" value="${esc(r["p" + i] || "")}" placeholder="¿Por qué?">`).join("")}</div>`;
   },
   enlazar(el, re) { el.querySelectorAll(".op").forEach(b => b.onclick = () => { R("q2")["t" + b.dataset.i] = b.dataset.o; guardar(); re(); }); },
@@ -396,8 +410,8 @@ const MEM = [
 D.push({ id: "q3", t: "¿RAM o disco?",
   ind: "Arrastra cada situación a la caja que corresponde.",
   html() {
-    const r = R("q3"); const card = m => `<div class="tarjeta" data-c="${m[0]}"><b>${m[0]})</b> ${esc(m[1])}</div>`;
-    const sueltas = MEM.filter(m => !r[m[0]]);
+    const r = R("q3"); const card = m => `<div class="tarjeta" data-c="${m[0]}">${esc(m[1])}</div>`;
+    const sueltas = mez(MEM, "q3").filter(m => !r[m[0]]);
     return `<div class="pool tarjetas" data-zona="pool">${sueltas.map(card).join("") || '<span style="color:var(--mut);font-size:14px;margin:auto">Ya ubicaste todas. Puedes moverlas si cambias de opinión.</span>'}</div>
       <div class="cajas"><div class="caja" data-zona="ram"><span class="rot">Memoria RAM</span>${MEM.filter(m => r[m[0]] === "ram").map(card).join("")}</div>
       <div class="caja" data-zona="disco"><span class="rot">Disco (SSD)</span>${MEM.filter(m => r[m[0]] === "disco").map(card).join("")}</div></div>`;
@@ -421,7 +435,7 @@ D.push({ id: "q5", t: "¿Buscador o navegador?",
   html() {
     const r = R("q5");
     const logo = (l, flota, i) => `<div class="logo ${flota ? "flota" : ""}" data-l="${l[0]}" ${flota ? `style="left:${(i % 8) * 12 + 1 + (hash(l[0]) % 3)}%;top:${Math.floor(i / 8) * 118 + 12 + hash(l[1]) % 18}px;animation-delay:-${hash(l[0]) % 40 / 10}s"` : ""}><img src="${LOGOS[l[0]]}" alt=""><span>${esc(l[1])}</span></div>`;
-    const sueltos = LG.filter(l => !r[l[0]]);
+    const sueltos = mez(LG, "q5").filter(l => !r[l[0]]);
     return `<div class="pool" data-zona="pool" style="height:260px">${sueltos.map((l, i) => logo(l, true, i)).join("")}${sueltos.length ? "" : '<div class="vacio-txt">¡Listo! Ya guardaste todos los logos.</div>'}</div>
       <div class="sacos"><div class="saco" data-zona="nav"><span class="rot">NAVEGADORES</span>${LG.filter(l => r[l[0]] === "nav").map(l => logo(l)).join("")}</div>
       <div class="saco" data-zona="bus"><span class="rot">BUSCADORES</span>${LG.filter(l => r[l[0]] === "bus").map(l => logo(l)).join("")}</div></div>`;
@@ -438,7 +452,7 @@ const CV = [["Foto", "Selfie en la playa con filtro de orejitas", 1], ["Nombre",
   ["Referencia", "Lic. Rosa Paredes, jefa de prácticas", 0], ["Referencia", "Carmen Ríos, mi tía", 1]];
 D.push({ id: "q6", t: "¿Qué no debería ir en el CV?",
   ind: "Haz clic en los <b>7 datos</b> que no deberían ir en un CV, según lo trabajado en clase. Se pintarán de rojo. Haz clic otra vez para desmarcar.",
-  html() { const r = R("q6"); const n = CV.filter((_, i) => r[i]).length; return `<div class="cv">${CV.map((c, i) => `<div class="fila ${r[i] ? "mal" : ""}" data-i="${i}"><b>${c[0]}</b><span>${esc(c[1])}</span></div>`).join("")}</div><p style="font-size:14px;color:var(--mut);margin:10px 0 0">Marcaste <b>${n}</b> de 7.</p>`; },
+  html() { const r = R("q6"); const n = CV.filter((_, i) => r[i]).length; return `<div class="cv">${mez(idx(CV), "q6").map(i => `<div class="fila ${r[i] ? "mal" : ""}" data-i="${i}"><b>${CV[i][0]}</b><span>${esc(CV[i][1])}</span></div>`).join("")}</div><p style="font-size:14px;color:var(--mut);margin:10px 0 0">Marcaste <b>${n}</b> de 7.</p>`; },
   enlazar(el, re) { el.querySelectorAll(".fila").forEach(f => f.onclick = () => { const r = R("q6"); r[f.dataset.i] = !r[f.dataset.i]; guardar(); re(); }); },
   vacio: () => !CV.some((_, i) => R("q6")[i]),
   auto: () => { const r = R("q6"); const mal = CV.filter((c, i) => r[i] && !c[2]).length; return { ok: CV.filter((c, i) => r[i] && c[2]).length, de: 7, extra: mal ? " (además marcó " + mal + " que sí van en el CV)" : "" }; },
@@ -453,7 +467,7 @@ D.push({ id: "q7", t: "¿Cómo se lee?",
 
 /* 8. al revés */
 const REV = ["«Si la saturación de oxígeno en la celda C2 es menor a 90, muestra \"Oxígeno\"; de lo contrario, muestra \"Ok\".»", "«Si el grupo sanguíneo en la celda D2 es igual a O+, entonces escribe \"Donante\"; de lo contrario, escribe \"Revisar\".»"];
-D.push({ id: "q8", t: "Ahora al revés",
+D.push({ id: "q8", t: "De la indicación a la fórmula",
   ind: "Lee la indicación de la jefa de enfermeras y escribe la fórmula con la función SI que cumpla con lo que pide.",
   html: () => REV.map((t, i) => campoTexto("q8", "r" + i, `${"ab"[i]}) ${esc(t)}`, { linea: 1, mono: 1, ph: "=SI(…" })).join(""),
   vacio: () => !REV.some((_, i) => (R("q8")["r" + i] || "").trim()), resumen: () => REV.map((_, i) => `${"ab"[i]}) ${R("q8")["r" + i] || "—"}`).join("\n") });
@@ -507,7 +521,7 @@ D.push({ id: "q11", t: "Las partes de Google Sheets",
     box.querySelectorAll(".mk").forEach(b => b.onclick = () => {
       const n = +b.dataset.n; if (n === 9) return toast("El 9 es el ejemplo: ya está resuelto.");
       const usadas = Object.values(r);
-      popLista(b, "Parte número " + n, BANCO.filter(o => o !== MK_OK[9]), usadas, v => { r[n] = v; guardar(); re(); });
+      popLista(b, "Parte número " + n, mez(BANCO.filter(o => o !== MK_OK[9]), "q11"), usadas, v => { r[n] = v; guardar(); re(); });
     });
   },
   vacio: () => !Object.values(R("q11")).some(Boolean),
@@ -541,7 +555,7 @@ D.push({ id: "q14", t: "¿Qué función es?",
   html() {
     const r = R("q14");
     return `<div class="tarjeta" style="font-size:18px;line-height:1.5;padding:18px 22px;max-width:760px;margin-bottom:20px">Es la función encargada de <b>filtrar</b> los datos iguales: de una lista con datos repetidos, deja cada dato <b>una sola vez</b>.</div>
-      <div style="display:flex;gap:12px;flex-wrap:wrap">${OP14.map(o => `<button class="op ${r.r === o ? "on" : ""}" data-o="${o}" style="font:600 18px 'IBM Plex Mono', monospace;padding:12px 26px;border-radius:12px">${o}</button>`).join("")}</div>`;
+      <div style="display:flex;gap:12px;flex-wrap:wrap">${mez(OP14, "q14").map(o => `<button class="op ${r.r === o ? "on" : ""}" data-o="${o}" style="font:600 18px 'IBM Plex Mono', monospace;padding:12px 26px;border-radius:12px">${o}</button>`).join("")}</div>`;
   },
   enlazar(el, re) { el.querySelectorAll(".op").forEach(b => b.onclick = () => { R("q14").r = b.dataset.o; guardar(); re(); }); },
   vacio: () => !R("q14").r,
@@ -588,11 +602,11 @@ const FCH = [["=UNIQUE(D2:D9)", 1], ["=CONTAR(D2:D9)", 0], ['=CONTAR.SI(D2:D9,F2
 D.push({ id: "q19", t: "¿Qué fórmulas se usaron?",
   ind: "Con los datos de la columna D se armó la tabla de frecuencia de F y G. Arrastra al recuadro verde las fórmulas que se usaron para hacerla.",
   html() {
-    const r = R("q19"); const chip = (f, i) => `<div class="fchip" data-i="${i}">${esc(f[0])}</div>`;
+    const r = R("q19"); const chip = (f, i) => `<div class="fchip" data-i="${i}">${esc(f[0])}</div>`, orden = mez(idx(FCH), "q19");
     return `<div style="display:flex;gap:30px;flex-wrap:wrap;align-items:flex-start">${tablaHoja(["D"], [[{ v: "Grupo", h: 1 }], ...G19.map(g => [g])])}
       ${tablaHoja(["F", "G"], [[{ v: "Grupo", h: 1 }, { v: "Pacientes", h: 1 }], ["O+", { v: 4, n: 1 }], ["A+", { v: 2, n: 1 }], ["B+", { v: 1, n: 1 }], ["AB+", { v: 1, n: 1 }]])}</div>
-      <div class="cajas"><div class="caja" data-zona="pool" style="flex-direction:row;flex-wrap:wrap;align-content:flex-start"><span class="rot">Cajón de fórmulas</span>${FCH.map((f, i) => r[i] ? "" : chip(f, i)).join("")}</div>
-      <div class="caja" data-zona="si" style="border-color:#9cc9aa;background:#f2f9f4;flex-direction:row;flex-wrap:wrap;align-content:flex-start"><span class="rot" style="color:#1f5c35">Fórmulas que se usaron</span>${FCH.map((f, i) => r[i] ? chip(f, i) : "").join("")}</div></div>
+      <div class="cajas"><div class="caja" data-zona="pool" style="flex-direction:row;flex-wrap:wrap;align-content:flex-start"><span class="rot">Cajón de fórmulas</span>${orden.map(i => r[i] ? "" : chip(FCH[i], i)).join("")}</div>
+      <div class="caja" data-zona="si" style="border-color:#9cc9aa;background:#f2f9f4;flex-direction:row;flex-wrap:wrap;align-content:flex-start"><span class="rot" style="color:#1f5c35">Fórmulas que se usaron</span>${orden.map(i => r[i] ? chip(FCH[i], i) : "").join("")}</div></div>
       ${campoTexto("q19", "celdas", "¿En qué celda escribirías cada fórmula que elegiste?", { filas: 2, ph: "Ejemplo: la fórmula … va en …" })}`;
   },
   enlazar(el, re) { el.querySelectorAll(".fchip").forEach(c => arrastrable(c, z => { R("q19")[c.dataset.i] = z === "si"; guardar(); re(); })); },
@@ -700,7 +714,7 @@ function progreso() {
 function mostrar() {
   cerrarPop(); window.onresize = null; progreso();
   if (S.i >= D.length) return;
-  const d = D[S.i];
+  const d = ORDEN()[S.i];
   $("escena").innerHTML = `<div class="diapo"><div class="numq">Pregunta ${S.i + 1} <span class="vale">· ${fmtPts(d.pts)} pt${d.pts === 1 ? "" : "s"}</span></div><h2>${esc(d.t)}</h2><p class="ind">${d.ind}</p><div id="cuerpo"></div>
     <div class="pie"><span class="nota">Al pasar a la siguiente no podrás volver a esta.</span><button class="btn" id="sig">${S.i === D.length - 1 ? "Terminar y entregar" : "Siguiente"}</button></div></div>`;
   const cuerpo = $("cuerpo");
@@ -779,7 +793,7 @@ async function cargarAlumno(a) {
     $("empezar").onclick = async () => {
       if (!$("acepto").checked) return toast("Marca la casilla para confirmar que leíste las reglas.");
       $("empezar").disabled = true;
-      S = { i: 0, r: {}, inc: 0 };
+      S = { i: 0, r: { _sem: nuevaSemilla() }, inc: 0 };
       try { await enviarAvance(); } catch (ex) { $("empezar").disabled = false; return toast("No se pudo empezar: " + ex.message); }
       guardarLocal(); vigilando = true; mostrar();
     };
@@ -979,7 +993,7 @@ function vistaPrevia() {
   $("pv-volver").onclick = vistaDocente;
   $("empezar").onclick = () => {
     if (!$("acepto").checked) return toast("Marca la casilla para confirmar que leíste las reglas.");
-    S = { i: 0, r: {}, inc: 0 }; vigilando = true; mostrar();
+    S = { i: 0, r: { _sem: nuevaSemilla() }, inc: 0 }; vigilando = true; mostrar();
   };
 }
 function notaPrevia(r) {
