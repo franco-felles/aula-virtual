@@ -152,5 +152,15 @@
       "descripcion": "Cómo resumir datos que se repiten (grupo sanguíneo, riesgo de caídas) en una tabla de frecuencia. Teoría animada para tocar y escribir: contar a mano con palitos frente a la hoja, UNIQUE + CONTAR.SI con la celda como criterio, el signo $ para que el rango no se mueva al copiar, y la frecuencia relativa y el porcentaje con el botón %. Después, la hoja de práctica igualita a Google Sheets con 20 pacientes de hospitalización, por misiones (Base es el mínimo del día). Se guarda tu avance.",
       "orden": 1
     }
+  ],
+  "ec3u2": [
+    {
+      "archivo": "m1ec3.html",
+      "ruta": "eecc/ec3u2/material/m1ec3.html",
+      "titulo": "Evaluación continua final",
+      "tipo": "practica",
+      "descripcion": "Evaluación de la unidad: una pregunta a la vez, sin volver atrás. No cierres ni minimices la pestaña: cada incidencia descuenta 1 punto. Tu docente revisa y publica la nota.",
+      "orden": 1
+    }
   ]
 }
