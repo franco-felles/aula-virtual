@@ -87,4 +87,31 @@
       { t: "b) Jorge Díaz", pts: 0.2, esp: "Avisar al médico", auto: r => tiene(r.j, /avisar/) },
       { t: "c) Ana Torres", pts: 0.2, esp: "Seguir control", auto: r => tiene(r.a, /seguir/) }] }
   };
+
+  /* Puntaje de cada parte cuando a cada alumno le salen 20 preguntas de 1 punto (p1).
+     Valores redondos que suman 1 en cada pregunta. Los intentos antiguos (21 preguntas) siguen con pts. */
+  const P1 = {
+    q1: [0.5, 0.5],
+    q2: [0.2, 0.15, 0.15, 0.2, 0.15, 0.15],          // los dos «Entrada y salida» valen más
+    q3: [0.2, 0.2, 0.2, 0.2, 0.2],
+    q4: [1],
+    q5: LG.map(l => ["samsung", "ecosia", "qwant", "vivaldi"].includes(l[0]) ? 0.1 : 0.05),   // los 4 menos conocidos valen más
+    q6: [0.1, 0.1, 0.2, 0.2, 0.1, 0.2, 0.1],          // selfie, correo, datos personales, perfil, numerología, mixóloga, tía
+    q7: [0.3, 0.3, 0.4],
+    q8: [0.5, 0.5],
+    q9: [0.4, 0.3, 0.3],
+    q10: [1],
+    q11: MK.filter(([n]) => n !== 9).map(([n]) => n === 4 || n === 5 ? 0.15 : 0.1),   // fila y columna inmovilizadas valen más
+    q12: [0.5, 0.5],
+    q13: [0.5, 0.5],
+    q14: [1],
+    q15: [0.2, 0.2, 0.2, 0.2, 0.2],
+    q16: [0.6, 0.4],
+    q17: [0.6, 0.4],
+    q18: [0.4, 0.3, 0.3],
+    q19: [0.3, 0.3, 0.4],
+    q20: [0.25, 0.25, 0.25, 0.25],
+    q21: [0.6, 0.2, 0.2]
+  };
+  Object.keys(P1).forEach(q => window.EC_REV[q].items.forEach((it, k) => it.p1 = P1[q][k]));
 })();

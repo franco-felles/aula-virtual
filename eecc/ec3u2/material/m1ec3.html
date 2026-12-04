@@ -914,7 +914,7 @@ function revisar(a, f, previa) {
   const guardado = S; S = { i: 0, r: JSON.parse(JSON.stringify(resp)), inc: 0 };   // los resúmenes leen S.r
   // solo las preguntas que le salieron, en el orden original; cada parte escalada al valor de su pregunta
   const DS = ORDEN().slice().sort((x, y) => D.indexOf(x) - D.indexOf(y)), conSem = !!S.r._sem;
-  const VAL = TOTAL_PTS / NPREG, ip = (d, it) => conSem ? it.pts * VAL / d.pts : it.pts;   // S se restaura abajo: no leer S.r aquí
+  const ip = (d, it) => conSem ? (it.p1 != null ? it.p1 : it.pts / d.pts) : it.pts;   // con semilla: cada pregunta vale 1 (partes en p1)
   const resumenes = DS.map(d => { try { return d.resumen(); } catch (e) { return "(no se pudo mostrar)"; } });
   const notas = DS.map(d => { const x = EC_REV[d.id]; try { return x && x.nota ? x.nota(S.r[d.id] || {}, S.r) : ""; } catch (e) { return ""; } });
   const autos = DS.map(d => (EC_REV[d.id] ? EC_REV[d.id].items : []).map(it => { try { return it.auto ? it.auto(S.r[d.id] || {}, S.r) : null; } catch (e) { return null; } }));
