@@ -41,7 +41,7 @@ const ACCIONES = {
   tareaLista: apiTareaLista, tareaGuardar: apiTareaGuardar, tareaOpciones: apiTareaOpciones, tareaBorrar: apiTareaBorrar,
   tareaVer: apiTareaVer, tareaSubir: apiTareaSubir, tareaPdf: apiTareaPdf, tareaCalificar: apiTareaCalificar, tareaReiniciar: apiTareaReiniciar,
   tareaMiPdf: apiTareaMiPdf, tareaHoja: apiTareaHoja,
-  evalVer: apiEvalVer, evalGuardar: apiEvalGuardar, evalLista: apiEvalLista, evalCalificar: apiEvalCalificar, evalReiniciar: apiEvalReiniciar, evalAcceso: apiEvalAcceso
+  evalVer: apiEvalVer, evalGuardar: apiEvalGuardar, evalLista: apiEvalLista, evalCalificar: apiEvalCalificar, evalReiniciar: apiEvalReiniciar, evalAcceso: apiEvalAcceso, evalImportar: apiEvalImportar
 };
 
 /* ======================= SESIÓN ======================= */
@@ -1021,6 +1021,29 @@ function apiEvalCalificar(req) {
     escribirFila(sh, t, f._fila, { ESTADO: "calificado", REVISION: JSON.stringify(req.revision || {}), PUNTAJE: redondear(puntaje, 2),
                                     DESCUENTO: descuento, NOTA: nota, CALIFICADO: new Date() });
     return { puntaje: redondear(puntaje, 2), descuento, nota };
+  } finally { lock.releaseLock(); }
+}
+
+/** Docente: guarda como «entregado» lo que un alumno respondió en la versión sin internet (archivo que envió).
+    Si ya tenía un intento, solo lo reemplaza con reemplazar:true. */
+function apiEvalImportar(req) {
+  sesionDe(req, "docente");
+  const id = normEval(req.id);
+  const a = alumnosTodos().find(x => x.CODIGO === String(req.codigo || ""));
+  if (!a) throw new Error("No existe un alumno con ese código.");
+  const resp = JSON.stringify(req.respuestas || {});
+  if (resp.length > 45000) throw new Error("Las respuestas son demasiado largas.");
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const { sh, t, filas } = evalFilas(id);
+    const f = filas.find(x => x.CODIGO === a.CODIGO);
+    if (f && !req.reemplazar) throw new Error("Ese alumno ya tiene un intento.");
+    const fecha = v => { const d = new Date(v); return isNaN(d) ? new Date() : d; };
+    const cambios = { ESTADO: "entregado", PASO: Math.max(0, Math.floor(Number(req.paso) || 0)), INCIDENTES: Math.max(0, Math.floor(Number(req.incidentes) || 0)),
+                      INICIO: fecha(req.inicio), HORA: fecha(req.fin), RESPUESTAS: resp, REVISION: "", PUNTAJE: "", DESCUENTO: "", NOTA: "", CALIFICADO: "" };
+    if (f) escribirFila(sh, t, f._fila, cambios);
+    else sh.appendRow(filaDesde(t.cab, Object.assign({ EVAL: id, CODIGO: a.CODIGO, ALUMNO: a["APELLIDOS Y NOMBRES"], GRUPO: a.GRUPO }, cambios)));
+    return { estado: "entregado" };
   } finally { lock.releaseLock(); }
 }
 

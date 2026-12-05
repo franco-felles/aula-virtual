@@ -841,12 +841,12 @@ async function vistaDocente() {
   esc_.innerHTML = `<div class="doc-cab"><div><div class="numq">Docente · revisión</div><h2>Evaluación continua final</h2>
       <p class="ind">Haz clic en un alumno para revisar sus respuestas. Marca ✓ o ✗ en cada parte: los ✓ suman. Al guardar, el sistema descuenta 1 punto por cada incidencia.</p></div>
       <div class="stats" id="stats"></div></div>
-    <div class="doc-tools"><button class="btn sec" id="prev">Ver como alumno (vista previa)</button><button class="btn sec" id="csv">Descargar notas (Excel)</button><button class="btn sec" id="recargar">Actualizar</button>
+    <div class="doc-tools"><button class="btn sec" id="prev">Ver como alumno (vista previa)</button><button class="btn sec" id="csv">Descargar notas (Excel)</button><button class="btn sec" id="recargar">Actualizar</button><button class="btn sec" id="importar">Cargar archivo (versión sin internet)</button>
       <button class="btn sec" id="cerrar-todo">Cerrar acceso a todos</button><button class="btn sec" id="abrir-todo">Abrir acceso a todos</button></div>
     <div class="doc-filtros"><input id="buscar" type="search" placeholder="Buscar alumno por nombre o código…" autocomplete="off">
       <select id="estado"><option value="">Todos los estados</option><option value="ent">Por calificar</option><option value="cur">Respondiendo</option><option value="cal">Calificados</option><option value="sin">No empezaron</option></select></div>
     <div id="lista"></div>`;
-  $("prev").onclick = vistaPrevia; $("recargar").onclick = vistaDocente; $("csv").onclick = () => descargarCSV(alumnos, filas);
+  $("prev").onclick = vistaPrevia; $("recargar").onclick = vistaDocente; $("importar").onclick = () => importarArchivo(alumnos, filas); $("csv").onclick = () => descargarCSV(alumnos, filas);
   $("buscar").oninput = e => { filtro = e.target.value; lista(); };
   $("estado").onchange = e => { soloEstado = e.target.value; lista(); };
   $("cerrar-todo").onclick = () => acceso(grupos, true);
@@ -990,6 +990,41 @@ function descargarCSV(alumnos, filas) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["﻿" + out.map(r => r.map(c).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
   a.download = "EC3 U2 - notas.csv"; document.body.appendChild(a); a.click(); a.remove();
+}
+/* Archivo de respuestas de la versión sin internet (EC3-U2-SIN-INTERNET.html): se revisa la firma y se guarda en el Panel como «entregado» */
+const SAL_OFF = "ec3u2|hi|2026|sin-internet";
+function cyrb53(str) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
+function importarArchivo(alumnos, filas) {
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,application/json";
+  inp.onchange = async () => {
+    const file = inp.files[0]; if (!file) return;
+    let d, firmaOk;
+    try { const j = JSON.parse(await file.text()); d = JSON.parse(j.datos); firmaOk = cyrb53(j.datos + SAL_OFF) === j.firma; }
+    catch (e) { return toast("Ese archivo no es una respuesta de la evaluación sin internet."); }
+    if (d.id !== EVAL_ID) return toast("Ese archivo es de otra evaluación.");
+    const pal = Aula.norm(d.nombre).split(/\s+/).filter(Boolean);
+    const sug = alumnos.find(a => Aula.norm(a.codigo) === Aula.norm(d.codigo)) || alumnos.find(a => pal.length && pal.every(w => Aula.norm(a.nombre).includes(w)));
+    const ord = alumnos.slice().sort((x, y) => (x.grupo + x.nombre).localeCompare(y.grupo + y.nombre));
+    const evs = (d.eventos || []).map(e => { const m = String(e).match(/^(\S+)(.*)$/); return fmtHora(m[1]) + m[2]; });
+    const p = modal(`<h3>Cargar respuestas sin internet</h3>
+      ${firmaOk ? `<p class="ok-caja">El archivo no fue modificado.</p>` : `<p class="incid-caja"><b>Ojo:</b> el archivo fue modificado después de terminar la evaluación.</p>`}
+      <p>Escribió: <b>${esc(d.nombre)}</b> · código <b>${esc(d.codigo)}</b><br>Empezó: ${esc(fmtHora(d.inicio))} · terminó: ${esc(fmtHora(d.fin))}<br>
+      Incidencias: <b>${d.incidentes || 0}</b>${d.aperturas > 1 ? ` · abrió el archivo ${d.aperturas} veces` : ""}${evs.length ? `<br><small class="mut">${evs.map(esc).join("<br>")}</small>` : ""}</p>
+      <label>Guardar como respuestas de:<select id="imp-al" style="width:100%;margin-top:6px;padding:8px"><option value="">— elige al alumno —</option>${ord.map(a => `<option value="${esc(a.codigo)}" ${sug === a ? "selected" : ""}>${esc(a.grupo)} · ${esc(Aula.nombreBonito(a.nombre))} (${esc(a.codigo)})${filas[a.codigo] ? " · ya tiene intento" : ""}</option>`).join("")}</select></label>`,
+      [["Cancelar", false], ["Guardar en el Panel", true]]);
+    let cod = sug ? sug.codigo : ""; $("imp-al").onchange = e => cod = e.target.value;
+    if (await p !== 1) return;
+    if (!cod) return toast("Elige a qué alumno corresponde.");
+    const a = alumnos.find(x => x.codigo === cod);
+    if (filas[cod] && await modal(`<h3>${esc(Aula.nombreBonito(a.nombre))} ya tiene un intento</h3><p>Se reemplazará por las respuestas del archivo${filas[cod].estado === "calificado" ? " y se borrará la nota que ya le pusiste" : ""}.</p><p class="rojo">No se puede deshacer.</p>`, [["Cancelar", false], ["Reemplazar", true]]) !== 1) return;
+    try {
+      await Aula.api("evalImportar", { id: EVAL_ID, codigo: cod, respuestas: d.respuestas, incidentes: d.incidentes, paso: d.paso, inicio: d.inicio, fin: d.fin, reemplazar: !!filas[cod] });
+      toast("Respuestas guardadas. Ya puedes calificarla."); vistaDocente();
+    } catch (ex) { toast(/desconocida/i.test(ex.message) ? "Falta actualizar el api.gs en Apps Script (nueva versión)." : "No se pudo: " + ex.message); }
+  };
+  inp.click();
 }
 function vistaPrevia() {
   PREVIA = true; ALUMNO = { codigo: "previa", nombre: "Vista previa" }; $("escena").classList.remove("ancha");
