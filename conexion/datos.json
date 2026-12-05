@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-04T20:03:19.190Z",
+ "generado": "2026-12-05T22:53:17.000Z",
  "v": 1,
  "clases": [
   {
@@ -224,14 +224,6 @@
    "npreg": 19
   },
   {
-   "id": "qzmwns2u9o94aa",
-   "titulo": "Repaso general · Unidad 1",
-   "clase": "",
-   "abierto": true,
-   "repetir": true,
-   "npreg": 53
-  },
-  {
    "id": "qzmwvmu4ju055d",
    "titulo": "Funciones, SI y conteo · Unidad 2",
    "clase": "u2c2",
@@ -240,12 +232,12 @@
    "npreg": 33
   },
   {
-   "id": "qzmx935d9s2bed",
-   "titulo": "FINAL",
+   "id": "qzmxb0cg3w24f3",
+   "titulo": "REPASO FINAL",
    "clase": "",
    "abierto": true,
-   "repetir": false,
-   "npreg": 32
+   "repetir": true,
+   "npreg": 26
   }
  ]
 }
