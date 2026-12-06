@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-05T22:53:17.000Z",
+ "generado": "2026-12-06T11:03:27.604Z",
  "v": 1,
  "clases": [
   {
@@ -163,15 +163,6 @@
    "tema": "TABLA DE FRECUENCIA",
    "publicada": true,
    "conCopias": true
-  },
-  {
-   "id": "ec3u2",
-   "tipo": "EC",
-   "unidad": 2,
-   "n": 3,
-   "tema": "EC FINAL",
-   "publicada": true,
-   "conCopias": false
   }
  ],
  "enlaces": {
