@@ -240,7 +240,14 @@
   .rq-nav button:hover { border-color:var(--moss); color:var(--moss); }
   .rq-nav button.listo { background:#eaf5ee; border-color:#9cc9aa; color:#1f5c35; }
   .rq.vista { display:grid; grid-template-columns:minmax(0, 1fr) 360px; gap:18px; align-items:start; padding:18px; scroll-margin-top:62px; }
-  .rq-diapo { min-width:0; overflow-x:auto; }
+  .rq-diapo { min-width:0; padding:0 14px 10px 0; }
+  .solo-ver { position:relative; }
+  .capa { position:absolute; inset:0; pointer-events:none; z-index:8; }
+  .circ { position:absolute; pointer-events:auto; width:24px; height:24px; padding:0; border-radius:50%; border:2.5px solid #34a853; background:#fff; color:#fff; font:700 14px/1 "IBM Plex Sans", sans-serif; display:grid; place-items:center; box-shadow:0 1px 4px rgba(0,0,0,.25); }
+  .circ:hover { transform:scale(1.15); }
+  .circ.ok { background:#34a853; border-color:#2b8a45; } .circ.mal { background:#d93025; border-color:#b3261e; }
+  .circ:disabled { opacity:.45; cursor:not-allowed; }
+  .item.parcial { background:#fdf6e8; border-color:#ecd3a8; }
   .rq-diapo .numq .vale { font-size:12px; }
   .rq-diapo .ind { margin:6px 0 14px; color:#3f4b45; font-size:15px; line-height:1.5; }
   .solo-ver { pointer-events:none; user-select:text; }
@@ -955,9 +962,86 @@ function revisar(a, f, previa) {
       } catch (e) { el.innerHTML = `<p class="mut">No se pudo dibujar esta pregunta. Abre «Ver respuestas como texto».</p>`; }
       el.querySelectorAll("input, textarea").forEach(c => { c.readOnly = true; c.tabIndex = -1; if (!c.value) c.placeholder = "(sin responder)"; });
       el.querySelectorAll("textarea").forEach(t => { t.style.height = "auto"; t.style.height = (t.scrollHeight + 4) + "px"; });
+      // círculos para marcar ✓ / ✗ sobre cada parte de la respuesta
+      const capa = document.createElement("div"); capa.className = "capa"; el.appendChild(capa);
+      let lista = []; try { lista = marcasDe(d.id, el).filter(m => m[0]); } catch (e) {}
+      lista.forEach(([destino, k, s]) => {
+        const b = document.createElement("button"); b.className = "circ"; b.dataset.q = d.id; b.dataset.k = k; if (s != null) b.dataset.s = s;
+        b.title = "Clic: ✓ correcto · otro clic: ✗ incorrecto · otro clic: sin marcar"; if (!puede) b.disabled = true;
+        b.onclick = () => clicCirculo(d.id, k, s);
+        capa.appendChild(b); circulos.push([b, destino, el]);
+        if (s != null) { const sb = SUBS[d.id] = SUBS[d.id] || {}; (sb[k] = sb[k] || []).push(s); }
+      });
     });
     S = antes;
-    window.onresize = ajustes.length ? () => ajustes.forEach(fn => fn()) : null;
+    ajustes.push(ubicarCirculos);
+    window.onresize = () => ajustes.forEach(fn => fn());
+    ubicarCirculos(); requestAnimationFrame(ubicarCirculos); setTimeout(ubicarCirculos, 600);
+    if (document.fonts) document.fonts.ready.then(ubicarCirculos);
+  }
+  const circulos = [], SUBS = {};    // SUBS[q][k] = partes que se marcan por separado (fórmulas de la pregunta 1)
+  function ubicarCirculos() {
+    circulos.forEach(([b, destino, el]) => {
+      const r = destino.getBoundingClientRect(), c = el.getBoundingClientRect();
+      b.style.left = (r.right - c.left - 12) + "px"; b.style.top = (r.bottom - c.top - 12) + "px";
+    });
+  }
+  /* qué elemento de la diapositiva corresponde a cada parte de la revisión: [elemento, parte, subparte] */
+  function marcasDe(q, el) {
+    const K = k => el.querySelector(`[data-k="${k}"]`), L = ks => ks.map((k, i) => [K(k), i]), Q = s => el.querySelector(s);
+    switch (q) {
+      case "q1": return [["max", 0], ["prom", 1]].flatMap(([fm, k]) => [...el.querySelectorAll(`.formula[data-f="${fm}"] .tok[data-i]`)].map(t => [t, k, t.dataset.i]));
+      case "q2": return L(PERI.map((_, i) => "p" + i));
+      case "q3": return MEM.map((m, i) => [Q(`.tarjeta[data-c="${m[0]}"]`), i]);
+      case "q4": case "q10": return L(["r"]);
+      case "q5": return LG.map((l, i) => [Q(`.logo[data-l="${l[0]}"]`), i]);
+      case "q6": return CV.map((c, i) => [c, i]).filter(([c]) => c[2]).map(([c, i], k) => [Q(`.fila[data-i="${i}"]`), k]);
+      case "q7": return L(["r0", "r1", "r2"]);
+      case "q8": return L(["r0", "r1"]);
+      case "q9": return [2, 4, 6].map((i, k) => [Q(`.tok[data-i="${i}"]`), k]);
+      case "q11": return MK.filter(([n]) => n !== 9).map(([n], k) => [Q(`.mk[data-n="${n}"]`), k]);
+      case "q12": return L(["ap", "bp"]);
+      case "q13": return L(["f", "r"]);
+      case "q14": return [[Q(".op.on") || Q(".op:last-child"), 0]];
+      case "q15": return L(SEP.map((_, i) => "r" + i));
+      case "q16": case "q17": return L(["a", "b"]);
+      case "q18": return L(["a", "b", "c"]);
+      case "q19": return [[Q('.fchip[data-i="0"]'), 0], [Q('.fchip[data-i="2"]'), 1], [K("celdas"), 2]];
+      case "q20": return L(ERR.map((_, i) => "c" + i));
+      case "q21": return L(["f", "j", "a"]);
+    }
+    return [];
+  }
+  /* valor de una subparte (si no tiene marca propia, hereda la de su parte: revisiones guardadas antes) */
+  const subVal = (q, k, s) => { const r = rev[q] || {}; return r[k + "." + s] !== undefined ? r[k + "." + s] : r[k]; };
+  const subs = (q, k) => (SUBS[q] || {})[k];
+  function marcarParte(q, k, v) {     // ✓/✗ de la parte completa (también todas sus subpartes)
+    rev[q] = rev[q] || {}; rev[q][k] = v;
+    (subs(q, k) || []).forEach(s => rev[q][k + "." + s] = v);
+  }
+  function clicCirculo(q, k, s) {
+    const sig = v => v === undefined ? true : v === true ? false : undefined;
+    rev[q] = rev[q] || {};
+    if (s == null) rev[q][k] = sig(rev[q][k]);
+    else {
+      const ss = subs(q, k); ss.forEach(x => rev[q][k + "." + x] = subVal(q, k, x));
+      rev[q][k + "." + s] = sig(rev[q][k + "." + s]);
+      const vs = ss.map(x => rev[q][k + "." + x]);
+      rev[q][k] = vs.every(v => v === true) ? true : vs.every(v => v === false) ? false : undefined;
+    }
+    pintarMarcas();
+  }
+  /* puntos de una parte: con subpartes, proporcional a las ✓ */
+  function valorParte(d, it, k) {
+    const ss = subs(d.id, k);
+    if (ss && ss.length) return ip(d, it) * ss.filter(s => subVal(d.id, k, s) === true).length / ss.length;
+    return (rev[d.id] || {})[k] === true ? ip(d, it) : 0;
+  }
+  function estadoParte(q, k) {        // true · false · "parcial" · undefined (sin marcar)
+    const ss = subs(q, k), v = (rev[q] || {})[k];
+    if (!ss || !ss.length || v !== undefined) return v;
+    const vs = ss.map(s => subVal(q, k, s));
+    return vs.every(x => x !== undefined) ? "parcial" : undefined;
   }
   const puede = f.estado !== "en curso";
   const esc_ = $("escena"); esc_.classList.add("ancha", "revision");
@@ -990,27 +1074,32 @@ function revisar(a, f, previa) {
   $("auto").onclick = () => {
     if (!puede) return;
     let n = 0;
-    DS.forEach((d, qi) => autos[qi].forEach((v, k) => { if (v === null) return; rev[d.id] = rev[d.id] || {}; if (rev[d.id][k] === undefined) { rev[d.id][k] = !!v; n++; } }));
+    DS.forEach((d, qi) => autos[qi].forEach((v, k) => { if (v === null) return; if (estadoParte(d.id, k) === undefined) { marcarParte(d.id, k, !!v); n++; } }));
     pintarMarcas(); toast(n ? `Se marcaron ${n} partes cerradas. Revisa y cambia lo que quieras.` : "Las partes cerradas ya estaban marcadas.");
   };
   document.querySelectorAll(".item").forEach(it => {
     const q = it.dataset.q, k = it.dataset.k;
-    it.querySelector(".mk-si").onclick = () => { rev[q] = rev[q] || {}; rev[q][k] = rev[q][k] === true ? undefined : true; pintarMarcas(); };
-    it.querySelector(".mk-no").onclick = () => { rev[q] = rev[q] || {}; rev[q][k] = rev[q][k] === false ? undefined : false; pintarMarcas(); };
+    it.querySelector(".mk-si").onclick = () => { marcarParte(q, k, estadoParte(q, k) === true ? undefined : true); pintarMarcas(); };
+    it.querySelector(".mk-no").onclick = () => { marcarParte(q, k, estadoParte(q, k) === false ? undefined : false); pintarMarcas(); };
   });
-  const puntaje = () => Math.round(100 * DS.reduce((t, d) => t + (EC_REV[d.id] ? EC_REV[d.id].items : []).reduce((s, it, k) => s + ((rev[d.id] || {})[k] === true ? ip(d, it) : 0), 0), 0)) / 100;
-  const faltan = () => DS.reduce((t, d) => t + (EC_REV[d.id] ? EC_REV[d.id].items : []).filter((it, k) => (rev[d.id] || {})[k] === undefined).length, 0);
+  const puntaje = () => Math.round(100 * DS.reduce((t, d) => t + (EC_REV[d.id] ? EC_REV[d.id].items : []).reduce((s, it, k) => s + valorParte(d, it, k), 0), 0)) / 100;
+  const faltan = () => DS.reduce((t, d) => t + (EC_REV[d.id] ? EC_REV[d.id].items : []).filter((it, k) => estadoParte(d.id, k) === undefined).length, 0);
   function pintarMarcas() {
     document.querySelectorAll(".item").forEach(it => {
-      const v = (rev[it.dataset.q] || {})[it.dataset.k];
-      it.classList.toggle("si", v === true); it.classList.toggle("no", v === false);
+      const v = estadoParte(it.dataset.q, it.dataset.k);
+      it.classList.toggle("si", v === true); it.classList.toggle("no", v === false); it.classList.toggle("parcial", v === "parcial");
+    });
+    circulos.forEach(([b]) => {
+      const q = b.dataset.q, k = b.dataset.k, v = b.dataset.s != null ? subVal(q, k, b.dataset.s) : (rev[q] || {})[k];
+      b.classList.toggle("ok", v === true); b.classList.toggle("mal", v === false);
+      b.textContent = v === true ? "✓" : v === false ? "✗" : "";
     });
     DS.forEach(d => {
       const items = EC_REV[d.id] ? EC_REV[d.id].items : [];
-      const got = items.reduce((s, it, k) => s + ((rev[d.id] || {})[k] === true ? ip(d, it) : 0), 0), max = items.reduce((s, it) => s + ip(d, it), 0);
+      const got = items.reduce((s, it, k) => s + valorParte(d, it, k), 0), max = items.reduce((s, it) => s + ip(d, it), 0);
       const el = $("pts-" + d.id); if (el) el.textContent = fmtPts(got) + " / " + fmtPts(max) + " pts";
       const nb = document.querySelector(`#rq-nav [data-q="${d.id}"]`);
-      if (nb) nb.classList.toggle("listo", items.length > 0 && items.every((it, k) => (rev[d.id] || {})[k] !== undefined));
+      if (nb) nb.classList.toggle("listo", items.length > 0 && items.every((it, k) => estadoParte(d.id, k) !== undefined));
     });
     const p = puntaje(), inc = f.incidentes || 0, nota = Math.max(0, Math.round((p - inc) * 10) / 10), fl = faltan();
     $("barra-nota").innerHTML = `<div class="bn-cuenta"><span>Puntaje <b>${fmtPts(p)}</b> / ${TOTAL_PTS}</span><span class="menos">Incidencias <b>−${inc}</b></span><span class="igual">Nota <b>${fmtPts(nota)}</b></span>${fl ? `<span class="falta">${fl} parte${fl === 1 ? "" : "s"} sin marcar</span>` : ""}</div>
