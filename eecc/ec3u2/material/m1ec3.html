@@ -233,6 +233,27 @@
   .bn-cuenta { display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; font-size:14px; }
   .bn-cuenta b { font:700 20px "IBM Plex Mono", monospace; } .bn-cuenta .menos b { color:#f19d94; } .bn-cuenta .igual b { color:#f2c879; font-size:24px; } .bn-cuenta .falta { color:#f2c879; font-size:13px; }
   .barra-nota .btn { background:#f2c879; color:#10231c; } .barra-nota .btn:disabled { opacity:.5; }
+  /* revisión con el examen tal como lo dejó el alumno */
+  .escena.revision { max-width:1560px; }
+  .rq-nav { position:sticky; top:0; z-index:20; display:flex; flex-wrap:wrap; gap:6px; background:var(--paper); padding:10px 0; border-bottom:1px solid var(--line); margin-top:8px; }
+  .rq-nav button { min-width:36px; height:32px; border-radius:8px; border:1px solid var(--line); background:#fff; font:600 13px "IBM Plex Mono", monospace; color:var(--mut); }
+  .rq-nav button:hover { border-color:var(--moss); color:var(--moss); }
+  .rq-nav button.listo { background:#eaf5ee; border-color:#9cc9aa; color:#1f5c35; }
+  .rq.vista { display:grid; grid-template-columns:minmax(0, 1fr) 360px; gap:18px; align-items:start; padding:18px; scroll-margin-top:62px; }
+  .rq-diapo { min-width:0; overflow-x:auto; }
+  .rq-diapo .numq .vale { font-size:12px; }
+  .rq-diapo .ind { margin:6px 0 14px; color:#3f4b45; font-size:15px; line-height:1.5; }
+  .solo-ver { pointer-events:none; user-select:text; }
+  .solo-ver textarea { resize:none; overflow:hidden; }
+  .solo-ver input, .solo-ver textarea { background:#fffdf3; border-color:#d8cfae; color:#10231c; }
+  .solo-ver .flota { animation:none; }
+  .rq-lado { position:sticky; top:62px; background:#fbfaf6; border:1px solid var(--soft); border-radius:12px; padding:12px; max-height:calc(100vh - 150px); overflow:auto; }
+  .rq-lado .rq-cab { margin-bottom:8px; }
+  .rq-lado .item { flex-direction:column; align-items:stretch; gap:6px; }
+  .rq-lado .it-der { display:flex; align-items:center; gap:8px; justify-content:flex-end; }
+  .rq-lado .it-der .it-p { margin-right:auto; }
+  .rq-txt { margin-top:10px; font-size:13px; } .rq-txt summary { cursor:pointer; color:var(--moss); font-weight:600; }
+  @media (max-width:980px) { .rq.vista { grid-template-columns:1fr; } .rq-lado { position:static; max-height:none; } }
 </style>
 </head>
 <body>
@@ -821,7 +842,7 @@ function cargarRevision() {
   return new Promise((res, rej) => { if (window.EC_REV) return res(); const s = document.createElement("script"); s.src = "recursos/m1ec3-revision.js?v=" + Date.now(); s.onload = res; s.onerror = () => rej(new Error("No se encontró la clave de revisión.")); document.head.appendChild(s); });
 }
 async function vistaDocente() {
-  PREVIA = false; ALUMNO = null; vigilando = false; S = { i: -1, r: {}, inc: 0 }; pintarIncid(); $("escena").classList.remove("ancha");
+  PREVIA = false; ALUMNO = null; vigilando = false; S = { i: -1, r: {}, inc: 0 }; pintarIncid(); $("escena").classList.remove("ancha", "revision");
   document.body.classList.add("modo-docente");
   $("prog-txt").textContent = "Revisión"; $("quien-al").textContent = "Docente";
   pantalla(`<p>Cargando respuestas…</p>`);
@@ -918,23 +939,48 @@ function revisar(a, f, previa) {
   const resumenes = DS.map(d => { try { return d.resumen(); } catch (e) { return "(no se pudo mostrar)"; } });
   const notas = DS.map(d => { const x = EC_REV[d.id]; try { return x && x.nota ? x.nota(S.r[d.id] || {}, S.r) : ""; } catch (e) { return ""; } });
   const autos = DS.map(d => (EC_REV[d.id] ? EC_REV[d.id].items : []).map(it => { try { return it.auto ? it.auto(S.r[d.id] || {}, S.r) : null; } catch (e) { return null; } }));
+  const posAlumno = conSem ? (o => DS.map(d => o.indexOf(d) + 1))(ORDEN()) : DS.map(() => 0);
+  const respAlumno = S.r;
   S = guardado;
+  /* dibuja cada diapositiva tal como la dejó el alumno (mismo orden de opciones), solo para ver */
+  function pintarExamen() {
+    const antes = S; S = { i: 0, r: respAlumno, inc: 0 };
+    const ajustes = [];
+    DS.forEach(d => {
+      const el = $("ver-" + d.id); if (!el) return;
+      try {
+        el.innerHTML = d.html();
+        if (d.enlazar) d.enlazar(el, () => {});          // q11 coloca los números y nombres elegidos
+        if (window.onresize) { ajustes.push(window.onresize); window.onresize = null; }
+      } catch (e) { el.innerHTML = `<p class="mut">No se pudo dibujar esta pregunta. Abre «Ver respuestas como texto».</p>`; }
+      el.querySelectorAll("input, textarea").forEach(c => { c.readOnly = true; c.tabIndex = -1; if (!c.value) c.placeholder = "(sin responder)"; });
+      el.querySelectorAll("textarea").forEach(t => { t.style.height = "auto"; t.style.height = (t.scrollHeight + 4) + "px"; });
+    });
+    S = antes;
+    window.onresize = ajustes.length ? () => ajustes.forEach(fn => fn()) : null;
+  }
   const puede = f.estado !== "en curso";
-  const esc_ = $("escena"); esc_.classList.add("ancha");
+  const esc_ = $("escena"); esc_.classList.add("ancha", "revision");
   esc_.innerHTML = `<button class="volver" id="volver">← Todos los alumnos</button>
     <div class="ficha-cab"><div><h2>${esc(Aula.nombreBonito(a.nombre))}</h2><p class="mut">${esc(a.codigo)} · ${esc(a.grupo)} · ${f.estado === "en curso" ? "respondiendo (pregunta " + (f.paso + 1) + " de " + DS.length + ")" : f.estado}${f.hora ? " · " + fmtHora(f.hora) : ""}</p></div>
       <div class="ficha-acc"><button class="btn sec" id="auto">Sugerir las cerradas</button>${previa ? "" : `<button class="btn sec" id="reini">Borrar su intento</button>`}</div></div>
     ${puede ? "" : `<div class="incid-caja">El alumno todavía está respondiendo. Podrás calificar cuando entregue.</div>`}
     ${f.incidentes ? `<div class="incid-caja">${f.incidentes} incidencia${f.incidentes === 1 ? "" : "s"} registrada${f.incidentes === 1 ? "" : "s"}: se descontará${f.incidentes === 1 ? "" : "n"} ${f.incidentes} punto${f.incidentes === 1 ? "" : "s"} al guardar.</div>` : ""}
+    <div class="rq-nav" id="rq-nav">${DS.map((d, qi) => `<button data-q="${d.id}" title="${esc(d.t)}">${qi + 1}</button>`).join("")}</div>
     <div id="preguntas">${DS.map((d, qi) => {
       const items = EC_REV[d.id] ? EC_REV[d.id].items : [];
-      return `<div class="rq"><div class="rq-cab"><b>${qi + 1}. ${esc(d.t)}</b><span class="rq-pts" id="pts-${d.id}"></span></div>
-        <pre class="rq-resp">${esc(resumenes[qi])}</pre>${notas[qi] ? `<div class="rq-nota">${esc(notas[qi])}</div>` : ""}
-        <div class="items">${items.map((it, k) => `<div class="item" data-q="${d.id}" data-k="${k}"><div class="it-t"><b>${esc(it.t)}</b>${it.esp ? `<small>Esperado: ${esc(it.esp)}</small>` : ""}</div>
-          <span class="it-p">${fmtPts(ip(d, it))}</span>${autos[qi][k] === null ? "" : `<span class="sug ${autos[qi][k] ? "s-si" : "s-no"}" title="Sugerencia automática">${autos[qi][k] ? "sugiere ✓" : "sugiere ✗"}</span>`}
-          <button class="mk-si" ${puede ? "" : "disabled"}>✓</button><button class="mk-no" ${puede ? "" : "disabled"}>✗</button></div>`).join("")}</div></div>`;
+      return `<div class="rq vista" id="rq-${d.id}"><div class="rq-diapo"><div class="numq">${qi + 1}. ${esc(d.t)}${posAlumno[qi] ? ` <span class="vale">· al alumno le salió como pregunta ${posAlumno[qi]}</span>` : ""}</div>
+          <p class="ind">${d.ind}</p><div class="solo-ver" id="ver-${d.id}"></div></div>
+        <div class="rq-lado"><div class="rq-cab"><b>Revisión</b><span class="rq-pts" id="pts-${d.id}"></span></div>
+          ${notas[qi] ? `<div class="rq-nota">${esc(notas[qi])}</div>` : ""}
+          <div class="items">${items.map((it, k) => `<div class="item" data-q="${d.id}" data-k="${k}"><div class="it-t"><b>${esc(it.t)}</b>${it.esp ? `<small>Esperado: ${esc(it.esp)}</small>` : ""}</div>
+            <div class="it-der"><span class="it-p">${fmtPts(ip(d, it))}</span>${autos[qi][k] === null ? "" : `<span class="sug ${autos[qi][k] ? "s-si" : "s-no"}" title="Sugerencia automática">${autos[qi][k] ? "sugiere ✓" : "sugiere ✗"}</span>`}
+            <button class="mk-si" ${puede ? "" : "disabled"}>✓</button><button class="mk-no" ${puede ? "" : "disabled"}>✗</button></div></div>`).join("")}</div>
+          <details class="rq-txt"><summary>Ver respuestas como texto</summary><pre class="rq-resp">${esc(resumenes[qi])}</pre></details></div></div>`;
     }).join("")}</div>
     <div class="barra-nota" id="barra-nota"></div>`;
+  pintarExamen();
+  $("rq-nav").querySelectorAll("button").forEach(b => b.onclick = () => $("rq-" + b.dataset.q).scrollIntoView({ behavior: "smooth", block: "start" }));
   $("volver").onclick = vistaDocente;
   if (previa) $("volver").textContent = "← Volver al panel (la prueba se descarta)";
   if (!previa) $("reini").onclick = () => modal(`<p>¿Reiniciar la evaluación de <b>${esc(Aula.nombreBonito(a.nombre))}</b>? Se borran sus respuestas, incidencias y nota, y podrá empezar de nuevo.</p>`, [["Cancelar", false], ["Reiniciar", true]]).then(async i => {
@@ -963,6 +1009,8 @@ function revisar(a, f, previa) {
       const items = EC_REV[d.id] ? EC_REV[d.id].items : [];
       const got = items.reduce((s, it, k) => s + ((rev[d.id] || {})[k] === true ? ip(d, it) : 0), 0), max = items.reduce((s, it) => s + ip(d, it), 0);
       const el = $("pts-" + d.id); if (el) el.textContent = fmtPts(got) + " / " + fmtPts(max) + " pts";
+      const nb = document.querySelector(`#rq-nav [data-q="${d.id}"]`);
+      if (nb) nb.classList.toggle("listo", items.length > 0 && items.every((it, k) => (rev[d.id] || {})[k] !== undefined));
     });
     const p = puntaje(), inc = f.incidentes || 0, nota = Math.max(0, Math.round((p - inc) * 10) / 10), fl = faltan();
     $("barra-nota").innerHTML = `<div class="bn-cuenta"><span>Puntaje <b>${fmtPts(p)}</b> / ${TOTAL_PTS}</span><span class="menos">Incidencias <b>−${inc}</b></span><span class="igual">Nota <b>${fmtPts(nota)}</b></span>${fl ? `<span class="falta">${fl} parte${fl === 1 ? "" : "s"} sin marcar</span>` : ""}</div>
@@ -1027,7 +1075,7 @@ function importarArchivo(alumnos, filas) {
   inp.click();
 }
 function vistaPrevia() {
-  PREVIA = true; ALUMNO = { codigo: "previa", nombre: "Vista previa" }; $("escena").classList.remove("ancha");
+  PREVIA = true; ALUMNO = { codigo: "previa", nombre: "Vista previa" }; $("escena").classList.remove("ancha", "revision");
   S = { i: -1, r: {}, inc: 0 }; $("quien-al").textContent = "Vista previa (no se guarda)"; progreso();
   pantalla(`<div class="numq">Vista previa del docente</div><h2>Evaluación continua final</h2><p class="ind">Así la ve el alumno. Las incidencias se cuentan igual para que pruebes el descuento, pero nada se guarda en el Panel. Al final podrás corregir tu prueba.</p>${REGLAS}
     <label class="check"><input type="checkbox" id="acepto"> Leí las reglas y entiendo que cada incidencia me descuenta 1 punto.</label>
@@ -1039,7 +1087,7 @@ function vistaPrevia() {
   };
 }
 function notaPrevia(r) {
-  $("escena").classList.remove("ancha");
+  $("escena").classList.remove("ancha", "revision");
   pantalla(`<div class="numq">Vista previa · calificado</div><h2>Así vería el alumno su nota</h2>
     <div class="cuenta"><div><small>Puntaje de tus respuestas</small><b>${fmtPts(r.puntaje)}</b></div><div class="menos"><small>Incidencias</small><b>−${fmtPts(r.descuento)}</b></div><div class="igual"><small>Nota final</small><b>${fmtPts(r.nota)}</b></div></div>
     ${r.descuento ? `<p class="ind">Se te descontó${r.descuento === 1 ? "" : "aron"} ${r.descuento} punto${r.descuento === 1 ? "" : "s"} por las incidencias registradas durante la evaluación.</p>` : `<p class="ind">No tuviste incidencias.</p>`}
