@@ -30,6 +30,7 @@ Pega el código nuevo y luego: **Implementar → Gestionar implementaciones → 
 
 | Momento | Qué haces |
 |---|---|
+| Terminó un grupo y empieza otro | **Aula → Reiniciar para un grupo nuevo…** → escribe el mes nuevo (`DIC 2026`) y confirma con `REINICIAR`. Guarda una copia del Panel con todo lo del grupo anterior (`Panel - NOV 2026 (archivo)`, en la carpeta de ese mes), vacía Alumnos, Clases, Entregas, Resultados, EnviosPDF, Evaluaciones y Laboratorio, deja los quizzes y entregas **ocultos** para reutilizarlos y cambia `MES`. No borra nada de Drive ni la contraseña. Luego sigue con «Inicio de mes» |
 | Inicio de mes | `Config → MES` (ej. `DIC 2026`) → se crea la carpeta. PDF de la institución en `<MES>/LISTAS` → **Aula → Importar alumnos (PDF)** |
 | Primera clase | `Config → PCS` con las PC de la sede. En `Alumnos`, selecciona a los que llegaron (Shift/Ctrl para varios) → **Aula → Asignar grupo a los seleccionados** (quedan *Activos* y numerados). Luego la **PC** de cada uno (solo el número) |
 | Nueva clase | **Aula → Nueva clase / EC** (`u1 4` o `u1 ec2`) → edita la semilla en su carpeta. Una clase normal en el lugar de una EC (`u1 6`) se permite tras confirmar; en la web sale antes que la EC |

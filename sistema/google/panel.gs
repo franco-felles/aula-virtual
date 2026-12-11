@@ -18,6 +18,7 @@
      · Actualizar web ahora ........ borra la memoria de la web (lo nuevo se ve al instante)
      · Web rápida .................. el Panel escribe conexion/datos.json en GitHub: la web carga al instante
      · Publicar en la web ahora .... sube esos datos públicos en el momento
+     · Reiniciar para grupo nuevo .. guarda una copia del Panel y lo deja vacío para el grupo siguiente
      · Contraseña docente .......... crea o repone tu clave de la web (api.gs)
 
    Estructura en Drive:
@@ -74,6 +75,7 @@ function onOpen() {
     .addItem("Actualizar laboratorio", "actualizarLaboratorio")
     .addItem("Abrir carpeta del mes", "abrirCarpetaMes")
     .addSeparator()
+    .addItem("Reiniciar para un grupo nuevo…", "reiniciarGrupo")
     .addItem("Contraseña docente…", "contrasenaDocente")
     .addToUi();
 }
@@ -789,6 +791,89 @@ function abrirCarpetaMes() {
   const url = carpetaMes().getUrl();
   SpreadsheetApp.getUi().showModalDialog(
     HtmlService.createHtmlOutput(`<p><a href="${url}" target="_blank">Abrir ${config().mes}</a></p>`).setHeight(80), "Carpeta del mes");
+}
+
+/* ======================= REINICIAR PARA UN GRUPO NUEVO ======================= */
+
+/** Menú: guarda una copia del Panel (con todo lo del grupo anterior) en la carpeta del mes que termina,
+    vacía alumnos, clases, copias, notas y entregas, oculta quizzes y entregas (se reutilizan) y cambia el MES.
+    No borra nada de Drive ni la contraseña docente. */
+function reiniciarGrupo() {
+  const ui = SpreadsheetApp.getUi();
+  const ss = SpreadsheetApp.getActive();
+  if (/\(archivo\)/i.test(ss.getName())) return aviso("Este es un Panel de archivo (grupo anterior). Reinicia desde el Panel Aula Virtual principal.");
+  const mesViejo = config().mes;
+  const hoy = new Date(), sug = MESES[hoy.getMonth()] + " " + hoy.getFullYear();
+
+  const r1 = ui.prompt("Reiniciar para un grupo nuevo",
+    "Mes del grupo NUEVO (ej. " + sug + "). Ahora el Panel está en " + mesViejo + ".", ui.ButtonSet.OK_CANCEL);
+  if (r1.getSelectedButton() !== ui.Button.OK) return;
+  const mesNuevo = (r1.getResponseText().trim() || sug).toUpperCase().replace(/\s+/g, " ");
+  if (!/^[A-Z]{3} \d{4}$/.test(mesNuevo) || MESES.indexOf(mesNuevo.slice(0, 3)) < 0)
+    return aviso("Escribe el mes así: " + sug + " (3 letras, espacio y el año).");
+  if (mesNuevo === mesViejo)
+    return aviso("El Panel ya está en " + mesViejo + ". Escribe el mes del grupo nuevo (otro distinto), para que sus carpetas no se mezclen con las del anterior.");
+
+  const archivo = "Panel - " + mesViejo + " (archivo)";
+  const r2 = ui.prompt("¿Seguro?",
+    "1) Se guarda una copia de este Panel con todo lo del grupo anterior: «" + archivo + "» (en la carpeta " + mesViejo + ").\n" +
+    "2) Se vacían: Alumnos, Clases, Entregas, Resultados, Entregas en PDF/Excel, Evaluaciones y Laboratorio.\n" +
+    "3) Tus quizzes, entregas y enlaces se quedan, pero ocultos/cerrados para reutilizarlos.\n" +
+    "4) MES pasa a " + mesNuevo + ".\n\n" +
+    "Los archivos de Drive no se tocan. El grupo anterior ya no podrá entrar a la web.\n\n" +
+    "Escribe REINICIAR para continuar:", ui.ButtonSet.OK_CANCEL);
+  if (r2.getSelectedButton() !== ui.Button.OK || r2.getResponseText().trim().toUpperCase() !== "REINICIAR")
+    return aviso("Cancelado: no se cambió nada.");
+
+  // 1) Copia de archivo (si falla, no se borra nada)
+  let copia;
+  try {
+    const raiz = DriveApp.getFolderById(config().raiz);
+    const it = mesViejo ? raiz.getFoldersByName(mesViejo) : null;
+    copia = DriveApp.getFileById(ss.getId()).makeCopy(archivo, it && it.hasNext() ? it.next() : raiz);
+  } catch (e) { return aviso("No se pudo guardar la copia, así que no se borró nada.\n\n" + e.message); }
+
+  // 2) Vaciar tablas del grupo anterior
+  ["Alumnos", "Clases", "Entregas", "Resultados", "EnviosPDF", "Evaluaciones"].forEach(n => {
+    const sh = ss.getSheetByName(n); if (sh) vaciarFilas(sh);
+  });
+  const lab = ss.getSheetByName(HOJA.lab); if (lab) lab.clear();
+
+  // 3) Quizzes y entregas: se quedan, ocultos y cerrados
+  [["Quiz", { OCULTO: true, ABIERTO: false }], ["Tareas", { OCULTO: true, ABIERTO: false, DEVUELTO: false }]].forEach(([n, cambios]) => {
+    const sh = ss.getSheetByName(n); if (!sh) return;
+    const t = leerTabla(sh);
+    t.filas.forEach(f => escribir(sh, t, f._fila, cambios));
+  });
+
+  // Materiales por partes y accesos cerrados de evaluaciones vuelven a cero
+  const props = PropertiesService.getScriptProperties();
+  const viejas = Object.keys(props.getProperties()).filter(k => /^(paso_|evalCerrados_)/.test(k));
+  viejas.forEach(k => props.deleteProperty(k));
+  if (viejas.length) CacheService.getScriptCache().removeAll(viejas);
+
+  // 4) Mes nuevo y su carpeta
+  fijarConfig("MES", mesNuevo);
+  SpreadsheetApp.flush();
+  carpetaMes();
+  refrescarMemoria();
+  let web = "";
+  if (props.getProperty("GITHUB_TOKEN")) {
+    try { anotarPublicacion(publicarWebNucleo(true)); web = "\nLa web ya se actualizó."; }
+    catch (e) { web = "\n⚠ No se pudo actualizar la Web rápida: " + e.message; }
+  }
+  ss.setActiveSheet(hoja(HOJA.alumnos));
+  aviso("Listo: el Panel está vacío y en " + mesNuevo + "." + web + "\n\n" +
+        "El grupo anterior quedó guardado en «" + copia.getName() + "».\n\n" +
+        "Siguiente paso: deja el PDF de la lista en " + mesNuevo + "/LISTAS y usa Aula → Importar alumnos (PDF).");
+}
+
+/** Borra todas las filas de datos (deja la cabecera). */
+function vaciarFilas(sh) {
+  const ult = sh.getLastRow();
+  if (ult < 2) return;
+  if (sh.getMaxRows() <= ult) sh.insertRowsAfter(ult, 1);   // Sheets no deja borrar todas las filas sin congelar
+  sh.deleteRows(2, ult - 1);
 }
 
 /* ======================= UTILIDADES DE HOJA ======================= */
