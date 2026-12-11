@@ -7,12 +7,12 @@
 <!-- FICHA DEL MATERIAL: esto es lo que ve el alumno en la carpeta de la clase -->
 <meta name="material-titulo" content="Partes de la computadora">
 <meta name="material-tipo" content="interactivo">
-<meta name="material-descripcion" content="La PC como un paciente: explora su anatomía en 3D, ármala pieza por pieza en el quirófano y atiende la guardia de urgencias con triaje, examen, diagnóstico y tratamiento.">
+<meta name="material-descripcion" content="Explora en 3D los componentes y periféricos de la PC, pruébalos y ponte a prueba; luego ármala desde cero pieza por pieza hasta encenderla.">
 <script src="../../../conexion/aula.js" data-proteger></script>
 
 <link rel="icon" type="image/png" href="../../../conexion/img/favicon.png">
 <title>Partes de la computadora</title>
-<!-- Las tres partes viven en recursos/m1c1/ (explora.html, arma.html y urgencias.html) y se abren aquí dentro, cada una en su pestaña. -->
+<!-- Las dos partes viven en recursos/m1c1/ (explora.html y arma.html) y se abren aquí dentro, cada una en su pestaña. -->
 <style>
 :root{--bg:#f1f4fb;--fg:#15203b;--mut:#55627f;--card:#ffffff;--bd:#d3daec;--ac:#2f63e0}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1424;--fg:#e8ecf7;--mut:#9aa6c4;--card:#161e36;--bd:#2a3558;--ac:#6ea0ff}}
@@ -34,14 +34,12 @@ iframe.on{display:block}
 </head>
 <body>
 <nav role="tablist" aria-label="Partes del material">
-  <button role="tab" id="t-explora" data-p="explora" aria-selected="true"><b>1</b>🫀 Anatomía de la PC</button>
-  <button role="tab" id="t-arma" data-p="arma" aria-selected="false"><b>2</b>🛠️ Quirófano: ármala</button>
-  <button role="tab" id="t-urgencias" data-p="urgencias" aria-selected="false"><b>3</b>🚑 Urgencias</button>
+  <button role="tab" id="t-explora" data-p="explora" aria-selected="true"><b>1</b>🖥️ Explora la PC</button>
+  <button role="tab" id="t-arma" data-p="arma" aria-selected="false"><b>2</b>🛠️ Arma tu PC</button>
 </nav>
 <div class="vistas">
   <iframe id="explora" title="Explora la PC" data-src="recursos/m1c1/explora.html" allow="fullscreen"></iframe>
   <iframe id="arma" title="Arma tu PC" data-src="recursos/m1c1/arma.html" allow="fullscreen"></iframe>
-  <iframe id="urgencias" title="Guardia de urgencias" data-src="recursos/m1c1/urgencias.html" allow="fullscreen"></iframe>
 </div>
 <script>
 // Cada parte se carga la primera vez que se abre y luego se queda como la dejó el alumno.
@@ -60,7 +58,7 @@ function abrir(p) {
   history.replaceState(null, "", p === "explora" ? location.pathname + location.search : "#" + p);
 }
 tabs.forEach(b => b.addEventListener("click", () => abrir(b.dataset.p)));
-abrir(["arma", "urgencias"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "explora");
+abrir(location.hash === "#arma" ? "arma" : "explora");
 </script>
 </body>
 </html>

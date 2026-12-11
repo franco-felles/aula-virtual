@@ -70,6 +70,15 @@ details.card summary{cursor:pointer;font-weight:600;font-size:.85rem;color:var(-
 #gl li.cur{font-weight:700;color:var(--ac)}
 #gl small{display:block;color:var(--mut);font-weight:400;text-decoration:none}
 @media (max-width:760px){main{flex-direction:column}#c{flex:none;height:58vh}aside{width:auto;overflow:visible}}
+#c{background:radial-gradient(ellipse 90% 75% at 50% 38%,#ffffff 0%,#e9eef8 55%,#d2dbea 100%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #c{background:radial-gradient(ellipse 90% 75% at 50% 38%,#2c3a5e 0%,#151e36 58%,#0a1020 100%)}}
+:root[data-theme="dark"] #c{background:radial-gradient(ellipse 90% 75% at 50% 38%,#2c3a5e 0%,#151e36 58%,#0a1020 100%)}
+.card{box-shadow:0 1px 2px rgba(15,23,42,.05),0 6px 18px rgba(15,23,42,.06)}
+.btns button{transition:transform .15s,border-color .15s,background .15s}
+.btns button:hover:not(:disabled){transform:translateY(-2px)}
+#pwr{box-shadow:0 6px 18px color-mix(in srgb,var(--ok) 40%,transparent);transition:transform .15s,filter .15s}
+#pwr:hover{transform:translateY(-2px)}
+.bar i{background:linear-gradient(90deg,var(--ac),var(--ok))}
 </style>
 </head>
 <body>
@@ -507,6 +516,36 @@ wrap.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(
 // ===================== ANIMACIÓN =====================
 const tmpC=new THREE.Color();
 function setEm(obj,hex,s){obj.traverse(o=>{if(o.isMesh&&o.material.emissive){tmpC.setHex(hex).multiplyScalar(s);o.material.emissive.copy(tmpC)}})}
+// ===================== ESCENA DE ESTUDIO: luz suave, reflejos, sombras, mesa con patas y piso =====================
+(function estudio(){
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ // Reflejos: un «estudio fotográfico» invisible con paneles de luz (sin imágenes externas)
+ const es=new THREE.Scene(),cubo=new THREE.BoxGeometry(1,1,1);
+ es.add(new THREE.Mesh(new THREE.BoxGeometry(40,24,40),new THREE.MeshBasicMaterial({color:0x4a5366,side:THREE.BackSide})));
+ [[0,11.9,0,26,.1,12,0xffffff],[-19.9,5,2,.1,8,18,0xdbe6ff],[19.9,5,-4,.1,6,10,0xffefd6],[0,5,19.9,18,6,.1,0xffffff]].forEach(([x,y,z,w,h,d,c])=>{
+  const m=new THREE.Mesh(cubo,new THREE.MeshBasicMaterial({color:c}));m.scale.set(w,h,d);m.position.set(x,y,z);es.add(m)});
+ const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(es,.04).texture;pm.dispose();
+ const hemi=scene.children.find(o=>o.isHemisphereLight);if(hemi)hemi.intensity=.5;
+ // Sol suave con sombras
+ dl.intensity=1.05;dl.position.set(-7,15,8);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);
+ const sc=dl.shadow.camera;sc.left=-20;sc.right=20;sc.top=20;sc.bottom=-20;sc.near=1;sc.far=60;sc.updateProjectionMatrix();
+ dl.shadow.bias=-.0004;dl.shadow.normalBias=.03;
+ root.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial){o.castShadow=o.material.opacity>.5;o.receiveShadow=true;o.material.envMapIntensity=.75}});
+ // Mesa con patas sobre el piso
+ const dp=desk.position,dg=desk.geometry.parameters,abajo=dp.y-dg.height/2,piso=abajo-5.4;
+ desk.material.roughness=.75;desk.material.envMapIntensity=.25;desk.castShadow=true;
+ const mp=M(0x2f3440,{metalness:.7,roughness:.35});
+ [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.34,abajo-piso,.34),mp);
+  l.position.set(dp.x+sx*(dg.width/2-.7),(abajo+piso)/2,dp.z+sz*(dg.depth/2-.6));l.castShadow=l.receiveShadow=true;root.add(l)});
+ const tv=new THREE.Mesh(new THREE.BoxGeometry(dg.width-1.4,.22,.22),mp);tv.position.set(dp.x,piso+1.2,dp.z-dg.depth/2+.6);tv.castShadow=true;root.add(tv);
+ const sombra=new THREE.Mesh(new THREE.PlaneGeometry(120,120),new THREE.ShadowMaterial({opacity:.25}));
+ sombra.rotation.x=-Math.PI/2;sombra.position.set(dp.x,piso,dp.z);sombra.receiveShadow=true;root.add(sombra);
+ const cv=document.createElement('canvas');cv.width=cv.height=256;const q=cv.getContext('2d'),gr=q.createRadialGradient(128,128,0,128,128,128);
+ gr.addColorStop(0,'rgba(110,125,160,.38)');gr.addColorStop(.6,'rgba(110,125,160,.12)');gr.addColorStop(1,'rgba(110,125,160,0)');q.fillStyle=gr;q.fillRect(0,0,256,256);
+ const alfombra=new THREE.Mesh(new THREE.PlaneGeometry(dg.width*2.6,dg.width*2.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false}));
+ alfombra.rotation.x=-Math.PI/2;alfombra.position.set(dp.x,piso-.02,dp.z);root.add(alfombra);
+})();
+
 function loop(){requestAnimationFrame(loop);const now=performance.now(),pulse=.5+.5*Math.sin(now*.006);
  const s=STEPS[curStep()],guia=mode==='guia'&&!won;
  PIECES.forEach(k=>{const p=ST[k];let pos,q;
