@@ -28,7 +28,7 @@ main{flex:1;min-height:0;display:flex;gap:12px;padding:8px 16px 16px}
 #msg{position:absolute;left:50%;top:12px;transform:translate(-50%,-10px);opacity:0;transition:opacity .25s,transform .25s;background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:99px;font-size:.88rem;font-weight:600;pointer-events:none;max-width:calc(100% - 24px);text-align:center}
 #msg.show{opacity:1;transform:translate(-50%,0)}
 #msg.ok{background:#15803d;color:#fff}#msg.bad{background:#dc2626;color:#fff}
-aside{width:330px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto}
+aside{width:20.62rem;display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px}
 #pi{display:none;width:100%;height:160px;object-fit:contain;background:#fff;border-radius:10px;margin-bottom:10px}
 #nm{margin:0 0 4px;font-size:1.1rem}
@@ -86,6 +86,8 @@ aside{width:330px;display:flex;flex-direction:column;gap:10px;min-height:0;overf
 .big button.late{animation:late 1.4s ease-in-out infinite}
 @keyframes late{50%{transform:scale(1.05);box-shadow:0 0 0 6px color-mix(in srgb,var(--ac) 30%,transparent)}}
 #pi{transition:transform .2s}#pi:hover{transform:scale(1.03)}
+/* Pantallas grandes (proyector, TV, 2K): textos y panel crecen con la pantalla */
+html{font-size:clamp(16px,calc(.5vw + 7px),24px)}
 </style>
 </head>
 <body>

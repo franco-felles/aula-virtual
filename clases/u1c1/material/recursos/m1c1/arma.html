@@ -36,7 +36,7 @@ main{flex:1;min-height:0;display:flex;gap:12px;padding:8px 16px 16px}
 #nav{position:absolute;right:10px;top:10px;display:flex;gap:4px;z-index:2}
 #nav button{font:inherit;font-size:.95rem;width:36px;height:36px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--fg);cursor:pointer;opacity:.9}
 #nav button:hover{border-color:var(--ac);color:var(--ac)}
-aside{width:340px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto}
+aside{width:21.25rem;display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px}
 .sh{display:flex;justify-content:space-between;font-size:.8rem;color:var(--mut)}
 .bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;margin:6px 0 10px}
@@ -79,6 +79,8 @@ details.card summary{cursor:pointer;font-weight:600;font-size:.85rem;color:var(-
 #pwr{box-shadow:0 6px 18px color-mix(in srgb,var(--ok) 40%,transparent);transition:transform .15s,filter .15s}
 #pwr:hover{transform:translateY(-2px)}
 .bar i{background:linear-gradient(90deg,var(--ac),var(--ok))}
+/* Pantallas grandes (proyector, TV, 2K): textos y panel crecen con la pantalla */
+html{font-size:clamp(16px,calc(.5vw + 7px),24px)}
 </style>
 </head>
 <body>

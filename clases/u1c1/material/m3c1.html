@@ -138,6 +138,7 @@
   .analog { font-size: clamp(.86rem, calc(var(--vw) * 1.55), 1rem) !important; }
   .analog::before { content: "Piénsalo así → "; font-weight: 700; color: var(--amber); }
   .foto-grande { width: 100%; border-radius: 14px; display: block; }
+  .explora .foto-grande { max-height: 360px; object-fit: cover; }
 
   /* apagón */
   .pc-sim { background: #1d2b25; border-radius: 14px; padding: 12px; position: relative; color: #e7efe9; }
@@ -284,6 +285,11 @@
   .control button:hover { background: rgba(246,244,238,.28); }
   .control button:disabled { opacity: .35; cursor: default; }
   .barra { position: fixed; left: 0; top: 0; height: 4px; background: var(--amber); transition: width .3s; }
+  .normas .tj { position: relative; text-align: center; padding: 12px 10px 8px; border-top: 5px solid var(--bad); }
+  .normas .tj .emo { font-size: 2rem; display: block; line-height: 1.1; }
+  .normas .tj:not(.si) .emo::after { content: "🚫"; position: absolute; font-size: 1.1rem; margin-left: -10px; margin-top: 18px; }
+  .normas .tj.si { border-top-color: var(--ok); }
+  .normas .tj p { font-size: clamp(.82rem, calc(var(--vw) * 1.5), 1rem) !important; margin: 0 !important; color: var(--mut); }
 </style>
 </head>
 <body>
@@ -296,26 +302,25 @@
       <p class="eti">Herramientas Informáticas · Clase 1</p>
       <h1>La computadora:<br>partes y periféricos</h1>
       <p>Hoy vamos a abrirla, a probar sus piezas y a jugar con ella.</p>
-      <p class="peq" style="color:#cfe3d3;margin-top:22px">Ing. Fernando F. Huamani Felles</p>
+      <p class="peq" style="color:#cfe3d3;margin-top:22px">Fernando F. Huamani Felles</p>
     </div>
     <img class="foto-portada" src="recursos/m3c1/interior.jpg" alt="Gabinete abierto con sus componentes">
   </section>
 
-  <!-- 2 · ¿ES UNA COMPUTADORA? -->
+  <!-- 2 · NORMAS DEL LABORATORIO -->
   <section class="diapo">
-    <p class="eti">Para empezar · toquen cada tarjeta</p>
-    <h2>¿Es una computadora o no?</h2>
-    <p class="peq">Primero voten levantando la mano. Después toquen la tarjeta para ver la respuesta.</p>
-    <div class="rej c4">
-      <button class="carta" data-revela data-ok="si"><span class="emo">📱</span><h3>Tu celular</h3><div class="atras"><span class="sello si">Sí</span><br>Recibe datos, los procesa y te muestra resultados. Es una computadora de bolsillo.</div></button>
-      <button class="carta" data-revela data-ok="no"><span class="emo">🔦</span><h3>Una linterna</h3><div class="atras"><span class="sello no">No</span><br>Solo prende y apaga. No procesa datos ni sigue instrucciones.</div></button>
-      <button class="carta" data-revela data-ok="si"><span class="emo">🏧</span><h3>El cajero del banco</h3><div class="atras"><span class="sello si">Sí</span><br>Lee tu tarjeta, procesa tu clave y te entrega dinero y un voucher.</div></button>
-      <button class="carta" data-revela data-ok="si"><span class="emo">🎮</span><h3>Una consola de videojuegos</h3><div class="atras"><span class="sello si">Sí</span><br>Tiene procesador, memoria y almacenamiento, igual que una PC.</div></button>
-      <button class="carta" data-revela data-ok="casi"><span class="emo">🌡️</span><h3>Un termómetro digital</h3><div class="atras"><span class="sello casi">Casi</span><br>Tiene un chip que procesa la temperatura, pero hace una sola tarea: no se le pueden instalar programas.</div></button>
-      <button class="carta" data-revela data-ok="si"><span class="emo">📺</span><h3>Un Smart TV</h3><div class="atras"><span class="sello si">Sí</span><br>Por dentro tiene una pequeña computadora para correr YouTube o Netflix.</div></button>
-      <button class="carta" data-revela data-ok="si"><span class="emo">🫀</span><h3>Un monitor de signos vitales</h3><div class="atras"><span class="sello si">Sí</span><br>Mide pulso y oxígeno (entrada), los procesa y los muestra en pantalla o activa una alarma (salida).</div></button>
-      <button class="carta" data-revela data-ok="si"><span class="emo">⌚</span><h3>Un reloj inteligente</h3><div class="atras"><span class="sello si">Sí</span><br>Mide tus pasos (entrada), los procesa y te muestra el resultado (salida).</div></button>
+    <p class="eti">Antes de empezar</p>
+    <h2>Normas del laboratorio</h2>
+    <p class="peq">El laboratorio lo compartimos todos. Para cuidarlo, aquí <b>no se debe</b>:</p>
+    <div class="rej c3 normas">
+      <div class="tj"><span class="emo">🍔</span><h3>Comer</h3><p>Las migas dañan teclados y mouse.</p></div>
+      <div class="tj"><span class="emo">🥤</span><h3>Beber</h3><p>Un líquido derramado puede malograr un equipo.</p></div>
+      <div class="tj"><span class="emo">🪑</span><h3>Cambiarse de lugar</h3><p>Cada uno trabaja en la computadora que se le asignó.</p></div>
+      <div class="tj"><span class="emo">🔌</span><h3>Cargar el celular</h3><p>Los puertos y enchufes son solo para los equipos.</p></div>
+      <div class="tj"><span class="emo">💾</span><h3>Conectar memorias USB</h3><p>Pueden traer virus a los equipos.</p></div>
+      <div class="tj si"><span class="emo">🖥️</span><h3>Tu equipo, tu responsabilidad</h3><p>Cada uno responde por la computadora que usa.</p></div>
     </div>
+    <p class="nota" style="margin-top:14px">✋ <b>Siempre pide permiso al docente</b> antes de hacer cualquier cosa que no sea parte de la clase.</p>
   </section>
 
   <!-- 3 · DEFINICIÓN -->
@@ -336,7 +341,45 @@
     </div>
   </section>
 
-  <!-- 4 · SIMULADOR E-P-S -->
+  <!-- 4 · HARDWARE Y SOFTWARE -->
+  <section class="diapo">
+    <p class="eti">Dos mundos</p>
+    <h2>Hardware y software</h2>
+    <div class="dos" style="align-items:stretch">
+      <div class="tj" style="border-top:5px solid var(--moss)"><h3>🔧 Hardware</h3><p>Todo lo <b>físico</b>: lo que puedes tocar. Placa madre, procesador, teclado, monitor…</p></div>
+      <div class="tj" style="border-top:5px solid var(--amber)"><h3>💿 Software</h3><p>Los <b>programas</b> e instrucciones que le dicen al hardware qué hacer.</p></div>
+    </div>
+    <p style="margin-top:14px"><b>Reto:</b> ¿hardware o software? Respondan en voz alta y toquen para comprobar.</p>
+    <div class="rej c6">
+      <button class="carta" data-revela data-ok="si"><h3>Monitor</h3><div class="atras">🔧 Hardware</div></button>
+      <button class="carta" data-revela data-ok="casi"><h3>WhatsApp</h3><div class="atras">💿 Software</div></button>
+      <button class="carta" data-revela data-ok="si"><h3>Memoria USB</h3><div class="atras">🔧 Hardware</div></button>
+      <button class="carta" data-revela data-ok="casi"><h3>Windows</h3><div class="atras">💿 Software</div></button>
+      <button class="carta" data-revela data-ok="si"><h3>Mouse</h3><div class="atras">🔧 Hardware</div></button>
+      <button class="carta" data-revela data-ok="casi"><h3>Minecraft</h3><div class="atras">💿 Software</div></button>
+    </div>
+  </section>
+
+  <!-- 5 · TIPOS -->
+  <section class="diapo">
+    <p class="eti">Formas de computadora</p>
+    <h2>Tipos de computadoras</h2>
+    <div class="rej c5">
+      <div class="tj"><img src="recursos/m3c1/desktop.jpg" alt="Computadora de escritorio"><h3>De escritorio</h3><p>Fija. Fácil de reparar y mejorar.</p></div>
+      <div class="tj"><img src="recursos/m3c1/laptop.jpg" alt="Laptop"><h3>Laptop</h3><p>Todo integrado y con batería.</p></div>
+      <div class="tj"><img src="recursos/m3c1/todo1.jpg" alt="Computadora todo en uno"><h3>Todo en uno</h3><p>Las piezas van dentro del monitor.</p></div>
+      <div class="tj"><img src="recursos/m3c1/tablet.jpg" alt="Tablet"><h3>Tablet / celular</h3><p>De bolsillo, con pantalla táctil.</p></div>
+      <div class="tj"><img src="recursos/m3c1/servidor.jpg" alt="Servidores en un centro de datos"><h3>Servidor</h3><p>Atiende a miles de usuarios a la vez.</p></div>
+    </div>
+    <p style="margin:14px 0 6px"><b>¿Cuál le recomendarías a…?</b></p>
+    <div class="rej c3">
+      <button class="carta" data-revela><h3>…una enfermera que hace visitas domiciliarias?</h3><div class="atras"><b>Laptop o tablet</b>: la lleva a cada casa y funciona con batería.</div></button>
+      <button class="carta" data-revela><h3>…la estación de enfermería de un hospital?</h3><div class="atras"><b>De escritorio</b>: siempre en el mismo lugar, resistente y fácil de reparar.</div></button>
+      <button class="carta" data-revela><h3>…el sistema de historias clínicas de todo el hospital?</h3><div class="atras"><b>Servidor</b>: funciona 24/7 y atiende a todas las computadoras a la vez.</div></button>
+    </div>
+  </section>
+
+  <!-- 6 · SIMULADOR E-P-S -->
   <section class="diapo" data-vel>
     <p class="eti">Experimento · el ciclo de toda computadora</p>
     <div class="dos ancho" style="align-items:end;gap:16px">
@@ -370,51 +413,20 @@
     </div>
   </section>
 
-  <!-- 5 · HARDWARE Y SOFTWARE -->
+  <!-- 7 · ¿ES UNA COMPUTADORA? (aplica la definición) -->
   <section class="diapo">
-    <p class="eti">Dos mundos</p>
-    <h2>Hardware y software</h2>
-    <div class="dos" style="align-items:stretch">
-      <div class="tj" style="border-top:5px solid var(--moss)"><h3>🔧 Hardware</h3><p>Todo lo <b>físico</b>: lo que puedes tocar. Placa madre, procesador, teclado, monitor…</p></div>
-      <div class="tj" style="border-top:5px solid var(--amber)"><h3>💿 Software</h3><p>Los <b>programas</b> e instrucciones que le dicen al hardware qué hacer.</p></div>
-    </div>
-    <p style="margin-top:14px"><b>Reto:</b> ¿hardware o software? Respondan en voz alta y toquen para comprobar.</p>
-    <div class="rej c6">
-      <button class="carta" data-revela data-ok="si"><h3>Monitor</h3><div class="atras">🔧 Hardware</div></button>
-      <button class="carta" data-revela data-ok="casi"><h3>WhatsApp</h3><div class="atras">💿 Software</div></button>
-      <button class="carta" data-revela data-ok="si"><h3>Memoria USB</h3><div class="atras">🔧 Hardware</div></button>
-      <button class="carta" data-revela data-ok="casi"><h3>Windows</h3><div class="atras">💿 Software</div></button>
-      <button class="carta" data-revela data-ok="si"><h3>Mouse</h3><div class="atras">🔧 Hardware</div></button>
-      <button class="carta" data-revela data-ok="casi"><h3>Minecraft</h3><div class="atras">💿 Software</div></button>
-    </div>
-  </section>
-
-  <!-- 6 · TIPOS -->
-  <section class="diapo">
-    <p class="eti">Formas de computadora</p>
-    <h2>Tipos de computadoras</h2>
-    <div class="rej c5">
-      <div class="tj"><img src="recursos/m3c1/desktop.jpg" alt="Computadora de escritorio"><h3>De escritorio</h3><p>Fija. Fácil de reparar y mejorar.</p></div>
-      <div class="tj"><img src="recursos/m3c1/laptop.jpg" alt="Laptop"><h3>Laptop</h3><p>Todo integrado y con batería.</p></div>
-      <div class="tj"><img src="recursos/m3c1/todo1.jpg" alt="Computadora todo en uno"><h3>Todo en uno</h3><p>Las piezas van dentro del monitor.</p></div>
-      <div class="tj"><img src="recursos/m3c1/tablet.jpg" alt="Tablet"><h3>Tablet / celular</h3><p>De bolsillo, con pantalla táctil.</p></div>
-      <div class="tj"><img src="recursos/m3c1/servidor.jpg" alt="Servidores en un centro de datos"><h3>Servidor</h3><p>Atiende a miles de usuarios a la vez.</p></div>
-    </div>
-    <p style="margin:14px 0 6px"><b>¿Cuál le recomendarías a…?</b></p>
-    <div class="rej c3">
-      <button class="carta" data-revela><h3>…una enfermera que hace visitas domiciliarias?</h3><div class="atras"><b>Laptop o tablet</b>: la lleva a cada casa y funciona con batería.</div></button>
-      <button class="carta" data-revela><h3>…la estación de enfermería de un hospital?</h3><div class="atras"><b>De escritorio</b>: siempre en el mismo lugar, resistente y fácil de reparar.</div></button>
-      <button class="carta" data-revela><h3>…el sistema de historias clínicas de todo el hospital?</h3><div class="atras"><b>Servidor</b>: funciona 24/7 y atiende a todas las computadoras a la vez.</div></button>
-    </div>
-  </section>
-
-  <!-- 7 · CPU VS GABINETE -->
-  <section class="diapo">
-    <p class="eti">Error muy común</p>
-    <h2>Toca la foto que es <u>la CPU</u></h2>
-    <div class="dos" style="align-items:stretch;max-width:720px">
-      <button class="carta" data-revela data-ok="no"><img src="recursos/m3c1/gabinete.jpg" alt="Gabinete" style="height:170px"><h3>Opción A</h3><div class="atras"><span class="sello no">No</span><br>Esto es el <b>gabinete</b> (case o torre). Mucha gente le dice “CPU”, pero es solo la caja.</div></button>
-      <button class="carta" data-revela data-ok="si"><img src="recursos/m3c1/cpu.jpg" alt="Procesador" style="height:170px"><h3>Opción B</h3><div class="atras"><span class="sello si">¡Sí!</span><br>La <b>CPU</b> (Unidad Central de Procesamiento) es el <b>procesador</b>: un chip pequeño que va dentro del gabinete.</div></button>
+    <p class="eti">Reto · toquen cada tarjeta</p>
+    <h2>¿Es una computadora o no?</h2>
+    <p class="peq">Primero voten levantando la mano. Después toquen la tarjeta para ver la respuesta.</p>
+    <div class="rej c4">
+      <button class="carta" data-revela data-ok="si"><span class="emo">📱</span><h3>Tu celular</h3><div class="atras"><span class="sello si">Sí</span><br>Recibe datos, los procesa y te muestra resultados. Es una computadora de bolsillo.</div></button>
+      <button class="carta" data-revela data-ok="no"><span class="emo">🔦</span><h3>Una linterna</h3><div class="atras"><span class="sello no">No</span><br>Solo prende y apaga. No procesa datos ni sigue instrucciones.</div></button>
+      <button class="carta" data-revela data-ok="si"><span class="emo">🏧</span><h3>El cajero del banco</h3><div class="atras"><span class="sello si">Sí</span><br>Lee tu tarjeta, procesa tu clave y te entrega dinero y un voucher.</div></button>
+      <button class="carta" data-revela data-ok="si"><span class="emo">🎮</span><h3>Una consola de videojuegos</h3><div class="atras"><span class="sello si">Sí</span><br>Tiene procesador, memoria y almacenamiento, igual que una PC.</div></button>
+      <button class="carta" data-revela data-ok="casi"><span class="emo">🌡️</span><h3>Un termómetro digital</h3><div class="atras"><span class="sello casi">Casi</span><br>Tiene un chip que procesa la temperatura, pero hace una sola tarea: no se le pueden instalar programas.</div></button>
+      <button class="carta" data-revela data-ok="si"><span class="emo">📺</span><h3>Un Smart TV</h3><div class="atras"><span class="sello si">Sí</span><br>Por dentro tiene una pequeña computadora para correr YouTube o Netflix.</div></button>
+      <button class="carta" data-revela data-ok="si"><span class="emo">🫀</span><h3>Un monitor de signos vitales</h3><div class="atras"><span class="sello si">Sí</span><br>Mide pulso y oxígeno (entrada), los procesa y los muestra en pantalla o activa una alarma (salida).</div></button>
+      <button class="carta" data-revela data-ok="si"><span class="emo">⌚</span><h3>Un reloj inteligente</h3><div class="atras"><span class="sello si">Sí</span><br>Mide tus pasos (entrada), los procesa y te muestra el resultado (salida).</div></button>
     </div>
   </section>
 
@@ -439,7 +451,39 @@
     </div>
   </section>
 
-  <!-- 11 · APAGÓN RAM -->
+  <!-- 10 · GPU · TEORÍA -->
+  <section class="diapo">
+    <p class="eti">Componente · tarjeta gráfica</p>
+    <h2>Tarjeta gráfica (GPU)</h2>
+    <div class="lee"><p class="def">La <b class="k">GPU</b> (unidad de procesamiento gráfico) es el componente que <b class="k">procesa y dibuja las imágenes</b> que ves en el monitor: ventanas, fotos, videos y juegos.</p></div>
+    <div class="dos" style="margin-top:14px;align-items:stretch">
+      <div class="tj" style="border-top:5px solid var(--moss)">
+        <h3>👁️ Analogía: la corteza visual</h3>
+        <p>Los ojos solo captan luz: es la <b>corteza visual</b> del cerebro la que arma la imagen que “vemos”. Igual pasa en la computadora: la <b>GPU arma la imagen</b> y el <b>monitor solo la muestra</b>.</p>
+      </div>
+      <div class="tj" style="border-top:5px solid var(--amber)">
+        <h3>📌 Casi siempre está dentro de la CPU</h3>
+        <p>En la mayoría de computadoras y laptops de uso diario la GPU viene <b>integrada dentro del procesador (CPU)</b>: no hay una tarjeta aparte. La <b>tarjeta dedicada</b> se agrega solo para juegos, diseño o edición de video.</p>
+      </div>
+    </div>
+    <div class="pregunta" data-revela>
+      <span>Una laptop sencilla no tiene tarjeta gráfica. ¿Puede mostrar imagen?</span>
+      <button class="bt sec">Ver respuesta</button>
+      <p class="resp">Sí: usa la GPU integrada que viene dentro de su procesador.</p>
+    </div>
+  </section>
+
+  <!-- 11 · CPU VS GABINETE (práctica) -->
+  <section class="diapo">
+    <p class="eti">Error muy común</p>
+    <h2>Toca la foto que es <u>la CPU</u></h2>
+    <div class="dos" style="align-items:stretch;max-width:720px">
+      <button class="carta" data-revela data-ok="no"><img src="recursos/m3c1/gabinete.jpg" alt="Gabinete" style="height:170px"><h3>Opción A</h3><div class="atras"><span class="sello no">No</span><br>Esto es el <b>gabinete</b> (case o torre). Mucha gente le dice “CPU”, pero es solo la caja.</div></button>
+      <button class="carta" data-revela data-ok="si"><img src="recursos/m3c1/cpu.jpg" alt="Procesador" style="height:170px"><h3>Opción B</h3><div class="atras"><span class="sello si">¡Sí!</span><br>La <b>CPU</b> (Unidad Central de Procesamiento) es el <b>procesador</b>: un chip pequeño que va dentro del gabinete.</div></button>
+    </div>
+  </section>
+
+  <!-- 12 · APAGÓN RAM -->
   <section class="diapo" data-vel>
     <p class="eti">Experimento · memoria RAM y disco</p>
     <h2>El experimento del apagón</h2>
@@ -464,7 +508,7 @@
     </div>
   </section>
 
-  <!-- 12 · CARRERA HDD vs SSD -->
+  <!-- 13 · CARRERA HDD vs SSD -->
   <section class="diapo" data-vel>
     <p class="eti">Experimento · almacenamiento</p>
     <h2>Carrera: HDD contra SSD</h2>
@@ -483,26 +527,25 @@
     </table>
   </section>
 
-  <!-- 13 · GPU -->
+  <!-- 14 · GPU · EXPERIMENTO -->
   <section class="diapo" data-vel>
     <p class="eti">Experimento · tarjeta gráfica</p>
     <div class="dos angosto" style="align-items:stretch">
       <div>
-        <h2>Tarjeta gráfica (GPU)</h2>
-        <p>Dibuja todo lo que <b>ves</b>: ventanas, videos y juegos. Mientras más potente, más imágenes por segundo (<b>FPS</b>) puede dibujar.</p>
-        <img src="recursos/m3c1/gpu.jpg" alt="Tarjeta gráfica" style="width:100%;max-height:120px;object-fit:contain;mix-blend-mode:multiply">
+        <h2>¿Integrada o dedicada? Mira la diferencia</h2>
+        <p>Mientras más potente es la GPU, más imágenes por segundo (<b>FPS</b>) puede dibujar. Cambia entre las dos y compara.</p>
         <div class="fila" style="margin-top:8px">
           <button class="bt sec gpu-m on" data-m="int">Integrada</button>
           <button class="bt sec gpu-m" data-m="ded">Dedicada</button>
           <span class="fps" id="fps"></span>
         </div>
-        <p class="peq" style="margin-top:8px"><b>Integrada:</b> viene dentro del procesador. <b>Dedicada:</b> tarjeta aparte, para juegos y diseño.</p>
+        <p class="peq" style="margin-top:8px"><b>Integrada:</b> dentro del procesador (la más común). <b>Dedicada:</b> tarjeta aparte, para juegos y diseño.</p>
       </div>
       <canvas class="lienzo" id="lienzo" width="640" height="400"></canvas>
     </div>
   </section>
 
-  <!-- 14 · QUITAR PIEZA -->
+  <!-- 15 · QUITAR PIEZA -->
   <section class="diapo">
     <p class="eti">¿Qué pasaría si…?</p>
     <h2>Quítale una pieza a la computadora</h2>
@@ -511,7 +554,7 @@
     <div class="resultado" id="quitar-res"><span class="emo">🖥️</span><p>Elige una pieza para quitarla.</p></div>
   </section>
 
-  <!-- 15 · OFICINA -->
+  <!-- 16 · RESUMEN DE LA PARTE 1 -->
   <section class="diapo">
     <p class="eti">Resumen · adivinen antes de tocar</p>
     <h2>Si la computadora fuera un cuerpo humano…</h2>
@@ -520,6 +563,7 @@
       <tbody>
         <tr><td>Procesador (CPU)</td><td class="tapa" data-revela><span>🧠 El cerebro</span></td><td>Interpreta la información y da las órdenes</td></tr>
         <tr><td>Placa madre</td><td class="tapa" data-revela><span>⚡ El sistema nervioso</span></td><td>Conecta todos los órganos y lleva los mensajes</td></tr>
+        <tr><td>Tarjeta gráfica (GPU)</td><td class="tapa" data-revela><span>👁️ La corteza visual</span></td><td>Arma las imágenes que luego vemos</td></tr>
         <tr><td>Memoria RAM</td><td class="tapa" data-revela><span>💭 La memoria de corto plazo</span></td><td>Lo que tienes presente ahora; se olvida rápido</td></tr>
         <tr><td>HDD / SSD</td><td class="tapa" data-revela><span>📚 La memoria de largo plazo</span></td><td>Lo que recuerdas aunque pase el tiempo</td></tr>
         <tr><td>Fuente de poder</td><td class="tapa" data-revela><span>🫀 El corazón</span></td><td>Bombea energía a todo el cuerpo</td></tr>
@@ -529,7 +573,7 @@
     </table>
   </section>
 
-  <!-- 16 · SECCIÓN 2 -->
+  <!-- 17 · SECCIÓN 2 -->
   <section class="diapo seccion">
     <p class="num">02</p>
     <p class="eti">Parte 2</p>
@@ -537,7 +581,7 @@
     <p>Los dispositivos que conectamos para comunicarnos con la computadora.</p>
   </section>
 
-  <!-- 17 · QUÉ ES UN PERIFÉRICO -->
+  <!-- 18 · QUÉ ES UN PERIFÉRICO -->
   <section class="diapo">
     <p class="eti">Definición</p>
     <h2>¿Qué es un periférico?</h2>
@@ -555,7 +599,37 @@
     </div>
   </section>
 
-  <!-- 18 · LAB ENTRADA -->
+  <!-- 19 · GALERÍA ENTRADA -->
+  <section class="diapo">
+    <p class="eti">Periféricos de entrada · ¿para qué sirve cada uno?</p>
+    <h2>Llevan información a la computadora</h2>
+    <div class="rej c3">
+      <button class="carta" data-revela data-t="in"><img src="recursos/m3c1/teclado.jpg" alt="Teclado"><h3>Teclado</h3><div class="atras">Escribir texto y números, y dar órdenes con atajos como Ctrl + C.</div></button>
+      <button class="carta" data-revela data-t="in"><img src="recursos/m3c1/mouse.jpg" alt="Mouse"><h3>Mouse</h3><div class="atras">Mover el puntero, hacer clic, arrastrar y seleccionar.</div></button>
+      <button class="carta" data-revela data-t="in"><img src="recursos/m3c1/micro.jpg" alt="Micrófono"><h3>Micrófono</h3><div class="atras">Captura tu voz: clases virtuales, notas de voz, grabaciones.</div></button>
+      <button class="carta" data-revela data-t="in"><img src="recursos/m3c1/webcam.jpg" alt="Cámara web"><h3>Cámara web</h3><div class="atras">Captura imagen y video para videollamadas.</div></button>
+      <button class="carta" data-revela data-t="in"><img src="recursos/m3c1/escaner.jpg" alt="Escáner"><h3>Escáner</h3><div class="atras">Convierte un papel en imagen digital: recetas, resultados de laboratorio, DNI.</div></button>
+      <button class="carta" data-revela data-t="in"><img src="recursos/m3c1/lector.jpg" alt="Lector de código de barras"><h3>Lector de código de barras</h3><div class="atras">Lee códigos: en el súper, y en el hospital, la pulsera del paciente y los medicamentos.</div></button>
+    </div>
+  </section>
+
+  <!-- 20 · GALERÍA SALIDA + E/S -->
+  <section class="diapo">
+    <p class="eti">Salida y entrada-salida · toca para descubrir</p>
+    <h2>Muestran resultados… o hacen las dos cosas</h2>
+    <div class="rej c4">
+      <button class="carta" data-revela data-t="out"><img src="recursos/m3c1/monitor.jpg" alt="Monitor"><h3>Monitor</h3><div class="atras">Salida: muestra imagen. Se mide en pulgadas.</div></button>
+      <button class="carta" data-revela data-t="out"><img src="recursos/m3c1/impresora.jpg" alt="Impresora"><h3>Impresora</h3><div class="atras">Salida: pasa los documentos al papel.</div></button>
+      <button class="carta" data-revela data-t="out"><img src="recursos/m3c1/parlantes.jpg" alt="Parlantes"><h3>Parlantes</h3><div class="atras">Salida: reproducen música y voz.</div></button>
+      <button class="carta" data-revela data-t="out"><img src="recursos/m3c1/proyector.jpg" alt="Proyector"><h3>Proyector</h3><div class="atras">Salida: muestra la pantalla en grande.</div></button>
+      <button class="carta" data-revela data-t="es"><img src="recursos/m3c1/tactil.jpg" alt="Pantalla táctil"><h3>Pantalla táctil</h3><div class="atras">Ambas: muestra imagen y recibe tus toques.</div></button>
+      <button class="carta" data-revela data-t="es"><img src="recursos/m3c1/headset.jpg" alt="Audífonos con micrófono"><h3>Audífonos con micro</h3><div class="atras">Ambas: escuchas y hablas.</div></button>
+      <button class="carta" data-revela data-t="es"><img src="recursos/m3c1/multi.jpg" alt="Impresora multifuncional"><h3>Multifuncional</h3><div class="atras">Ambas: imprime y escanea.</div></button>
+      <button class="carta" data-revela data-t="es"><img src="recursos/m3c1/usb.jpg" alt="Memoria USB"><h3>Memoria USB</h3><div class="atras">Ambas: guardas archivos y los vuelves a leer.</div></button>
+    </div>
+  </section>
+
+  <!-- 21 · LAB ENTRADA (práctica) -->
   <section class="diapo" data-libre>
     <p class="eti">Laboratorio · periféricos de entrada <span class="aviso-lab">· en esta diapositiva usa los botones de abajo para avanzar</span></p>
     <h2>Pruébalos en vivo</h2>
@@ -584,21 +658,7 @@
     </div>
   </section>
 
-  <!-- 19 · GALERÍA ENTRADA -->
-  <section class="diapo">
-    <p class="eti">Periféricos de entrada · ¿para qué sirve cada uno?</p>
-    <h2>Llevan información a la computadora</h2>
-    <div class="rej c3">
-      <button class="carta" data-revela data-t="in"><img src="recursos/m3c1/teclado.jpg" alt="Teclado"><h3>Teclado</h3><div class="atras">Escribir texto y números, y dar órdenes con atajos como Ctrl + C.</div></button>
-      <button class="carta" data-revela data-t="in"><img src="recursos/m3c1/mouse.jpg" alt="Mouse"><h3>Mouse</h3><div class="atras">Mover el puntero, hacer clic, arrastrar y seleccionar.</div></button>
-      <button class="carta" data-revela data-t="in"><img src="recursos/m3c1/micro.jpg" alt="Micrófono"><h3>Micrófono</h3><div class="atras">Captura tu voz: clases virtuales, notas de voz, grabaciones.</div></button>
-      <button class="carta" data-revela data-t="in"><img src="recursos/m3c1/webcam.jpg" alt="Cámara web"><h3>Cámara web</h3><div class="atras">Captura imagen y video para videollamadas.</div></button>
-      <button class="carta" data-revela data-t="in"><img src="recursos/m3c1/escaner.jpg" alt="Escáner"><h3>Escáner</h3><div class="atras">Convierte un papel en imagen digital: recetas, resultados de laboratorio, DNI.</div></button>
-      <button class="carta" data-revela data-t="in"><img src="recursos/m3c1/lector.jpg" alt="Lector de código de barras"><h3>Lector de código de barras</h3><div class="atras">Lee códigos: en el súper, y en el hospital, la pulsera del paciente y los medicamentos.</div></button>
-    </div>
-  </section>
-
-  <!-- 20 · LAB SALIDA -->
+  <!-- 22 · LAB SALIDA -->
   <section class="diapo" data-vel>
     <p class="eti">Laboratorio · periféricos de salida</p>
     <h2>Ahora la computadora te habla a ti</h2>
@@ -623,23 +683,7 @@
     <p class="nota" style="margin-top:12px">Dato curioso: todo lo que estás viendo ahora llega por un periférico de salida: el <b>monitor</b> o el <b>proyector</b>.</p>
   </section>
 
-  <!-- 21 · GALERÍA SALIDA + E/S -->
-  <section class="diapo">
-    <p class="eti">Salida y entrada-salida · toca para descubrir</p>
-    <h2>Muestran resultados… o hacen las dos cosas</h2>
-    <div class="rej c4">
-      <button class="carta" data-revela data-t="out"><img src="recursos/m3c1/monitor.jpg" alt="Monitor"><h3>Monitor</h3><div class="atras">Salida: muestra imagen. Se mide en pulgadas.</div></button>
-      <button class="carta" data-revela data-t="out"><img src="recursos/m3c1/impresora.jpg" alt="Impresora"><h3>Impresora</h3><div class="atras">Salida: pasa los documentos al papel.</div></button>
-      <button class="carta" data-revela data-t="out"><img src="recursos/m3c1/parlantes.jpg" alt="Parlantes"><h3>Parlantes</h3><div class="atras">Salida: reproducen música y voz.</div></button>
-      <button class="carta" data-revela data-t="out"><img src="recursos/m3c1/proyector.jpg" alt="Proyector"><h3>Proyector</h3><div class="atras">Salida: muestra la pantalla en grande.</div></button>
-      <button class="carta" data-revela data-t="es"><img src="recursos/m3c1/tactil.jpg" alt="Pantalla táctil"><h3>Pantalla táctil</h3><div class="atras">Ambas: muestra imagen y recibe tus toques.</div></button>
-      <button class="carta" data-revela data-t="es"><img src="recursos/m3c1/headset.jpg" alt="Audífonos con micrófono"><h3>Audífonos con micro</h3><div class="atras">Ambas: escuchas y hablas.</div></button>
-      <button class="carta" data-revela data-t="es"><img src="recursos/m3c1/multi.jpg" alt="Impresora multifuncional"><h3>Multifuncional</h3><div class="atras">Ambas: imprime y escanea.</div></button>
-      <button class="carta" data-revela data-t="es"><img src="recursos/m3c1/usb.jpg" alt="Memoria USB"><h3>Memoria USB</h3><div class="atras">Ambas: guardas archivos y los vuelves a leer.</div></button>
-    </div>
-  </section>
-
-  <!-- 22 · CLASIFICADOR -->
+  <!-- 23 · CLASIFICADOR -->
   <section class="diapo">
     <p class="eti">Juego · clasifica los periféricos</p>
     <div class="clasif">
@@ -661,7 +705,7 @@
     </div>
   </section>
 
-  <!-- 23 · GRABADORA -->
+  <!-- 24 · GRABADORA · todo junto -->
   <section class="diapo" data-vel>
     <p class="eti">Todo junto · un caso real</p>
     <h2>Graba tu voz y mira el recorrido</h2>
@@ -680,7 +724,7 @@
     <div class="ley" style="justify-content:center"><span style="--c:var(--in)">Sonido (ondas)</span><span style="--c:var(--amber)">Datos (0 y 1)</span><span style="--c:var(--out)">Sonido de salida</span></div>
   </section>
 
-  <!-- 24 · QUIZ -->
+  <!-- 25 · QUIZ -->
   <section class="diapo">
     <p class="eti">Reto final</p>
     <div class="quiz">
@@ -702,6 +746,7 @@
       <li>Siempre sigue el ciclo <b>entrada → proceso → salida</b>, y el almacenamiento guarda los resultados.</li>
       <li>Por dentro: <b>placa madre, procesador, RAM, almacenamiento, tarjeta gráfica, fuente y cooler</b>.</li>
       <li>La RAM es <b>temporal</b>; el disco HDD/SSD es <b>permanente</b>.</li>
+      <li>La <b>tarjeta gráfica (GPU)</b> dibuja las imágenes; en la mayoría de computadoras viene <b>integrada dentro del procesador</b>.</li>
       <li>Los periféricos son de <b>entrada, salida o ambos</b>, según hacia dónde viaja la información.</li>
     </ul>
   </section>
@@ -921,7 +966,7 @@ const COMP = [
     m: ["RAM significa <i>Random Access Memory</i> (memoria de acceso aleatorio): encuentra cualquier dato al instante, sin buscarlo en orden.", "Cuando la RAM se llena, la computadora usa el disco como reserva y <b>todo se vuelve lento</b>. Por eso abrir muchas pestañas puede “colgar” la PC.", "En las laptops la RAM es más pequeña, y en algunas viene <b>soldada</b>: no se puede ampliar."] },
   { id: "ssd", n: "Disco (SSD / HDD)", t: "Guarda tus archivos y programas de forma <b>permanente</b>, aunque apagues la computadora.", d: ["Se mide en GB o TB", "SSD: rápido", "HDD: barato"], a: "es la memoria de largo plazo: lo que aprendiste y sigues recordando aunque duermas.",
     m: ["<b>1 GB</b> equivale más o menos a 250 canciones o 500 fotos de celular. <b>1 TB</b> son 1000 GB.", "El <b>HDD</b> guarda la información con magnetismo en discos que giran a 5400 o 7200 vueltas por minuto. Por eso no le gustan los golpes.", "El <b>SSD</b> usa memoria flash, la misma de las memorias USB. El formato <b>M.2</b>, del tamaño de un chicle, es el más rápido.", "En los hospitales, las historias clínicas se guardan en servidores con <b>varios discos a la vez</b>, para no perder datos si uno falla."] },
-  { id: "gpu", n: "Tarjeta gráfica", t: "Dibuja todo lo que ves en pantalla: ventanas, videos y juegos.", d: ["Integrada o dedicada", "Memoria propia (VRAM)"], a: "es la parte del cerebro que se encarga de la visión.",
+  { id: "gpu", n: "Tarjeta gráfica", t: "La <b>GPU</b> procesa y dibuja todo lo que ves en pantalla. En la mayoría de computadoras viene <b>integrada dentro del procesador</b>; la tarjeta aparte (dedicada) es para juegos y diseño.", d: ["Integrada o dedicada", "Memoria propia (VRAM)"], a: "es la parte del cerebro que se encarga de la visión.",
     m: ["La CPU y la GPU se parecen: las dos calculan. La CPU es experta en <b>tareas variadas, una tras otra</b>; la GPU, en <b>miles de tareas sencillas a la vez</b>, como pintar millones de píxeles.", "Por eso hoy la GPU también se usa en <b>inteligencia artificial</b> y para reconstruir en 3D las imágenes de una <b>tomografía o resonancia</b>.", "Su memoria propia se llama <b>VRAM</b>."] },
   { id: "fuente", n: "Fuente de poder", t: "Toma la electricidad del tomacorriente y la convierte en la que necesita cada pieza.", d: ["Se mide en watts (W)", "Ej.: 500 W"], a: "es el corazón: bombea energía a todo el cuerpo.",
     m: ["El tomacorriente da <b>220 V de corriente alterna</b>; las piezas necesitan <b>12, 5 y 3,3 V de corriente continua</b>. La fuente hace esa conversión.", "Una fuente de mala calidad puede dañar todo el equipo. Se recomiendan las que tienen certificación <b>80 PLUS</b>, que desperdician menos energía.", "En los hospitales, los equipos importantes se conectan además a un <b>UPS</b>: una batería de respaldo para que no se apaguen si se va la luz."] },
@@ -1281,6 +1326,7 @@ const QZ = [
   ["¿Cuál es un periférico de salida?", ["Escáner", "Micrófono", "Parlantes", "Teclado"], 2, "El sonido sale de la computadora hacia ti."],
   ["Una pantalla táctil es un periférico de…", ["Entrada", "Salida", "Entrada y salida", "Ninguno"], 2, "Muestra imagen y recibe tus toques."],
   ["¿Qué pieza ejecuta las instrucciones de los programas?", ["El procesador", "La RAM", "La fuente", "El disco duro"], 0, "El procesador es el cerebro de la computadora."],
+  ["En la mayoría de computadoras de uso diario, ¿dónde está la GPU?", ["Dentro del procesador (integrada)", "Dentro del monitor", "En la fuente de poder", "En el teclado"], 0, "Casi siempre viene integrada en el chip del procesador; la tarjeta dedicada se agrega para juegos o diseño."],
   ["¿Qué tipo de disco es más rápido?", ["HDD", "SSD", "Son iguales", "Depende del color"], 1, "El SSD no tiene piezas que giran: es mucho más rápido."],
   ["Si le quitas el cooler a la PC…", ["No enciende nada", "Se borra el disco", "Se sobrecalienta y se apaga", "Funciona mejor"], 2, "Sin ventilación, el procesador se calienta y la PC se protege apagándose."],
 ];
