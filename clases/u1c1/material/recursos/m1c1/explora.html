@@ -6,6 +6,7 @@
 
 <!-- Parte del material m1c1 (se abre dentro de m1c1.html) -->
 <script src="../../../../../conexion/aula.js" data-proteger data-sin-barra></script>
+<script src="../../../../../conexion/zoom.js" defer></script>
 
 <link rel="icon" type="image/png" href="../../../../../conexion/img/favicon.png">
 <title>Anatomía de la computadora en 3D</title>
@@ -84,6 +85,7 @@ aside{width:330px;display:flex;flex-direction:column;gap:10px;min-height:0;overf
 .big button:hover{transform:translateY(-2px)}
 .big button.late{animation:late 1.4s ease-in-out infinite}
 @keyframes late{50%{transform:scale(1.05);box-shadow:0 0 0 6px color-mix(in srgb,var(--ac) 30%,transparent)}}
+#pi{transition:transform .2s}#pi:hover{transform:scale(1.03)}
 </style>
 </head>
 <body>
@@ -106,7 +108,7 @@ aside{width:330px;display:flex;flex-direction:column;gap:10px;min-height:0;overf
       <p id="qf"></p>
       <div class="qb" id="qb"></div>
     </div>
-    <div class="card" id="info">
+    <div class="card" id="info" data-zoom>
       <img id="pi" alt="">
       <h2 id="nm">Explora el “cuerpo” de la PC</h2>
       <span id="an"></span><span id="ty" class="ty"></span>
@@ -352,7 +354,7 @@ function select(k){
   $('nm').textContent='Explora el “cuerpo” de la PC';$('ds').textContent='Cada componente cumple una función parecida a la de un órgano. Selecciona uno: se desconectará del equipo para que lo veas mejor.';return}
  off[k]=new THREE.Vector3(...OUT[k]);if(k==='cpu')off.cooler=AWAY;
  tg.copy(groups[k].userData.c).add(off[k]);tr=R[k]||8;if(V[k]!==undefined)vt=V[k];if(VP[k]!==undefined)vp=VP[k];glow(k,true);
- if(IMG[k]){$('pi').src=IMG[k];$('pi').style.display='block'}else $('pi').style.display='none';
+ if(IMG[k]){$('pi').src=IMG[k];$('pi').alt=INFO[k][0];$('pi').title='🔍 Toca para ampliar';$('pi').style.display='block'}else $('pi').style.display='none';
  $('nm').textContent=INFO[k][0];
  $('an').style.display='inline-block';$('an').textContent=INFO[k][1];$('ds').textContent=INFO[k][2];
  if(TIPO[k]){$('ty').className='ty '+TIPO[k];$('ty').textContent=TIPO_TXT[TIPO[k]];$('ty').style.display='inline-block'}else $('ty').style.display='none';
