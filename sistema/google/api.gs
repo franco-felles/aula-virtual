@@ -16,7 +16,7 @@
    ========================================================== */
 
 const TOKEN_SEG = 6 * 60 * 60;
-const VERSION_API = 6;          // 2 = quizzes con mensaje por alternativa y RETRO · 3 = entregas en PDF · 4 = devolver evaluaciones (el alumno descarga su PDF corregido) · 5 = entregas en Excel · 6 = evaluaciones en HTML con revisión del docente (la web avisa si el Panel tiene una versión menor)
+const VERSION_API = 7;          // 7 = poner una imagen en el documento del alumno (docImagen) · 2 = quizzes con mensaje por alternativa y RETRO · 3 = entregas en PDF · 4 = devolver evaluaciones (el alumno descarga su PDF corregido) · 5 = entregas en Excel · 6 = evaluaciones en HTML con revisión del docente (la web avisa si el Panel tiene una versión menor)
 const CAB_QUIZ = ["ID", "TITULO", "CLASE", "MOSTRAR", "ABIERTO", "NPREG", "PREGUNTAS", "ACTUALIZADO", "OCULTO", "REPETIR", "PUNTAJE", "ERRORES", "PENALIZAR", "RETRO"];
 const CAB_RES = ["QUIZ", "CODIGO", "ALUMNO", "GRUPO", "ACIERTOS", "TOTAL", "NOTA", "CORRECCION", "INCIDENTES", "HORA", "DETALLE", "INTENTOS", "DESCUENTO"];
 
@@ -37,7 +37,7 @@ const ACCIONES = {
   portal: apiPortal, clase: apiClase,
   quizLista: apiQuizLista, quizVer: apiQuizVer, quizGuardar: apiQuizGuardar, quizOpciones: apiQuizOpciones, quizBorrar: apiQuizBorrar,
   quizRendir: apiQuizRendir, quizEnviar: apiQuizEnviar, quizCorregir: apiQuizCorregir, quizReiniciar: apiQuizReiniciar,
-  pasoVer: apiPasoVer, pasoFijar: apiPasoFijar,
+  pasoVer: apiPasoVer, pasoFijar: apiPasoFijar, docImagen: apiDocImagen,
   tareaLista: apiTareaLista, tareaGuardar: apiTareaGuardar, tareaOpciones: apiTareaOpciones, tareaBorrar: apiTareaBorrar,
   tareaVer: apiTareaVer, tareaSubir: apiTareaSubir, tareaPdf: apiTareaPdf, tareaCalificar: apiTareaCalificar, tareaReiniciar: apiTareaReiniciar,
   tareaMiPdf: apiTareaMiPdf, tareaHoja: apiTareaHoja,
@@ -923,6 +923,60 @@ function clavePaso(material) {
   if (!k) throw new Error("Falta el material.");
   return "paso_" + k;
 }
+/* ======================= IMAGEN EN EL DOCUMENTO DEL ALUMNO =======================
+   Los alumnos abren su copia sin iniciar sesión en Google, y así Docs no les deja insertar imágenes.
+   El Panel (que corre con la cuenta del docente, dueña de las copias) la inserta por ellos:
+   reemplaza el primer «[imagen]» que encuentre en el documento o, si no hay, la pone al final. */
+const MAX_IMG_MB = 4;
+const ANCHO_IMG = { pequena: 190, mediana: 300, grande: 600 };     // píxeles de Docs (la hoja A4 útil mide ~600)
+
+function apiDocImagen(req) {
+  const s = sesionDe(req);
+  const docente = s.rol === "docente";
+  const c = clasesTodas().find(x => x.id === normId(req.id));
+  if (!c || (!docente && !c.publicada)) throw new Error("Esta clase no está disponible.");
+  const a = docente ? alumnosTodos().find(x => x.CODIGO === req.codigo) : alumnoDeSesion(s, req.codigo);
+  if (!a) throw new Error("No se encontró al alumno.");
+
+  const fila = datos("entregas", () => leerTabla(hoja(HOJA.entregas)).filas)
+    .find(f => normId(f.CLASE) === c.id && f.CODIGO === a.CODIGO && f.ENLACE && (!f.TIPO || f.TIPO === "documento"));
+  if (!fila) throw new Error("Aún no tienes documento en esta clase. Avísale a tu docente.");
+  const docId = fila.ARCHIVO_ID || ((/\/d\/([\w-]+)/.exec(fila.ENLACE) || [])[1]);
+  if (!docId) throw new Error("No se pudo ubicar tu documento. Avísale a tu docente.");
+
+  const b64 = String(req.imagen || "").replace(/^data:[^,]*,/, "");
+  if (!b64) throw new Error("No llegó la imagen. Vuelve a elegirla.");
+  const bytes = Utilities.base64Decode(b64);
+  if (bytes.length > MAX_IMG_MB * 1024 * 1024) throw new Error(`La imagen pesa más de ${MAX_IMG_MB} MB.`);
+  const b = i => (bytes[i] + 256) % 256;
+  const mime = b(0) === 0x89 && b(1) === 0x50 ? "image/png" : b(0) === 0xFF && b(1) === 0xD8 ? "image/jpeg" : b(0) === 0x47 && b(1) === 0x49 ? "image/gif" : "";
+  if (!mime) throw new Error("Ese archivo no es una imagen (usa JPG o PNG).");
+  const blob = Utilities.newBlob(bytes, mime, "imagen");
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const doc = DocumentApp.openById(docId), body = doc.getBody();
+    let img = null, dondeMarca = false;
+    const r = body.findText("\\[[Ii][Mm][Aa][Gg][Ee][Nn]\\]");
+    if (r) {
+      const t = r.getElement().asText(), ini = r.getStartOffset();
+      t.deleteText(ini, r.getEndOffsetInclusive());
+      try { img = doc.newPosition(t, ini).insertInlineImage(blob); }
+      catch (_) { const par = t.getParent(); img = par.insertInlineImage(par.getChildIndex(t), blob); }
+      dondeMarca = true;
+    } else {
+      img = body.appendParagraph("").appendInlineImage(blob);
+    }
+    const ancho = ANCHO_IMG[req.tamano] || ANCHO_IMG.mediana;
+    const w = img.getWidth(), h = img.getHeight();
+    if (w && h) { img.setWidth(ancho); img.setHeight(Math.round(h * ancho / w)); }
+    if (req.descripcion) img.setAltDescription(String(req.descripcion).slice(0, 200));
+    doc.saveAndClose();
+    return { donde: dondeMarca ? "marca" : "final", url: fila.ENLACE };
+  } finally { lock.releaseLock(); }
+}
+
 function apiPasoVer(req) {
   sesionDe(req);
   const k = clavePaso(req.material);
