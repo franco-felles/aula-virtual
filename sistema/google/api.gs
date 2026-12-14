@@ -16,7 +16,7 @@
    ========================================================== */
 
 const TOKEN_SEG = 6 * 60 * 60;
-const VERSION_API = 7;          // 7 = poner una imagen en el documento del alumno (docImagen) · 2 = quizzes con mensaje por alternativa y RETRO · 3 = entregas en PDF · 4 = devolver evaluaciones (el alumno descarga su PDF corregido) · 5 = entregas en Excel · 6 = evaluaciones en HTML con revisión del docente (la web avisa si el Panel tiene una versión menor)
+const VERSION_API = 8;          // 8 = registro de envíos de enlace + documento (envioVer/envioRegistrar/envioLista) · 7 = poner una imagen en el documento del alumno (docImagen) · 2 = quizzes con mensaje por alternativa y RETRO · 3 = entregas en PDF · 4 = devolver evaluaciones (el alumno descarga su PDF corregido) · 5 = entregas en Excel · 6 = evaluaciones en HTML con revisión del docente (la web avisa si el Panel tiene una versión menor)
 const CAB_QUIZ = ["ID", "TITULO", "CLASE", "MOSTRAR", "ABIERTO", "NPREG", "PREGUNTAS", "ACTUALIZADO", "OCULTO", "REPETIR", "PUNTAJE", "ERRORES", "PENALIZAR", "RETRO"];
 const CAB_RES = ["QUIZ", "CODIGO", "ALUMNO", "GRUPO", "ACIERTOS", "TOTAL", "NOTA", "CORRECCION", "INCIDENTES", "HORA", "DETALLE", "INTENTOS", "DESCUENTO"];
 
@@ -38,6 +38,7 @@ const ACCIONES = {
   quizLista: apiQuizLista, quizVer: apiQuizVer, quizGuardar: apiQuizGuardar, quizOpciones: apiQuizOpciones, quizBorrar: apiQuizBorrar,
   quizRendir: apiQuizRendir, quizEnviar: apiQuizEnviar, quizCorregir: apiQuizCorregir, quizReiniciar: apiQuizReiniciar,
   pasoVer: apiPasoVer, pasoFijar: apiPasoFijar, docImagen: apiDocImagen,
+  envioVer: apiEnvioVer, envioRegistrar: apiEnvioRegistrar, envioLista: apiEnvioLista,
   tareaLista: apiTareaLista, tareaGuardar: apiTareaGuardar, tareaOpciones: apiTareaOpciones, tareaBorrar: apiTareaBorrar,
   tareaVer: apiTareaVer, tareaSubir: apiTareaSubir, tareaPdf: apiTareaPdf, tareaCalificar: apiTareaCalificar, tareaReiniciar: apiTareaReiniciar,
   tareaMiPdf: apiTareaMiPdf, tareaHoja: apiTareaHoja,
@@ -975,6 +976,56 @@ function apiDocImagen(req) {
     doc.saveAndClose();
     return { donde: dondeMarca ? "marca" : "final", url: fila.ENLACE };
   } finally { lock.releaseLock(); }
+}
+
+/* ======================= ENVÍO DE ENLACE + DOCUMENTO (práctica de entrega) =======================
+   El alumno practica cómo se entrega un trabajo: pega el enlace de su Google Docs y elige el archivo descargado
+   (.docx o .pdf). Solo se REGISTRA el envío (enlace, nombre, formato y peso del archivo): el archivo no se guarda,
+   porque el docente ya tiene acceso a las copias. Puede volver a enviar: se cuentan los intentos.
+   Pestaña «EnviosDoc»: una fila por alumno y clase. */
+const CAB_ENVDOC = ["CLASE", "CODIGO", "ALUMNO", "GRUPO", "ENLACE", "ARCHIVO", "FORMATO", "PESO_KB", "INTENTOS", "PRIMERO", "HORA"];
+const idDeDoc = u => (/docs\.google\.com\/document\/(?:u\/\d+\/)?d\/([\w-]{20,})/.exec(String(u || "")) || [])[1] || "";
+function envioFilas(clase) { const sh = tablaFija("EnviosDoc", CAB_ENVDOC), t = leerTabla(sh); return { sh, t, filas: t.filas.filter(f => normId(f.CLASE) === clase) }; }
+const envioPub = f => ({ codigo: f.CODIGO, alumno: f.ALUMNO, grupo: f.GRUPO, enlace: f.ENLACE, archivo: f.ARCHIVO, formato: f.FORMATO,
+                         pesoKb: Number(f.PESO_KB) || 0, intentos: Number(f.INTENTOS) || 0, primero: f.PRIMERO, hora: f.HORA });
+function claseVisible(s, id) {
+  const c = clasesTodas().find(x => x.id === normId(id));
+  if (!c || (s.rol !== "docente" && !c.publicada)) throw new Error("Esta clase no está disponible.");
+  return c;
+}
+
+function apiEnvioVer(req) {
+  const s = sesionDe(req, "alumno"), a = alumnoDeSesion(s, req.codigo), c = claseVisible(s, req.id);
+  const f = envioFilas(c.id).filas.find(x => x.CODIGO === a.CODIGO);
+  return { envio: f ? envioPub(f) : null };
+}
+
+function apiEnvioRegistrar(req) {
+  const s = sesionDe(req, "alumno"), a = alumnoDeSesion(s, req.codigo), c = claseVisible(s, req.id);
+  const enlace = String(req.enlace || "").trim(), id = idDeDoc(enlace);
+  if (!id) throw new Error("Ese no es un enlace de Google Docs. Debe empezar con https://docs.google.com/document/…");
+  const suyo = datos("entregas", () => leerTabla(hoja(HOJA.entregas)).filas)
+    .filter(f => normId(f.CLASE) === c.id && f.CODIGO === a.CODIGO)
+    .map(f => f.ARCHIVO_ID || idDeDoc(f.ENLACE)).filter(Boolean);
+  if (suyo.length && suyo.indexOf(id) < 0) throw new Error("Ese enlace es de otro documento. Copia el enlace de TU documento de esta clase (el que abres con «Ir a mi documento»).");
+  const archivo = String(req.archivo || "").slice(0, 150), formato = String(req.formato || "").toLowerCase();
+  if (!archivo || ["docx", "pdf", "odt"].indexOf(formato) < 0) throw new Error("Falta el documento descargado (.docx o .pdf).");
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const { sh, t, filas } = envioFilas(c.id);
+    const f = filas.find(x => x.CODIGO === a.CODIGO);
+    const cambios = { ENLACE: enlace, ARCHIVO: archivo, FORMATO: formato, PESO_KB: Math.round((Number(req.peso) || 0) / 1024),
+                      INTENTOS: (f ? Number(f.INTENTOS) || 0 : 0) + 1, HORA: new Date() };
+    if (f) escribirFila(sh, t, f._fila, cambios);
+    else sh.appendRow(filaDesde(t.cab, Object.assign({ CLASE: c.id, CODIGO: a.CODIGO, ALUMNO: a["APELLIDOS Y NOMBRES"], GRUPO: a.GRUPO, PRIMERO: new Date() }, cambios)));
+    const g = envioFilas(c.id).filas.find(x => x.CODIGO === a.CODIGO);
+    return { envio: envioPub(g) };
+  } finally { lock.releaseLock(); }
+}
+
+function apiEnvioLista(req) {
+  const s = sesionDe(req, "docente"), c = claseVisible(s, req.id);
+  return { filas: envioFilas(c.id).filas.map(envioPub), alumnos: alumnosTodos().filter(esActivo).map(pub) };
 }
 
 function apiPasoVer(req) {

@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- FICHA DEL MATERIAL: práctica de entrega. Solo se registra el envío (enlace + datos del archivo); el archivo no se guarda. -->
+<meta name="material-titulo" content="Entrega tu documento: enlace y archivo">
+<meta name="material-tipo" content="practica">
+<meta name="material-descripcion" content="Aprende las dos formas de entregar un trabajo de Google Docs: copiar su enlace y descargarlo como Word o PDF. Luego envía los dos aquí; puedes volver a enviarlos.">
+<title>Entrega tu documento: enlace y archivo</title>
+<script src="../../../conexion/aula.js" data-proteger></script>
+<link rel="icon" type="image/png" href="../../../conexion/img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;600;700&family=Roboto:wght@400;500&display=swap">
+<style>
+  :root { --ink: #10231c; --paper: #f6f4ee; --moss: #35513f; --amber: #b3752c; --line: #d8d3c4; --mut: #6f6a57; --ok: #2f7d4a; --teal: #0B6E69; --rojo: #a8432f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans", system-ui, sans-serif; line-height: 1.5; }
+  .envase { max-width: 920px; margin: 0 auto; padding: 20px 16px 80px; }
+  .eti { font: 600 .72rem "IBM Plex Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--moss); margin: 0; }
+  h1 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); line-height: 1.1; margin: 4px 0 8px; }
+  h2 { font-size: 1.12rem; margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
+  h3 { font-size: 1rem; margin: 14px 0 6px; }
+  .n { flex: none; width: 30px; height: 30px; border-radius: 9px; background: var(--teal); color: #fff; font: 700 1rem "IBM Plex Mono", monospace; display: grid; place-items: center; }
+  .lead { color: #2c3a33; margin: 0 0 16px; max-width: 72ch; }
+  .caja { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+  .ruta { font: 600 .82rem "IBM Plex Mono", monospace; background: #f2efe6; border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; white-space: nowrap; }
+  kbd { font: 600 .8rem "IBM Plex Mono", monospace; background: #fff; border: 1px solid var(--line); border-bottom-width: 2.5px; border-radius: 5px; padding: 0 5px; }
+  .bt { font: 600 .92rem "IBM Plex Sans", sans-serif; background: var(--moss); color: #fff; border: 0; border-radius: 99px; padding: 9px 18px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+  .bt.sec { background: #fff; color: var(--moss); border: 1.5px solid var(--moss); }
+  .bt.peq { padding: 4px 12px; font-size: .84rem; }
+  .bt:disabled { opacity: .45; cursor: default; }
+  .bt svg { width: 18px; height: 18px; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 680px) { .dos { grid-template-columns: 1fr; } }
+  .forma { border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; background: #fbfaf6; }
+  .forma h4 { margin: 0 0 4px; font-size: 1rem; display: flex; gap: 8px; align-items: center; }
+  .forma h4 svg { width: 22px; height: 22px; color: var(--teal); }
+  .forma ul { margin: 6px 0 0; padding-left: 18px; font-size: .92rem; }
+  .pasos { margin: 6px 0 0; padding-left: 22px; }
+  .pasos li { margin: 5px 0; }
+  .ojo { background: #fbf1e2; border-left: 4px solid var(--amber); border-radius: 10px; padding: 9px 13px; font-size: .93rem; margin: 10px 0 0; }
+  .tip { background: #f1f6f3; border-left: 4px solid var(--teal); border-radius: 10px; padding: 9px 13px; font-size: .93rem; margin: 10px 0 0; }
+  [hidden] { display: none !important; }
+
+  /* mini juego: ¿enlace o archivo? */
+  .casos { display: grid; gap: 8px; }
+  .caso { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; }
+  .caso p { margin: 0 0 8px; }
+  .caso .ops { display: flex; gap: 6px; flex-wrap: wrap; }
+  .caso button { font: 600 .85rem "IBM Plex Sans", sans-serif; border: 1.5px solid var(--line); background: #fbfaf6; border-radius: 9px; padding: 5px 12px; cursor: pointer; color: var(--ink); }
+  .caso button.bien { border-color: var(--ok); background: #e9f2ea; }
+  .caso button.mal { border-color: var(--rojo); background: #f9e6e1; }
+  .caso .fb { margin: 6px 0 0; font-size: .9rem; min-height: 1em; }
+
+  /* imitaciones de Google Docs */
+  .g { font-family: Roboto, Arial, sans-serif; color: #1f1f1f; font-size: 13.5px; }
+  .barra-dir { display: flex; align-items: center; gap: 8px; background: #dee1e6; border-radius: 10px; padding: 7px 10px; }
+  .barra-dir .url { flex: 1; background: #fff; border-radius: 99px; padding: 5px 14px; font-size: 13px; color: #202124; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; outline: 2.5px solid #e8710a; }
+  .menu { background: #fff; border-radius: 6px; box-shadow: 0 2px 6px 2px rgba(60,64,67,.15), 0 1px 2px rgba(60,64,67,.3); padding: 6px 0; width: 260px; }
+  .menu div { padding: 6px 14px; display: flex; justify-content: space-between; }
+  .menu div.on { background: #e8eaed; outline: 2px solid #e8710a; outline-offset: -2px; }
+  .menu hr { border: 0; border-top: 1px solid #e3e3e3; margin: 4px 0; }
+  .menus-g { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+
+  /* formulario de entrega */
+  label.campo { display: block; font-weight: 600; margin: 12px 0 4px; }
+  input[type=url] { width: 100%; font: .95rem "IBM Plex Mono", monospace; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; }
+  input[type=url].ok { border-color: var(--ok); }
+  input[type=url].mal { border-color: var(--rojo); }
+  .val { font-size: .88rem; margin: 4px 2px 0; min-height: 1.3em; }
+  .val.ok { color: var(--ok); } .val.mal { color: var(--rojo); }
+  .zona { display: block; border: 2px dashed var(--line); border-radius: 14px; padding: 18px 14px; text-align: center; color: var(--mut); background: #fbfaf6; cursor: pointer; }
+  .zona.encima { border-color: var(--teal); background: #e3f1ef; }
+  .zona b { color: var(--ink); }
+  .archivo-elegido { display: flex; align-items: center; gap: 12px; border: 1.5px solid var(--ok); background: #e9f2ea; border-radius: 12px; padding: 10px 14px; }
+  .archivo-elegido .ico { width: 36px; height: 44px; border-radius: 4px; display: grid; place-items: center; color: #fff; font: 700 .72rem Roboto, Arial, sans-serif; flex: none; }
+  .archivo-elegido .ico.docx { background: #2b579a; } .archivo-elegido .ico.pdf { background: #d93025; } .archivo-elegido .ico.odt { background: #0e85cd; }
+  .archivo-elegido div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .archivo-elegido small { color: var(--mut); display: block; }
+  .estado { margin-top: 12px; border-radius: 12px; padding: 10px 14px; font-size: .95rem; display: none; }
+  .estado.on { display: block; }
+  .estado.mal { background: #f9e6e1; border: 1px solid #e6b9ad; }
+  .estado.esp { background: #f2efe6; border: 1px solid var(--line); }
+  .recibo { border: 2px solid var(--ok); border-radius: 16px; background: #fff; overflow: hidden; }
+  .recibo .cab { background: var(--ok); color: #fff; padding: 10px 16px; display: flex; align-items: center; gap: 10px; font-weight: 700; }
+  .recibo .cab svg { width: 24px; height: 24px; }
+  .recibo dl { display: grid; grid-template-columns: 150px 1fr; gap: 6px 12px; margin: 0; padding: 14px 16px; font-size: .94rem; }
+  .recibo dt { color: var(--mut); }
+  .recibo dd { margin: 0; overflow-wrap: anywhere; }
+  .recibo .pie { padding: 0 16px 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+  @media (max-width: 520px) { .recibo dl { grid-template-columns: 1fr; } .recibo dt { margin-top: 6px; } }
+  .girar { width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: gira .8s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+
+  /* vista docente */
+  .doc-cab { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .doc-cab .res { margin-left: auto; font-weight: 600; }
+  select { font: .92rem "IBM Plex Sans", sans-serif; padding: 6px 10px; border-radius: 9px; border: 1.5px solid var(--line); background: #fff; }
+  .tabla-env { width: 100%; border-collapse: collapse; font-size: .88rem; background: #fff; }
+  .tabla-env th, .tabla-env td { border-bottom: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; }
+  .tabla-env th { background: #e6efe9; font-weight: 600; position: sticky; top: 0; }
+  .tabla-env tr.falta td { color: var(--mut); }
+  .chip { display: inline-block; font: 600 .74rem "IBM Plex Mono", monospace; border-radius: 99px; padding: 2px 9px; }
+  .chip.si { background: #e9f2ea; color: var(--ok); } .chip.no { background: #efebdf; color: var(--mut); }
+  .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+</style>
+</head>
+<body>
+<div class="envase">
+  <p class="eti">Práctica · Google Docs · Entregar un trabajo</p>
+  <h1>Entrega tu documento: enlace y archivo</h1>
+  <p class="lead">Cuando un docente o un jefe de servicio te pide «mándame tu trabajo», hay dos formas de hacerlo: compartir el <b>enlace</b> o enviar el <b>archivo</b>. Hoy practicas las dos y las entregas aquí.</p>
+
+  <!-- vista docente -->
+  <div class="caja" id="vistaDocente" hidden>
+    <h2>Envíos de la clase</h2>
+    <div class="doc-cab">
+      <select id="filtroGrupo"><option value="">Todos los grupos</option></select>
+      <button class="bt sec peq" type="button" id="recargar">Actualizar</button>
+      <span class="res" id="resumen"></span>
+    </div>
+    <div class="scroll"><table class="tabla-env"><thead><tr><th>N</th><th>Alumno</th><th>Estado</th><th>Enlace</th><th>Archivo</th><th>Intentos</th><th>Último envío</th></tr></thead><tbody id="tablaEnv"><tr><td colspan="7">Cargando…</td></tr></tbody></table></div>
+    <p class="tip">Solo se registra el envío: el archivo no se guarda. Para revisar el trabajo, abre el enlace del alumno.</p>
+  </div>
+
+  <!-- 1 · teoría -->
+  <div class="caja">
+    <h2><span class="n">1</span>Dos formas de entregar</h2>
+    <div class="dos">
+      <div class="forma">
+        <h4><i data-i="enlace"></i>El enlace (vínculo)</h4>
+        <p style="margin:0;font-size:.94rem">Una dirección web que abre <b>el mismo documento</b>, en vivo.</p>
+        <ul>
+          <li>Si cambias algo después, quien tiene el enlace ve el cambio.</li>
+          <li>No ocupa espacio: es solo texto.</li>
+          <li>Tú decides quién lo abre y qué puede hacer: <b>Lector</b>, <b>Comentador</b> o <b>Editor</b>.</li>
+        </ul>
+      </div>
+      <div class="forma">
+        <h4><i data-i="archivo"></i>El archivo descargado</h4>
+        <p style="margin:0;font-size:.94rem">Una <b>copia</b> del documento guardada en la PC, como foto del momento.</p>
+        <ul>
+          <li><b>Word (.docx):</b> se puede seguir editando en Word o en Docs.</li>
+          <li><b>PDF (.pdf):</b> se ve igual en cualquier equipo y no se modifica fácilmente. Es el formato para entregar e imprimir.</li>
+          <li>Si cambias el documento después, el archivo enviado <b>no</b> cambia.</li>
+        </ul>
+      </div>
+    </div>
+    <h3>¿Enlace o archivo? Elige</h3>
+    <div class="casos" id="casos"></div>
+  </div>
+
+  <!-- 2 · copiar el enlace -->
+  <div class="caja">
+    <h2><span class="n">2</span>Copia el enlace de tu documento</h2>
+    <div class="menus-g g">
+      <div style="flex:1;min-width:280px">
+        <div class="barra-dir"><span style="color:#5f6368">&#8592; &#8594; &#10227;</span><span class="url">https://docs.google.com/document/d/1aB9xK…/edit</span></div>
+      </div>
+    </div>
+    <ol class="pasos">
+      <li>Ve a la pestaña de tu documento (el que abres con <b>Ir a mi documento</b>).</li>
+      <li>Haz <b>un clic</b> en la barra de direcciones de Chrome, arriba: se selecciona toda la dirección.</li>
+      <li>Cópiala con <kbd>Ctrl</kbd>+<kbd>C</kbd>. Debe empezar con <b>https://docs.google.com/document/d/</b>.</li>
+    </ol>
+    <p class="tip"><b>Con tu cuenta de Google</b> también puedes ir a <b>Compartir</b> (botón de arriba a la derecha) › <b>Acceso general</b> › elegir quién puede abrirlo y con qué rol › <b>Copiar vínculo</b>. Así entregarás tus trabajos cuando uses tus propios documentos.</p>
+  </div>
+
+  <!-- 3 · descargar -->
+  <div class="caja">
+    <h2><span class="n">3</span>Descarga tu documento</h2>
+    <div class="menus-g g">
+      <div class="menu"><div class="on">Archivo</div><hr><div>Nuevo <span>›</span></div><div>Abrir</div><div>Hacer una copia</div><hr><div>Compartir <span>›</span></div><div>Correo electrónico <span>›</span></div><div class="on">Descargar <span>›</span></div><hr><div>Cambiar nombre</div><div style="color:#80868b">⋯</div></div>
+      <div class="menu" style="margin-top:150px"><div class="on">Microsoft Word (.docx)</div><div>Formato OpenDocument (.odt)</div><div>Documento de texto enriquecido (.rtf)</div><div class="on">Documento PDF (.pdf)</div><div>Texto sin formato (.txt)</div><div style="color:#80868b">⋯</div></div>
+    </div>
+    <ol class="pasos">
+      <li>En tu documento abre <span class="ruta">Archivo › Descargar</span>.</li>
+      <li>Elige <b>Microsoft Word (.docx)</b> o <b>Documento PDF (.pdf)</b>. Si te alcanza el tiempo, descarga los dos y compáralos.</li>
+      <li>El archivo queda en la carpeta <b>Descargas</b> de la PC, con el mismo nombre de tu documento.</li>
+    </ol>
+    <p class="ojo">Abre el PDF desde la flecha de descargas de Chrome (arriba a la derecha) y revisa que se vea bien: el índice, las tablas y la imagen deben estar ahí.</p>
+  </div>
+
+  <!-- 4 · entregar -->
+  <div class="caja" id="cajaEntrega">
+    <h2><span class="n">4</span>Entrégalo</h2>
+    <div id="quienCaja" hidden style="margin-bottom:8px"><b>¿Quién entrega?</b> <select id="quien"></select></div>
+
+    <div id="recibo" hidden></div>
+
+    <form id="form" autocomplete="off" hidden>
+      <label class="campo" for="enlace">Enlace de tu documento</label>
+      <input type="url" id="enlace" placeholder="Pega aquí el enlace con Ctrl+V" spellcheck="false">
+      <p class="val" id="valEnlace"></p>
+
+      <label class="campo">Documento descargado (.docx o .pdf)</label>
+      <label class="zona" id="zona"><b>Haz clic para elegir el archivo</b> en la carpeta Descargas, o arrástralo hasta aquí.<input type="file" id="archivo" accept=".docx,.pdf,.odt" hidden></label>
+      <div id="elegido" hidden></div>
+      <p class="val" id="valArchivo"></p>
+
+      <p style="margin:14px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="bt" type="submit" id="entregar" disabled><i data-i="enviar"></i><span>Entregar</span></button><button class="bt sec" type="button" id="cancelar" hidden>Cancelar</button></p>
+    </form>
+    <div class="estado" id="estado"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const P = d => `<svg viewBox="0 0 24 24" fill="currentColor"><path d="${d}"/></svg>`;
+  const ICON = {
+    enlace: P("M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"),
+    archivo: P("M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11zM8 15.01l1.41 1.41L11 14.84V19h2v-4.16l1.59 1.59L16 15.01 12.01 11z"),
+    enviar: P("M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"),
+    check: P("M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z")
+  };
+  const pintar = r => r.querySelectorAll("i[data-i]").forEach(i => { i.innerHTML = ICON[i.dataset.i]; i.style.display = "inline-flex"; });
+  pintar(document);
+  const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const fecha = v => { if (!v) return "—"; const d = new Date(v); return isNaN(d) ? String(v) : d.toLocaleString("es-PE", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }); };
+  const kb = n => n >= 1024 ? (n / 1024).toFixed(1).replace(".", ",") + " MB" : n + " KB";
+
+  /* ---------- casos: ¿enlace o archivo? ---------- */
+  const CASOS = [
+    ["Tu compañera de grupo y tú van a escribir juntas el informe de práctica, cada una desde su casa.", 0, "El enlace: las dos trabajan en el mismo documento, en vivo, con rol Editor."],
+    ["El instituto pide subir tu trabajo final al aula virtual para calificarlo. No debe cambiar después de la fecha.", 1, "El archivo PDF: es una copia fija que se ve igual en cualquier equipo."],
+    ["La jefa de práctica quiere revisar tu avance y dejarte sugerencias, sin tocar tu texto.", 0, "El enlace con rol Comentador: puede comentar, pero no cambiar nada."],
+    ["Vas a imprimir tu trabajo en una cabina de internet donde no tienen tu cuenta de Google.", 1, "El archivo, en PDF: lo llevas en una USB o por correo y se imprime igual que en pantalla."]
+  ];
+  $("casos").innerHTML = CASOS.map(([t], i) => `<div class="caso" data-c="${i}"><p>${t}</p><div class="ops"><button type="button" data-v="0">Enlace</button><button type="button" data-v="1">Archivo</button></div><p class="fb"></p></div>`).join("");
+  $("casos").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const c = b.closest(".caso"), [, ok, exp] = CASOS[+c.dataset.c];
+    const bien = +b.dataset.v === ok;
+    b.classList.add(bien ? "bien" : "mal");
+    c.querySelector(".fb").textContent = bien ? "Correcto. " + exp : "Piénsalo otra vez.";
+  };
+
+  /* ---------- estado del formulario ---------- */
+  let codigo = null, miDocId = "", archivo = null, envio = null;
+  const idDeDoc = u => (/docs\.google\.com\/document\/(?:u\/\d+\/)?d\/([\w-]{20,})/.exec(String(u || "")) || [])[1] || "";
+  function mostrar(tipo, html) { const e = $("estado"); e.className = "estado on " + tipo; e.innerHTML = html; }
+  function ocultarEstado() { $("estado").className = "estado"; }
+
+  function validarEnlace() {
+    const v = $("enlace").value.trim(), id = idDeDoc(v), el = $("valEnlace"), inp = $("enlace");
+    inp.classList.remove("ok", "mal"); el.className = "val";
+    if (!v) { el.textContent = ""; return false; }
+    if (!id) {
+      inp.classList.add("mal"); el.classList.add("mal");
+      el.textContent = /docs\.google\.com\/(spreadsheets|presentation)/.test(v) ? "Ese enlace es de una hoja de cálculo o una presentación, no de un documento." : "No es un enlace de Google Docs. Debe empezar con https://docs.google.com/document/d/";
+      return false;
+    }
+    if (miDocId && id !== miDocId) { inp.classList.add("mal"); el.classList.add("mal"); el.textContent = "Ese enlace es de otro documento. Copia el de TU documento de esta clase."; return false; }
+    inp.classList.add("ok"); el.classList.add("ok"); el.textContent = "Enlace de Google Docs correcto.";
+    return true;
+  }
+  const listo = () => { $("entregar").disabled = !(validarEnlace() && archivo && codigo); };
+  $("enlace").addEventListener("input", listo);
+
+  async function elegirArchivo(f) {
+    archivo = null; $("elegido").hidden = true; $("valArchivo").className = "val"; $("valArchivo").textContent = "";
+    if (!f) return listo();
+    const ext = (/\.([a-z0-9]+)$/i.exec(f.name) || [])[1]?.toLowerCase() || "";
+    const cab = new Uint8Array(await f.slice(0, 5).arrayBuffer());
+    const esPdf = cab[0] === 0x25 && cab[1] === 0x50 && cab[2] === 0x44 && cab[3] === 0x46, esZip = cab[0] === 0x50 && cab[1] === 0x4B;
+    let formato = "";
+    if (esPdf && ext === "pdf") formato = "pdf";
+    else if (esZip && (ext === "docx" || ext === "odt")) formato = ext;
+    if (!formato) {
+      $("valArchivo").className = "val mal";
+      $("valArchivo").textContent = ext === "doc" ? "Ese es un Word antiguo (.doc). Descarga de nuevo como Microsoft Word (.docx)." : "Ese archivo no es un .docx ni un .pdf. Descárgalo desde Archivo › Descargar.";
+      return listo();
+    }
+    if (f.size > 25 * 1024 * 1024) { $("valArchivo").className = "val mal"; $("valArchivo").textContent = "El archivo pesa demasiado (más de 25 MB)."; return listo(); }
+    archivo = { nombre: f.name, formato, peso: f.size };
+    $("elegido").innerHTML = `<div class="archivo-elegido"><span class="ico ${formato}">${formato.toUpperCase()}</span><div><b>${esc(f.name)}</b><small>${formato === "pdf" ? "Documento PDF" : formato === "docx" ? "Documento de Word" : "Documento OpenDocument"} · ${kb(Math.max(1, Math.round(f.size / 1024)))}</small></div><button class="bt sec peq" type="button" id="quitar">Cambiar</button></div>`;
+    $("elegido").hidden = false; $("zona").hidden = true;
+    $("quitar").onclick = () => { $("zona").hidden = false; elegirArchivo(null); };
+    listo();
+  }
+  $("archivo").onchange = () => { elegirArchivo($("archivo").files[0]); $("archivo").value = ""; };
+  const z = $("zona");
+  ["dragenter", "dragover"].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.add("encima"); }));
+  ["dragleave", "drop"].forEach(ev => z.addEventListener(ev, () => z.classList.remove("encima")));
+  z.addEventListener("drop", e => { e.preventDefault(); elegirArchivo((e.dataTransfer.files || [])[0]); });
+
+  /* ---------- recibo ---------- */
+  function verRecibo() {
+    $("form").hidden = true;
+    $("recibo").hidden = false;
+    $("recibo").innerHTML = `<div class="recibo"><div class="cab">${ICON.check}Entrega registrada</div><dl>
+      <dt>Enlace</dt><dd><a href="${esc(envio.enlace)}" target="_blank" rel="noopener">${esc(envio.enlace)}</a></dd>
+      <dt>Documento</dt><dd>${esc(envio.archivo)} <span style="color:var(--mut)">(${esc((envio.formato || "").toUpperCase())}${envio.pesoKb ? ", " + kb(envio.pesoKb) : ""})</span></dd>
+      <dt>Fecha y hora</dt><dd>${fecha(envio.hora)}</dd>
+      <dt>Intento</dt><dd>${envio.intentos}${envio.intentos > 1 ? ` <span style="color:var(--mut)">(primera entrega: ${fecha(envio.primero)})</span>` : ""}</dd>
+    </dl><div class="pie"><button class="bt sec" type="button" id="otraVez">Volver a entregar</button></div></div>`;
+    $("otraVez").onclick = () => {
+      $("recibo").hidden = true; $("form").hidden = false; $("cancelar").hidden = false; ocultarEstado();
+      $("enlace").value = envio.enlace || ""; $("zona").hidden = false; elegirArchivo(null);
+      mostrar("esp", "Pega el enlace y elige el archivo de nuevo. Se guarda la entrega nueva y cuenta como otro intento.");
+    };
+  }
+  $("cancelar").onclick = () => { ocultarEstado(); verRecibo(); };
+
+  async function cargarAlumno() {
+    $("form").hidden = true; $("recibo").hidden = true; ocultarEstado();
+    try {
+      const r = await Aula.api("envioVer", { id: Aula.claseActual(), codigo });
+      envio = r.envio;
+      if (envio) verRecibo(); else { $("form").hidden = false; $("cancelar").hidden = true; }
+    } catch (e) {
+      const m = String(e.message || e);
+      mostrar("mal", /desconocida/i.test(m) ? "El Panel todavía no tiene esta función. Avísale a tu docente (debe actualizar el Panel)." : esc(m));
+    }
+  }
+
+  $("form").onsubmit = async e => {
+    e.preventDefault();
+    if ($("entregar").disabled) return;
+    const b = $("entregar"), lab = b.querySelector("span"), ico = b.querySelector("i");
+    b.disabled = true; lab.textContent = "Entregando…"; ico.innerHTML = '<span class="girar"></span>';
+    try {
+      const r = await Aula.api("envioRegistrar", { id: Aula.claseActual(), codigo, enlace: $("enlace").value.trim(), archivo: archivo.nombre, formato: archivo.formato, peso: archivo.peso });
+      envio = r.envio; ocultarEstado(); verRecibo();
+      $("recibo").scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (err) {
+      const m = String(err.message || err);
+      mostrar("mal", /desconocida/i.test(m) ? "El Panel todavía no tiene esta función. Avísale a tu docente (debe actualizar el Panel)." : esc(m));
+    }
+    lab.textContent = "Entregar"; ico.innerHTML = ICON.enviar; listo();
+  };
+
+  /* ---------- vista del docente ---------- */
+  let datosDoc = null;
+  async function cargarDocente() {
+    $("tablaEnv").innerHTML = '<tr><td colspan="7">Cargando…</td></tr>';
+    try {
+      datosDoc = await Aula.api("envioLista", { id: Aula.claseActual() });
+      const grupos = [...new Set(datosDoc.alumnos.map(a => a.grupo).filter(Boolean))].sort();
+      const sel = $("filtroGrupo"), act = sel.value;
+      sel.innerHTML = '<option value="">Todos los grupos</option>' + grupos.map(g => `<option ${g === act ? "selected" : ""}>${esc(g)}</option>`).join("");
+      pintarDocente();
+    } catch (e) {
+      const m = String(e.message || e);
+      $("tablaEnv").innerHTML = `<tr><td colspan="7" style="color:var(--rojo)">${/desconocida/i.test(m) ? "El Panel aún no tiene esta función: pega el api.gs nuevo y publica una Nueva versión." : esc(m)}</td></tr>`;
+    }
+  }
+  function pintarDocente() {
+    const g = $("filtroGrupo").value;
+    const al = datosDoc.alumnos.filter(a => !g || a.grupo === g).sort((a, b) => String(a.grupo).localeCompare(String(b.grupo)) || (Number(a.n) || 0) - (Number(b.n) || 0));
+    const por = {}; datosDoc.filas.forEach(f => por[f.codigo] = f);
+    const n = al.filter(a => por[a.codigo]).length;
+    $("resumen").textContent = `Entregaron ${n} de ${al.length}`;
+    $("tablaEnv").innerHTML = al.map(a => {
+      const f = por[a.codigo];
+      return f ? `<tr><td>${esc(a.grupo)}-${String(a.n || "").padStart(2, "0")}</td><td>${esc(a.nombre)}</td><td><span class="chip si">Entregó</span></td>
+        <td><a class="bt sec peq" href="${esc(f.enlace)}" target="_blank" rel="noopener">Abrir</a></td>
+        <td>${esc(f.archivo)}<br><small style="color:var(--mut)">${esc((f.formato || "").toUpperCase())}${f.pesoKb ? " · " + kb(f.pesoKb) : ""}</small></td>
+        <td>${f.intentos}</td><td>${fecha(f.hora)}</td></tr>`
+        : `<tr class="falta"><td>${esc(a.grupo)}-${String(a.n || "").padStart(2, "0")}</td><td>${esc(a.nombre)}</td><td><span class="chip no">Falta</span></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`;
+    }).join("") || '<tr><td colspan="7">No hay alumnos activos.</td></tr>';
+  }
+  $("filtroGrupo").onchange = () => datosDoc && pintarDocente();
+  $("recargar").onclick = cargarDocente;
+
+  /* ---------- inicio ---------- */
+  Aula.listo.then(async () => {
+    if (Aula.esDocente()) {
+      $("vistaDocente").hidden = false;
+      $("cajaEntrega").querySelector("h2").insertAdjacentHTML("afterend", '<p class="tip" style="margin-top:0">Como docente ves arriba los envíos. El formulario es lo que ven los alumnos (no puedes entregar).</p>');
+      $("form").hidden = false; $("entregar").disabled = true;
+      cargarDocente();
+      return;
+    }
+    let docs = [];
+    try { docs = (await Aula.miDocumento()) || []; } catch (e) {}
+    const docDe = d => ((d.archivos || []).find(a => a.url && (!a.tipo || a.tipo === "documento")) || {}).url || "";
+    const elegir = c => { codigo = c; const d = docs.find(x => x.codigo === c); miDocId = idDeDoc(d ? docDe(d) : ""); cargarAlumno().then(listo); };
+    if (docs.length > 1) {
+      $("quienCaja").hidden = false;
+      $("quien").innerHTML = docs.map(d => `<option value="${esc(d.codigo)}">${esc(Aula.nombreBonito ? Aula.nombreBonito(d.nombre) : d.nombre)}</option>`).join("");
+      $("quien").onchange = () => elegir($("quien").value);
+    }
+    const s = Aula.sesion() || {};
+    elegir(docs.length ? docs[0].codigo : (s.codigos || [])[0]);
+  });
+})();
+</script>
+</body>
+</html>

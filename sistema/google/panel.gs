@@ -817,7 +817,7 @@ function reiniciarGrupo() {
   const archivo = "Panel - " + mesViejo + " (archivo)";
   const r2 = ui.prompt("¿Seguro?",
     "1) Se guarda una copia de este Panel con todo lo del grupo anterior: «" + archivo + "» (en la carpeta " + mesViejo + ").\n" +
-    "2) Se vacían: Alumnos, Clases, Entregas, Resultados, Entregas en PDF/Excel, Evaluaciones y Laboratorio.\n" +
+    "2) Se vacían: Alumnos, Clases, Entregas, Resultados, Entregas en PDF/Excel, Evaluaciones, Envíos de documentos y Laboratorio.\n" +
     "3) Tus quizzes, entregas y enlaces se quedan, pero ocultos/cerrados para reutilizarlos.\n" +
     "4) MES pasa a " + mesNuevo + ".\n\n" +
     "Los archivos de Drive no se tocan. El grupo anterior ya no podrá entrar a la web.\n\n" +
@@ -834,7 +834,7 @@ function reiniciarGrupo() {
   } catch (e) { return aviso("No se pudo guardar la copia, así que no se borró nada.\n\n" + e.message); }
 
   // 2) Vaciar tablas del grupo anterior
-  ["Alumnos", "Clases", "Entregas", "Resultados", "EnviosPDF", "Evaluaciones"].forEach(n => {
+  ["Alumnos", "Clases", "Entregas", "Resultados", "EnviosPDF", "Evaluaciones", "EnviosDoc"].forEach(n => {
     const sh = ss.getSheetByName(n); if (sh) vaciarFilas(sh);
   });
   const lab = ss.getSheetByName(HOJA.lab); if (lab) lab.clear();
