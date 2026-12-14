@@ -25,6 +25,14 @@
       "tipo": "practica",
       "descripcion": "Práctica por partes (el docente las va abriendo): entrar a Google Docs con tu cuenta, crear y nombrar un documento, conocer la pantalla, dar formato al texto, compartir con un compañero, comentar, ver el historial de versiones y descargar en PDF.",
       "orden": 1
+    },
+    {
+      "archivo": "m2c2.html",
+      "ruta": "clases/u1c2/material/m2c2.html",
+      "titulo": "Poner una imagen en mi documento",
+      "tipo": "interactivo",
+      "descripcion": "Sube una foto de tu PC, pega una imagen copiada de internet o elige una del banco de salud, y se coloca en tu documento de Google Docs donde escribiste [imagen].",
+      "orden": 2
     }
   ],
   "u1c4": [
