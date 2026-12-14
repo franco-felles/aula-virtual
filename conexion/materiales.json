@@ -33,6 +33,14 @@
       "tipo": "interactivo",
       "descripcion": "Sube una foto de tu PC, pega una imagen copiada de internet o elige una del banco de salud, y se coloca en tu documento de Google Docs donde escribiste [imagen].",
       "orden": 2
+    },
+    {
+      "archivo": "m3c2.html",
+      "ruta": "clases/u1c2/material/m3c2.html",
+      "titulo": "Entrega tu documento: enlace y archivo",
+      "tipo": "practica",
+      "descripcion": "Aprende las dos formas de entregar un trabajo de Google Docs: copiar su enlace y descargarlo como Word o PDF. Luego envía los dos aquí; puedes volver a enviarlos.",
+      "orden": 3
     }
   ],
   "u1c4": [
