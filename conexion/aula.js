@@ -141,11 +141,12 @@
   /* ---------- datos públicos (Web rápida) ----------
      conexion/datos.json lo escribe el Panel en GitHub: clases publicadas, enlaces, materiales y quizzes visibles.
      Se lee como un archivo más (instantáneo) para pintar la página mientras el Panel responde lo personal.
-     Si no existe o falla, devuelve null y todo funciona como antes. */
+     Si no existe, falla o dice "apagada" (Web rápida desactivada: lo que tenga puede ser de otro grupo),
+     devuelve null y todo funciona como antes. */
   let pPublico = null;
   function publico() {
     if (!pPublico) pPublico = fetch(url("conexion/datos.json"), { cache: "no-cache" })
-      .then(r => r.ok ? r.json() : null).then(d => d && d.v === 1 && Array.isArray(d.clases) ? d : null).catch(() => null);
+      .then(r => r.ok ? r.json() : null).then(d => d && d.v === 1 && !d.apagada && Array.isArray(d.clases) ? d : null).catch(() => null);
     return pPublico;
   }
   const idNorm = s => String(s || "").toLowerCase().trim().replace(/([a-z])0+(\d)/g, "$1$2");

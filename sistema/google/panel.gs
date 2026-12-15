@@ -787,6 +787,22 @@ function publicarWebNucleo(forzar) {
   props.setProperty("PUB_HUELLA", h);
   return "publicado";
 }
+/** Deja datos.json como «apagada»: la web lo ignora y espera al Panel (así nunca muestra datos de otro grupo). */
+function publicarApagada() {
+  const props = PropertiesService.getScriptProperties();
+  const token = props.getProperty("GITHUB_TOKEN");
+  const repo = String(valorConfig("GITHUB_REPO") || "").trim().replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "").replace(/\/$/, "");
+  if (!token || !/^[\w.-]+\/[\w.-]+$/.test(repo)) return;
+  const url = `https://api.github.com/repos/${repo}/contents/${PUB_RUTA}`;
+  const cab = { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+  const actual = UrlFetchApp.fetch(url, { headers: cab, muteHttpExceptions: true });
+  if (actual.getResponseCode() !== 200) return;
+  const texto = JSON.stringify({ generado: new Date().toISOString(), v: 1, apagada: true, clases: [], enlaces: {}, materiales: {}, quizzes: [] }, null, 1) + "\n";
+  UrlFetchApp.fetch(url, { method: "put", headers: cab, contentType: "application/json", muteHttpExceptions: true,
+    payload: JSON.stringify({ message: "Panel: Web rápida desactivada", content: Utilities.base64Encode(texto, Utilities.Charset.UTF_8),
+                              sha: JSON.parse(actual.getContentText()).sha }) });
+  props.deleteProperty("PUB_HUELLA");
+}
 function errorGitHub(r) {
   const c = r.getResponseCode();
   if (c === 401) return "GitHub rechazó el token (vencido o mal copiado). Vuelve a conectarlo: Aula → Web rápida.";
@@ -828,6 +844,8 @@ function alternarWebRapida() {
     const r = ui.alert("Web rápida", "Está ACTIVADA. ¿Desactivarla? (la web seguirá funcionando, solo que sin la carga instantánea)", ui.ButtonSet.YES_NO);
     if (r !== ui.Button.YES) return;
     activos.forEach(t => ScriptApp.deleteTrigger(t));
+    // Lo que quedó en datos.json dejaría de actualizarse (y al cambiar de grupo mostraría clases viejas): se marca como apagado
+    try { publicarApagada(); } catch (_) {}
     anotarPublicacion("desactivada");
     return aviso("Web rápida DESACTIVADA.");
   }
