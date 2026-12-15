@@ -14,6 +14,7 @@
      · Generar copias .............. copia la semilla de cada clase para cada alumno
      · Actualizar laboratorio ...... recalcula "Comparte con" y el mapa de PCs
      · Limpiar copias borradas ..... quita de Entregas lo que mandaste a la papelera
+     · Reparar códigos ............. códigos convertidos en número (2026E0258 → 2,03E+261) y copias repetidas
      · Copiado automático .......... cada 15 min crea las copias que falten (solo clases PUBLICADAS)
      · Actualizar web ahora ........ borra la memoria de la web (lo nuevo se ve al instante)
      · Web rápida .................. el Panel escribe conexion/datos.json en GitHub: la web carga al instante
@@ -67,6 +68,7 @@ function onOpen() {
     .addItem("Compartir archivo en una clase (sin copias)…", "compartirArchivo")
     .addItem("Generar copias", "generarCopias")
     .addItem("Limpiar copias borradas", "limpiarCopias")
+    .addItem("Reparar códigos y copias repetidas…", "repararCodigos")
     .addItem("Copiado automático (activar / desactivar)", "alternarCopiasAuto")
     .addItem("Actualizar web ahora", "refrescarWeb")
     .addItem("Web rápida (activar / desactivar)", "alternarWebRapida")
@@ -186,6 +188,7 @@ function leerRegistro(texto) {
 
 function fusionarAlumnos(lotes) {
   const sh = hoja(HOJA.alumnos);
+  codigoComoTexto(sh);   // si no, 2026E0258 se guarda como número gigante
   const tabla = leerTabla(sh);
   const porCodigo = {};
   tabla.filas.forEach(f => porCodigo[f.CODIGO] = f);
@@ -524,8 +527,16 @@ function generarCopiasNucleo(soloPublicadas) {
   asegurarCabecera(shE, CABECERAS.Entregas);
   const tE = leerTabla(shE);
   const hechas = {};   // clase|código|semilla  (filas antiguas sin SEMILLA cuentan como la única semilla)
-  tE.filas.forEach(f => hechas[f.CLASE + "|" + f.CODIGO + "|" + (f.SEMILLA || "*")] = true);
-  const yaTiene = (clase, cod, sem, unica) => hechas[clase + "|" + cod + "|" + sem] || (unica && hechas[clase + "|" + cod + "|*"]);
+  const porNombre = {};   // clase|nombre|semilla: segundo seguro, por si un código se leyera distinto
+  tE.filas.forEach(f => {
+    hechas[f.CLASE + "|" + f.CODIGO + "|" + (f.SEMILLA || "*")] = true;
+    porNombre[f.CLASE + "|" + f.ALUMNO + "|" + (f.SEMILLA || "*")] = true;
+  });
+  const yaTiene = (clase, a, sem, unica) => {
+    const cod = a.CODIGO, nom = a["APELLIDOS Y NOMBRES"];
+    return hechas[clase + "|" + cod + "|" + sem] || (unica && hechas[clase + "|" + cod + "|*"]) ||
+           porNombre[clase + "|" + nom + "|" + sem] || (unica && porNombre[clase + "|" + nom + "|*"]);
+  };
 
   const shC = hoja(HOJA.clases), tC = leerTabla(shC, ["CARPETA"]);
   for (const clase of tC.filas) {
@@ -539,7 +550,7 @@ function generarCopiasNucleo(soloPublicadas) {
     for (const semilla of semillas) {
       const sid = semilla.getId(), titulo = etiquetaSemilla(semilla, clase.ID), tipo = tipoDeMime(semilla.getMimeType());
       for (const a of alumnos) {
-        if (yaTiene(clase.ID, a.CODIGO, sid, semillas.length === 1)) continue;
+        if (yaTiene(clase.ID, a, sid, semillas.length === 1)) continue;
         if (Date.now() - inicio > LIMITE_MS) { r.cortado = true; break; }
         const nombre = `${a.GRUPO}-${String(a.N).padStart(2, "0")} - ${a["APELLIDOS Y NOMBRES"]} - ${clase.ID}` + (semillas.length > 1 ? " - " + titulo : "");
         const copia = semilla.makeCopy(nombre, destino);
@@ -547,7 +558,8 @@ function generarCopiasNucleo(soloPublicadas) {
         shE.appendRow(filaDesde(tE.cab, { CLASE: clase.ID, CODIGO: a.CODIGO, GRUPO: a.GRUPO, N: a.N,
           ALUMNO: a["APELLIDOS Y NOMBRES"], ENLACE: copia.getUrl(), ARCHIVO_ID: copia.getId(), CREADO: new Date(),
           SEMILLA: sid, TITULO: titulo, TIPO: tipo }));
-        hechas[clase.ID + "|" + a.CODIGO + "|" + sid] = true; n++; r.creadas++;
+        hechas[clase.ID + "|" + a.CODIGO + "|" + sid] = true; porNombre[clase.ID + "|" + a["APELLIDOS Y NOMBRES"] + "|" + sid] = true;
+        n++; r.creadas++;
       }
       if (r.cortado) break;
     }
@@ -616,6 +628,83 @@ function limpiarCopias() {
   contarCopias();
   invalidarCache();
   aviso(borrar.length ? `Se quitaron ${borrar.length} copia(s) borradas de Entregas.` : "No hay copias borradas: todo está en orden.");
+}
+
+/** Menú: deja todos los códigos como texto (2,03E+261 → 2026E0258) en todas las pestañas y manda a la papelera
+ *  las copias repetidas (mismo alumno, clase y semilla: se queda la primera). Pregunta antes de tocar nada. */
+function repararCodigos() {
+  const ui = SpreadsheetApp.getUi();
+  const lock = LockService.getDocumentLock();     // que el copiado automático no corra a la vez
+  if (!lock.tryLock(30000)) return aviso("Se están generando copias en este momento. Intenta en un minuto.");
+  try {
+    // 1) Alumnos: el código de cada uno (columna como texto)
+    const shA = hoja(HOJA.alumnos);
+    codigoComoTexto(shA);
+    const tA = leerTabla(shA), cA = colDe(shA, "CODIGO");
+    const crudos = tA.filas.length ? shA.getRange(2, cA, shA.getLastRow() - 1, 1).getValues() : [];
+    const fixAlumnos = tA.filas.filter(f => f.CODIGO && crudos[f._fila - 2][0] !== f.CODIGO);
+    const validos = {}, codDeNombre = {};
+    tA.filas.forEach(f => { if (f.CODIGO) { validos[f.CODIGO] = true; codDeNombre[f["APELLIDOS Y NOMBRES"]] = f.CODIGO; } });
+
+    // 2) Las demás pestañas con CODIGO: corregir por el nombre del alumno
+    const planes = [], sinReconocer = [];
+    let fixOtros = 0;
+    ["Entregas", "Resultados", "EnviosPDF", "EnviosDoc", "Evaluaciones"].forEach(nombre => {
+      const sh = SpreadsheetApp.getActive().getSheetByName(nombre);
+      if (!sh || sh.getLastRow() < 2) return;
+      codigoComoTexto(sh);
+      const t = leerTabla(sh), j = t.cab.indexOf("CODIGO");
+      if (j < 0) return;
+      const crudo = sh.getRange(2, j + 1, sh.getLastRow() - 1, 1).getValues();
+      const cambios = [];
+      t.filas.forEach(f => {
+        let cod = f.CODIGO;
+        if (!validos[cod] && codDeNombre[f.ALUMNO]) cod = codDeNombre[f.ALUMNO];
+        if (!validos[cod]) { if (f.CODIGO) sinReconocer.push(`${nombre} fila ${f._fila}: ${f.CODIGO} ${f.ALUMNO || ""}`); return; }
+        f._cod = cod;
+        if (crudo[f._fila - 2][0] !== cod) cambios.push(f);
+      });
+      // Entregas: misma clase + alumno + semilla más de una vez → se queda la primera
+      const repetidas = [];
+      if (nombre === HOJA.entregas) {
+        const vistas = {};
+        t.filas.filter(f => f._cod).forEach(f => {
+          const k = f.CLASE + "|" + f._cod + "|" + (f.SEMILLA || "*");
+          if (vistas[k]) repetidas.push(f); else vistas[k] = true;
+        });
+      }
+      const fixes = cambios.filter(f => repetidas.indexOf(f) < 0);
+      fixOtros += fixes.length;
+      planes.push({ sh, t, j, fixes, repetidas });
+    });
+
+    const rep = planes.reduce((n, p) => n.concat(p.repetidas), []);
+    if (!fixAlumnos.length && !fixOtros && !rep.length)
+      return aviso("Todo en orden: los códigos ya están como texto y no hay copias repetidas." +
+                   (sinReconocer.length ? "\n\n⚠ Sin alumno reconocible (no se tocaron):\n" + sinReconocer.slice(0, 15).join("\n") : ""));
+
+    const quienes = {};
+    rep.forEach(f => quienes[f.ALUMNO] = (quienes[f.ALUMNO] || 0) + 1);
+    const resumen = `Códigos a corregir: ${fixAlumnos.length} en Alumnos · ${fixOtros} en otras pestañas.\n` +
+      `Copias repetidas a mandar a la papelera: ${rep.length}` +
+      (rep.length ? "\n" + Object.keys(quienes).map(n => `  · ${n}: ${quienes[n]}`).join("\n") : "") +
+      "\n\nDe cada alumno se queda su PRIMERA copia (la que creó «Generar copias» al inicio).\n¿Continúo?";
+    if (ui.alert("Reparar códigos y copias repetidas", resumen, ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+
+    fixAlumnos.forEach(f => shA.getRange(f._fila, cA).setValue(f.CODIGO));
+    let enPapelera = 0;
+    planes.forEach(p => {
+      p.fixes.forEach(f => p.sh.getRange(f._fila, p.j + 1).setValue(f._cod));
+      p.repetidas.forEach(f => {
+        if (f.ARCHIVO_ID) try { DriveApp.getFileById(String(f.ARCHIVO_ID)).setTrashed(true); enPapelera++; } catch (_) {}
+      });
+      p.repetidas.map(f => f._fila).sort((a, b) => b - a).forEach(n => p.sh.deleteRow(n));
+    });
+    contarCopias();
+    invalidarCache();
+    aviso(`Listo. Códigos corregidos: ${fixAlumnos.length + fixOtros}. Copias repetidas quitadas: ${rep.length} (${enPapelera} a la papelera de Drive).` +
+          (sinReconocer.length ? "\n\n⚠ Sin alumno reconocible (no se tocaron):\n" + sinReconocer.slice(0, 15).join("\n") : ""));
+  } finally { lock.releaseLock(); }
 }
 
 /** Borra la memoria del Panel (datos y listas de archivos de Drive). */
@@ -915,9 +1004,39 @@ function leerTabla(sh, conFormulas) {
     if (fila.every(x => x === "" || x === false)) return;
     const o = { _fila: i + 2, _formulas: {} };
     cab.forEach((c, j) => { o[c] = fila[j]; if (forms && conFormulas.indexOf(c) >= 0) o._formulas[c] = forms[i][j]; });
+    if ("CODIGO" in o) o.CODIGO = codigoTxt(o.CODIGO);
     filas.push(o);
   });
   return { cab, filas };
+}
+
+/* ======================= CÓDIGOS DE ALUMNO =======================
+   Un código como 2026E0258 parece notación científica: Sheets lo convierte en el número 2,026·10^261.
+   Por eso la columna CODIGO de cada pestaña va en formato «Texto sin formato» (@), y al leer
+   cualquier código que llegó como número se reconstruye (año de 4 cifras + letra E + 4 cifras). */
+function codigoTxt(v) {
+  if (typeof v === "number" && isFinite(v) && v >= 1e7) {   // un número normal (p. ej. 2026) no se toca
+    const m = /^(\d)(?:\.(\d+))?e\+(\d+)$/.exec(v.toExponential());
+    if (m) {
+      const cifras = (m[1] + (m[2] || "")), exp = Number(m[3]) - 3;
+      if (cifras.length <= 4 && exp >= 0 && exp <= 9999) return cifras.padEnd(4, "0") + "E" + String(exp).padStart(4, "0");
+    }
+  }
+  return String(v === null || v === undefined ? "" : v).trim().toUpperCase();
+}
+
+/** Deja la columna CODIGO de la hoja como texto (una vez por ejecución y hoja; solo escribe si hace falta). */
+const _codigoTexto = {};
+function codigoComoTexto(sh) {
+  const nombre = sh.getName();
+  if (_codigoTexto[nombre]) return;
+  _codigoTexto[nombre] = true;
+  const cab = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0].map(String);
+  const j = cab.indexOf("CODIGO");
+  if (j < 0 || sh.getMaxRows() < 2) return;
+  const fin = sh.getRange(sh.getMaxRows(), j + 1);
+  if (sh.getRange(2, j + 1).getNumberFormat() === "@" && fin.getNumberFormat() === "@") return;
+  sh.getRange(2, j + 1, sh.getMaxRows() - 1, 1).setNumberFormat("@");
 }
 
 function escribir(sh, tabla, fila, cambios) {
@@ -929,10 +1048,13 @@ function escribir(sh, tabla, fila, cambios) {
 
 /** Escribe la cabecera si la hoja está vacía, o agrega al final las columnas nuevas que falten (no mueve las existentes). */
 function asegurarCabecera(sh, cab) {
-  if (sh.getLastRow() === 0) { sh.getRange(1, 1, 1, cab.length).setValues([cab]); return; }
-  const actual = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0].map(String);
-  const faltan = cab.filter(c => actual.indexOf(c) < 0);
-  if (faltan.length) sh.getRange(1, actual.length + 1, 1, faltan.length).setValues([faltan]);
+  if (sh.getLastRow() === 0) sh.getRange(1, 1, 1, cab.length).setValues([cab]);
+  else {
+    const actual = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0].map(String);
+    const faltan = cab.filter(c => actual.indexOf(c) < 0);
+    if (faltan.length) sh.getRange(1, actual.length + 1, 1, faltan.length).setValues([faltan]);
+  }
+  if (cab.indexOf("CODIGO") >= 0) codigoComoTexto(sh);
 }
 
 function filaDesde(cab, obj) { return cab.map(c => obj[c] === undefined ? "" : obj[c]); }
