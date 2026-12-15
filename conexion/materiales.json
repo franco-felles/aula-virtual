@@ -169,6 +169,16 @@
       "orden": 1
     }
   ],
+  "ec1u1": [
+    {
+      "archivo": "m1ec1.html",
+      "ruta": "eecc/ec1u1/material/m1ec1.html",
+      "titulo": "Poner una imagen en mi documento",
+      "tipo": "interactivo",
+      "descripcion": "Sube una foto de tu PC, pega una imagen copiada de internet o elige una del banco de salud, y se coloca en tu documento de Google Docs donde escribiste [imagen].",
+      "orden": 1
+    }
+  ],
   "ec3u2": [
     {
       "archivo": "m1ec3.html",
