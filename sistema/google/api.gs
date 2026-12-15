@@ -231,6 +231,11 @@ function materialesDe(c) {
   return lista;
 }
 
+/** ¿Esta fila (Entregas…) es del alumno? Por su código; y si el código de la fila quedó roto
+ *  (Sheets lo volvió «2.03E+261»), por su nombre. */
+const codigoValido = c => /^\d{4}[A-Z]\d{3,5}$/.test(String(c || ""));
+const esFilaDe = (f, a) => f.CODIGO === a.CODIGO || (!codigoValido(f.CODIGO) && !!f.ALUMNO && f.ALUMNO === a["APELLIDOS Y NOMBRES"]);
+
 function apiClase(req) {
   const s = sesionDe(req);
   const docente = s.rol === "docente";
@@ -250,7 +255,10 @@ function apiClase(req) {
   // Cada alumno puede tener varias copias (una por semilla: un Doc y un Sheet, etc.). `url` = la primera, por compatibilidad.
   const entregas = datos("entregas", () => leerTabla(hoja(HOJA.entregas)).filas).filter(f => normId(f.CLASE) === c.id && f.ENLACE);
   const conArchivos = a => {
-    const archivos = entregas.filter(x => x.CODIGO === a.CODIGO)
+    const vistas = {};   // una por semilla: si hubiera copias repetidas, se muestra la primera
+    const archivos = entregas.filter(x => esFilaDe(x, a))
+      .sort((p, q) => (q.CODIGO === a.CODIGO) - (p.CODIGO === a.CODIGO))
+      .filter(x => { const k = x.SEMILLA || x.ENLACE; if (vistas[k]) return false; vistas[k] = true; return true; })
       .map(x => ({ titulo: x.TITULO || "Mi documento", tipo: x.TIPO || "documento", url: x.ENLACE }))
       .sort((p, q) => p.titulo.localeCompare(q.titulo));
     return Object.assign(pub(a), { archivos, url: archivos.length ? archivos[0].url : null });
@@ -940,7 +948,8 @@ function apiDocImagen(req) {
   if (!a) throw new Error("No se encontró al alumno.");
 
   const fila = datos("entregas", () => leerTabla(hoja(HOJA.entregas)).filas)
-    .find(f => normId(f.CLASE) === c.id && f.CODIGO === a.CODIGO && f.ENLACE && (!f.TIPO || f.TIPO === "documento"));
+    .filter(f => normId(f.CLASE) === c.id && esFilaDe(f, a) && f.ENLACE && (!f.TIPO || f.TIPO === "documento"))
+    .sort((p, q) => (q.CODIGO === a.CODIGO) - (p.CODIGO === a.CODIGO))[0];
   if (!fila) throw new Error("Aún no tienes documento en esta clase. Avísale a tu docente.");
   const docId = fila.ARCHIVO_ID || ((/\/d\/([\w-]+)/.exec(fila.ENLACE) || [])[1]);
   if (!docId) throw new Error("No se pudo ubicar tu documento. Avísale a tu docente.");
