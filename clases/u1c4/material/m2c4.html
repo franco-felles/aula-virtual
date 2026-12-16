@@ -6,7 +6,7 @@
 <!-- FICHA DEL MATERIAL: esto es lo que ve el alumno en la carpeta de la clase -->
 <meta name="material-titulo" content="El software y el sistema operativo">
 <meta name="material-tipo" content="presentacion">
-<meta name="material-descripcion" content="Presentación interactiva: qué es el sistema operativo, su historia animada, ventanas vs. comandos, qué hace (memoria, archivos, seguridad) y los SO que usamos. Incluye la tarea.">
+<meta name="material-descripcion" content="Presentación interactiva: qué es el software y sus tipos (sistema operativo, aplicaciones, web y utilitarios), la misma tarea instalada o en el navegador, y el sistema operativo: qué es, qué hace (memoria, archivos, seguridad) y los que usamos.">
 <title>El software y el sistema operativo</title>
 <script src="../../../conexion/aula.js" data-proteger data-sin-barra></script>
 <script src="../../../conexion/zoom.js" defer></script>
@@ -285,7 +285,7 @@
   .barra { position: fixed; left: 0; top: 0; height: 4px; background: var(--amber); transition: width .3s; }
 
   /* ====== CLASE 2 · SISTEMA OPERATIVO ====== */
-  :root { --c-us: #2f6f4f; --c-ap: #2f63e0; --c-so: #b3752c; --c-hw: #6b4a8f; }
+  :root { --c-us: #2f6f4f; --c-ap: #2f63e0; --c-so: #b3752c; --c-hw: #6b4a8f; --c-web: #0e7490; }
   .wm { position: absolute; inset: 0; pointer-events: none; }
   img.web { background: var(--soft); }
   .falta { display: grid; place-items: center; font-size: 2.6rem; background: var(--soft); border-radius: 10px; }
@@ -332,6 +332,16 @@
   .carta.ver[data-s="uti"] { border-color: var(--c-hw); background: #f1ebf7; }
   .leyenda3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
   .leyenda3 .tj { border-top: 5px solid var(--c); }
+  .carta.ver[data-s="web"] { border-color: var(--c-web); background: #e3f3f6; }
+  .leyenda4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px; }
+  .leyenda4 .tj { border-top: 5px solid var(--c); padding: 6px 12px; } .leyenda4 h3 { margin: 0; }
+  .carta.tipo { border-top: 6px solid var(--c); display: flex; flex-direction: column; gap: 4px; }
+  .carta.tipo .peq { margin: 0 !important; }
+  .carta.tipo.ver { background: var(--soft); }
+  .carta.tipo .atras { font-weight: 600; border-top: 1px dashed var(--line); padding-top: 6px; }
+  .tj.forma { border-top: 5px solid var(--c); min-height: 120px; }
+  .tj.forma .tf-x { font-size: 1.05rem !important; } .tj.forma .tf-x b { color: var(--c); }
+  .tj.forma.anim { animation: entra .35s ease both; }
 
   /* arranque */
   .arranque { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0; }
@@ -498,6 +508,7 @@
     .proc { grid-template-columns: 110px 1fr 44px; }
     .fila-c { grid-template-columns: 110px 1fr; } .fila-c .mas-menos { grid-column: 1 / -1; }
     .leyenda3 { grid-template-columns: 1fr; }
+    .leyenda4 { grid-template-columns: 1fr 1fr; }
   }
 
   /* ====== v2 ====== */
@@ -514,57 +525,6 @@
   .eslabon.hecho { border-color: var(--ok); }
   .eslabon:not(:last-child)::after { content: "→"; position: absolute; right: -10px; top: 50%; translate: 0 -50%; color: var(--line); font-weight: 700; z-index: 2; }
   .eslabon.hecho:not(:last-child)::after { color: var(--ok); }
-
-  /* laboratorio ventanas vs comandos */
-  #lab2-d { justify-content: flex-start !important; }
-  .tareas2 { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-  .tareas2 button { font: 600 .82rem "IBM Plex Sans", sans-serif; background: #fff; border: 2px solid var(--line); border-radius: 99px; padding: 5px 12px; cursor: pointer; color: var(--ink); }
-  .tareas2 button:hover { border-color: var(--moss); } .tareas2 button.on { background: var(--amber); border-color: var(--amber); color: #fff; }
-  .tareas2 button:disabled { opacity: .5; cursor: wait; }
-  .lab2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; min-height: 0; }
-  .lab2 > div { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-  .cab2 { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: .9rem; }
-  .cont { font: 600 .74rem "IBM Plex Mono", monospace; color: var(--amber); }
-  .gui2 { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; flex: 1; min-height: 250px; box-shadow: 0 8px 20px rgba(0,0,0,.08); }
-  .g-barra { display: flex; align-items: center; gap: 6px; padding: 5px 8px; background: var(--soft); font: 600 .8rem "IBM Plex Sans", sans-serif; }
-  .g-barra span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .g-barra button { border: 0; background: #fff; border-radius: 6px; padding: 3px 8px; cursor: pointer; font-weight: 700; }
-  .g-barra button:disabled { opacity: .35; cursor: default; }
-  .g-herr { display: flex; flex-wrap: wrap; gap: 3px; padding: 5px 6px; border-bottom: 1px solid var(--line); }
-  .g-herr button { font: 600 .7rem "IBM Plex Sans", sans-serif; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 3px 6px; cursor: pointer; color: var(--ink); }
-  .g-herr button:hover:not(:disabled) { border-color: var(--azul, #2f63e0); } .g-herr button:disabled { opacity: .35; cursor: default; }
-  .g-cuerpo { position: relative; flex: 1; min-height: 160px; overflow: hidden; }
-  .g-area { position: absolute; inset: 0; padding: 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; align-content: start; overflow: auto; }
-  .gi { font: 600 .74rem "IBM Plex Sans", sans-serif; border: 2px solid transparent; background: none; border-radius: 10px; padding: 6px 2px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--ink); word-break: break-word; text-align: center; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-  .gi span { font-size: 2rem; line-height: 1.1; }
-  .gi em { font-style: normal; }
-  .gi:hover { background: var(--soft); } .gi.sel { border-color: #2f63e0; background: #e3ecf9; } .gi.drop { border-color: var(--ok); background: #eaf4ec; }
-  .gi.nuevo { animation: brillo 1s ease; } .gi.corte { opacity: .45; }
-  .gi input { width: 100%; font: 600 .74rem "IBM Plex Sans", sans-serif; text-align: center; border: 1.5px solid #2f63e0; border-radius: 4px; padding: 1px 2px; }
-  .vacio2 { color: var(--mut); font-size: .85rem; grid-column: 1 / -1; }
-  .ctx { position: absolute; z-index: 5; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 26px rgba(0,0,0,.2); padding: 4px; min-width: 170px; animation: entra .12s ease both; }
-  .ctx button { display: block; width: 100%; text-align: left; font: 600 .8rem "IBM Plex Sans", sans-serif; border: 0; background: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; color: var(--ink); }
-  .ctx button:hover, .ctx button.foco { background: #e3ecf9; } .ctx button:disabled { opacity: .4; cursor: default; }
-  .np { position: absolute; inset: 8px; z-index: 6; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 14px 34px rgba(0,0,0,.25); display: flex; flex-direction: column; padding: 8px; gap: 6px; animation: entra .15s ease both; }
-  .np-t { display: flex; justify-content: space-between; align-items: center; font-size: .82rem; }
-  .np-t button { border: 0; background: var(--bad); color: #fff; border-radius: 6px; cursor: pointer; font-weight: 700; padding: 2px 8px; }
-  .np textarea { flex: 1; resize: none; border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: .9rem "IBM Plex Sans", sans-serif; }
-  .np .bt { align-self: flex-end; padding: 5px 12px; }
-  .cur { position: absolute; left: 60%; top: 70%; z-index: 9; font-size: 1.3rem; color: #111; text-shadow: 0 0 3px #fff, 0 0 3px #fff; transform: rotate(-25deg); transform-origin: 0 0; transition: left .5s ease, top .5s ease; pointer-events: none; opacity: 0; }
-  .cur.on { opacity: 1; } .cur.clic { scale: .75; } .cur.der::after { content: "derecho"; position: absolute; left: 14px; top: 10px; font: 700 .55rem "IBM Plex Mono", monospace; background: var(--amber); color: #fff; padding: 1px 4px; border-radius: 4px; transform: rotate(25deg); }
-  .fantasma { position: absolute; z-index: 8; font-size: 2rem; pointer-events: none; opacity: .75; transition: left .6s ease, top .6s ease; }
-  .pista2 { font-size: .76rem; color: var(--mut); margin-top: 5px; min-height: 2.4em; line-height: 1.35; }
-  .pista2 .bt { padding: 2px 8px; font-size: .72rem; margin-left: 4px; }
-  #lab2 .term { min-height: 250px; max-height: none; flex: 1; font-size: .8rem; }
-  .term .sal .hint { color: #f0c27b; }
-  .lab-x { margin-top: 6px; background: var(--ink); color: #fff; border-radius: 10px; padding: 7px 12px; font-size: .84rem; line-height: 1.4; min-height: 2.6em; }
-  .lab-x b { color: #f0c27b; }
-  .capa-guia { position: absolute; inset: 10px; z-index: 20; background: var(--paper); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.35); padding: 18px 22px; overflow: auto; animation: entra .2s ease both; }
-  .capa-guia h3 { font-size: 1.15rem !important; margin-bottom: 8px !important; }
-  .capa-guia .cerrar-g { position: sticky; top: 0; float: right; }
-  .capa-guia table td, .capa-guia table th { font-size: .82rem; padding: 5px 8px; }
-  .capa-guia table td code { white-space: nowrap; }
-  .capa-guia ol li { font-size: .92rem !important; }
 
   /* seguridad */
   .celu.grande-c { width: 280px; }
@@ -591,150 +551,11 @@
   .seg-marcador i { flex: 1; height: 8px; border-radius: 99px; background: var(--line); }
   .seg-marcador i.ok { background: var(--ok); } .seg-marcador i.mal { background: var(--bad); } .seg-marcador i.act { background: var(--amber); }
 
-  /* línea de tiempo animada */
-  .linea-foto { background: #10231c; border: 0; }
-  .sc { position: absolute; inset: 0; overflow: hidden; color: #fff; font-family: "IBM Plex Sans", sans-serif; }
-  .sc .pie-sc { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 10px; background: rgba(0,0,0,.55); font-size: .78rem; text-align: center; z-index: 4; }
-  .sc .foto-b { position: absolute; top: 8px; right: 8px; z-index: 6; font: 600 .72rem "IBM Plex Sans", sans-serif; border: 0; border-radius: 99px; padding: 4px 10px; cursor: pointer; background: rgba(255,255,255,.9); color: var(--ink); }
-  .sc .foto-real { position: absolute; inset: 0; z-index: 5; background: #000; display: grid; place-items: center; }
-  .sc .foto-real img { width: 100%; height: 100%; object-fit: contain; }
-  /* eniac */
-  .sc-eniac { background: #2b2b26; }
-  .tablero { position: absolute; left: 6%; right: 6%; top: 8%; bottom: 22%; background: #3c3a33; border: 4px solid #1b1a16; border-radius: 6px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; padding: 10px; align-content: start; }
-  .foco { width: 100%; aspect-ratio: 1; border-radius: 50%; background: #5a4a1e; animation: foco 1.2s infinite alternate; }
-  @keyframes foco { to { background: #ffd36b; box-shadow: 0 0 10px #ffb02e; } }
-  .enchufes { position: absolute; left: 6%; right: 6%; bottom: 24%; height: 22%; display: flex; justify-content: space-around; align-items: center; }
-  .enchufes i { width: 16px; height: 16px; border-radius: 50%; background: #111; border: 3px solid #888; }
-  .cable { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
-  .cable path { stroke: #e05a3a; stroke-width: 1.6; fill: none; stroke-linecap: round; transition: d .8s ease; }
-  .mano { position: absolute; font-size: 2rem; transition: left .8s ease, top .8s ease; z-index: 3; }
-  /* tarjeta perforada */
-  .sc-tarj { background: #23302a; }
-  .perfo { position: absolute; left: 10%; top: 14%; width: 62%; aspect-ratio: 7.4 / 3.2; background: #f2e3b3; border-radius: 4px; clip-path: polygon(6% 0, 100% 0, 100% 100%, 0 100%, 0 14%); display: grid; grid-template-columns: repeat(20, 1fr); grid-template-rows: repeat(8, 1fr); gap: 2px; padding: 6px; animation: entraTarj 4s ease-in-out infinite; }
-  .perfo i { background: transparent; border-radius: 1px; }
-  .perfo i.h { background: #23302a; }
-  @keyframes entraTarj { 0%, 55% { transform: translateX(0); } 85%, 100% { transform: translateX(70%); opacity: .2; } }
-  .lector { position: absolute; right: 6%; top: 8%; width: 28%; height: 52%; background: #6b6f73; border-radius: 6px; border: 3px solid #3b3e41; display: grid; place-items: center; font: 700 .7rem "IBM Plex Mono", monospace; z-index: 2; text-align: center; }
-  .impreso { position: absolute; left: 10%; right: 10%; bottom: 16%; background: #fffdf5; color: #222; font: 600 .78rem "IBM Plex Mono", monospace; padding: 6px 8px; border-radius: 4px; min-height: 2.2em; }
-  /* terminales */
-  .sc-term { background: #000; font: 500 clamp(.7rem, calc(var(--vw) * 1.25), .9rem)/1.5 "IBM Plex Mono", monospace; color: #cfd8d3; padding: 12px 14px; white-space: pre-wrap; }
-  .sc-term.verde { color: #4ade80; }
-  .sc-term .cursor-b { animation: parpa 1s steps(2) infinite; }
-  .red { position: absolute; inset: 0; }
-  .red .centro { position: absolute; left: 50%; top: 42%; translate: -50% -50%; font-size: 3.2rem; }
-  .red .usu { position: absolute; font-size: 2rem; text-align: center; }
-  .red .usu small { display: block; font: 600 .62rem "IBM Plex Mono", monospace; color: #9fe0b5; }
-  .red svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .red line { stroke: #4ade80; stroke-width: 2; stroke-dasharray: 6 6; animation: flujo 1s linear infinite; }
-  @keyframes flujo { to { stroke-dashoffset: -12; } }
-  /* escritorios antiguos y modernos */
-  .sc-mac { background: #c9c9c9; color: #111; }
-  .sc-mac .menu-sup { height: 16px; background: #fff; border-bottom: 2px solid #111; font: 700 .62rem "IBM Plex Mono", monospace; padding: 1px 8px; display: flex; gap: 12px; }
-  .sc-mac .ic { position: absolute; text-align: center; font: 600 .62rem "IBM Plex Mono", monospace; }
-  .sc-mac .ic span { display: block; font-size: 1.8rem; filter: grayscale(1); }
-  .sc-mac .vent { position: absolute; left: 18%; top: 22%; width: 0; height: 0; background: #fff; border: 2px solid #111; box-shadow: 4px 4px 0 #111; overflow: hidden; transition: width .5s, height .5s; font: 600 .66rem "IBM Plex Mono", monospace; }
-  .sc-mac .vent.ab { width: 58%; height: 50%; }
-  .sc-mac .vent .tb { height: 16px; border-bottom: 2px solid #111; background: repeating-linear-gradient(#fff 0 2px, #111 2px 3px); text-align: center; }
-  .sc-mac .vent .tb b { background: #fff; padding: 0 6px; }
-  .sc .flecha-m { position: absolute; z-index: 3; font-size: 1.4rem; transition: left .7s ease, top .7s ease; color: #111; text-shadow: 0 0 2px #fff; transform: rotate(-25deg); }
-  .sc-w1 { background: #fff; color: #111; }
-  .sc-w1 .t { position: absolute; border: 2px solid #111; background: #fff; opacity: 0; transition: opacity .4s; font: 600 .7rem "IBM Plex Mono", monospace; }
-  .sc-w1 .t.on { opacity: 1; }
-  .sc-w1 .t b { display: block; background: #2a2aa0; color: #fff; padding: 2px 6px; }
-  .sc-w1 .t p { margin: 4px 6px !important; font-size: .7rem !important; line-height: 1.3 !important; }
-  .sc-lin { background: radial-gradient(#1d3b5a, #0b1622); }
-  .sc-lin .peng { position: absolute; left: 50%; top: 40%; translate: -50% -50%; font-size: 3.6rem; animation: late 1.4s ease-in-out infinite; }
-  @keyframes late { 50% { scale: 1.12; } }
-  .sc-lin .pc { position: absolute; font-size: 1.7rem; opacity: .3; transition: opacity .4s, scale .4s; }
-  .sc-lin .pc.on { opacity: 1; scale: 1.15; }
-  .sc-95 { background: #008080; }
-  .sc-95 .barra95 { position: absolute; left: 0; right: 0; bottom: 0; height: 13%; background: #c0c0c0; border-top: 2px solid #fff; display: flex; align-items: center; padding: 0 4px; gap: 6px; }
-  .sc-95 .inicio95 { background: #c0c0c0; color: #111; font: 700 .72rem "IBM Plex Sans", sans-serif; padding: 2px 8px; border: 2px outset #fff; }
-  .sc-95 .inicio95.pres { border-style: inset; }
-  .sc-95 .reloj95 { margin-left: auto; color: #111; font: 600 .66rem "IBM Plex Mono", monospace; border: 1px inset #fff; padding: 1px 6px; }
-  .sc-95 .menu95 { position: absolute; left: 0; bottom: 13%; width: 46%; background: #c0c0c0; border: 2px outset #fff; color: #111; font: 600 .74rem "IBM Plex Sans", sans-serif; transform-origin: bottom; transform: scaleY(0); transition: transform .35s; display: flex; }
-  .sc-95 .menu95.ab { transform: scaleY(1); }
-  .sc-95 .menu95 .lado95 { background: #808080; color: #c0c0c0; writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 700; padding: 6px 3px; }
-  .sc-95 .menu95 ul { list-style: none; margin: 0; padding: 4px 0; flex: 1; }
-  .sc-95 .menu95 li { padding: 4px 10px; font-size: .74rem !important; margin: 0 !important; }
-  .sc-95 .menu95 li.h { background: #000080; color: #fff; }
-  .sc-95 .ic95 { position: absolute; left: 12px; text-align: center; font: 600 .62rem "IBM Plex Sans", sans-serif; }
-  .sc-95 .ic95 span { display: block; font-size: 1.6rem; }
-  .sc-tel { background: linear-gradient(160deg, #1b2a24, #10231c); display: grid; place-items: center; }
-  .tel { width: 42%; aspect-ratio: 9 / 18; background: #000; border-radius: 22px; border: 4px solid #333; position: relative; overflow: hidden; }
-  .tel .scr { position: absolute; inset: 0; background: linear-gradient(170deg, #3a6ea5, #1c2f4a); }
-  .tel .hora-t { position: absolute; top: 14%; width: 100%; text-align: center; font-weight: 700; font-size: 1.3rem; }
-  .tel .desliza { position: absolute; bottom: 12%; left: 10%; right: 10%; height: 26px; border-radius: 99px; background: rgba(255,255,255,.2); font-size: .6rem; display: grid; place-items: center; }
-  .tel .dedo { position: absolute; bottom: 9%; left: 8%; font-size: 1.6rem; z-index: 3; animation: dedo 2s ease-in-out infinite; }
-  @keyframes dedo { 0%, 15% { left: 8%; } 60%, 100% { left: 66%; } }
-  .tel .grid-ic { position: absolute; inset: 14% 8% auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 1.1rem; text-align: center; }
-  .tel .grid-ic span { animation: pop .4s ease both; }
-  @keyframes pop { from { scale: 0; } }
-  .tel .notif { position: absolute; left: 0; right: 0; top: 0; background: rgba(20,24,30,.92); padding: 22px 6px 6px; transform: translateY(-100%); transition: transform .6s ease; display: grid; gap: 4px; font-size: .55rem; }
-  .tel .notif.ab { transform: translateY(0); }
-  .tel .notif div { background: rgba(255,255,255,.12); border-radius: 6px; padding: 4px 6px; }
-  .sc-11 { background: linear-gradient(135deg, #1e3a8a, #60a5fa 60%, #93c5fd); }
-  .sc-11 .barra11 { position: absolute; left: 0; right: 0; bottom: 0; height: 12%; background: rgba(240,244,250,.85); display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 1.1rem; }
-  .sc-11 .v11 { position: absolute; left: 20%; right: 20%; top: 14%; bottom: 22%; background: #fff; border-radius: 12px; color: #111; box-shadow: 0 16px 40px rgba(0,0,0,.35); transform: scale(.7); opacity: 0; transition: .5s; padding: 10px; font-size: .8rem; }
-  .sc-11 .v11.ab { transform: scale(1); opacity: 1; }
-  .sc-ia { background: #f6f4ee; color: var(--ink); padding: 14px; display: flex; flex-direction: column; gap: 8px; justify-content: flex-end; }
-  .sc-ia .yo { align-self: flex-end; background: #2f63e0; color: #fff; border-radius: 14px 14px 4px 14px; padding: 8px 12px; max-width: 80%; font-size: .86rem; }
-  .sc-ia .bot { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; padding: 8px 12px; max-width: 85%; font-size: .86rem; }
-
-  /* tarea */
-  .prohibidos { display: flex; gap: 8px; flex-wrap: wrap; }
-  .prohibidos span { background: #f8e9e6; color: var(--bad); border-radius: 99px; padding: 4px 12px; font-weight: 700; text-decoration: line-through; }
-  .hoja { background: #fff; border-radius: 6px; padding: 14px 12px 12px 40px; box-shadow: 0 14px 30px rgba(0,0,0,.15); transform: rotate(.6deg); position: relative; font-family: "IBM Plex Sans", sans-serif; }
-  .hoja::before { content: ""; position: absolute; left: 28px; top: 0; bottom: 0; width: 2px; background: #f0a3a3; }
-  .hoja > b { display: block; font-size: .9rem; } .hoja > small { display: block; color: var(--mut); margin-bottom: 6px; font-size: .78rem; }
-  .t2-grid { grid-template-columns: .85fr 1.3fr; gap: 26px; align-items: start; }
-  .t2-grid > * { min-width: 0; }
-  .t2-pasos { list-style: none; padding: 0 !important; margin: 0 0 14px !important; counter-reset: p; display: grid; gap: 6px; }
-  .t2-pasos li { counter-increment: p; position: relative; padding: 7px 12px 7px 50px; border-radius: 12px; border: 2px solid transparent; margin: 0 !important;
-                 font-size: clamp(.88rem, calc(var(--vw) * 1.55), 1.03rem) !important; line-height: 1.35 !important; transition: background .3s, border-color .3s, opacity .3s; opacity: .55; }
-  .t2-pasos li::before { content: counter(p); position: absolute; left: 10px; top: 50%; translate: 0 -50%; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
-                         background: var(--line); color: var(--ink); font: 700 .9rem "IBM Plex Mono", monospace; transition: background .3s; }
-  .t2-pasos li.t2-act { background: #fff; border-color: var(--amber); opacity: 1; box-shadow: 0 6px 16px rgba(0,0,0,.08); }
-  .t2-pasos li.t2-act::before { background: var(--amber); color: #fff; }
-  .t2-pasos li.t2-ok { opacity: 1; } .t2-pasos li.t2-ok::before { content: "✓"; background: var(--ok); color: #fff; }
-  .t2-bts { display: flex; gap: 8px; flex-wrap: wrap; }
-  .t2-hoja table { width: 100%; border-collapse: collapse; }
-  .t2-hoja th { text-align: left; padding: 3px 6px; border-bottom: 2px solid #9aa; font: 600 .6rem "IBM Plex Mono", monospace; letter-spacing: .06em; text-transform: uppercase; }
-  .t2-hoja td { padding: 1px 6px; border-bottom: 1px dotted #9aa; height: 23px; vertical-align: middle; transition: background .4s; }
-  .t2-hoja td:first-child { width: 34px; white-space: nowrap; color: var(--mut); font: 600 .68rem "IBM Plex Mono", monospace; }
-  .t2-hoja td:last-child { width: 96px; }
-  .t2-hoja .t2-cuadro { display: block; height: 17px; border: 1.5px dashed #c9c3b3; border-radius: 5px; }
-  .t2-hoja #t2-fila td { height: 64px; }
-  .t2-letra { font: 600 1.2rem/1.1 "Caveat", cursive; color: #1d3f9e; }
-  .t2-letra.t2-tacha { color: var(--bad); text-decoration: line-through 2px; animation: t2-sacude .4s; }
-  .t2-letra.t2-tacha::after { content: " ✗ ¡no vale!"; font-size: .95rem; text-decoration: none; display: inline-block; margin-left: 4px; }
-  @keyframes t2-sacude { 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
-  .t2-cursor::after { content: "|"; color: var(--amber); font-family: "IBM Plex Sans", sans-serif; font-weight: 400; animation: t2-parpadea .7s steps(1) infinite; }
-  @keyframes t2-parpadea { 50% { opacity: 0; } }
-  .t2-dib { width: 84px; height: 58px; display: block; }
-  .t2-dib * { fill: none; stroke: #1d3f9e; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-  .t2-dib.t2-ver * { stroke-dashoffset: 0; transition: stroke-dashoffset .7s ease; }
-  .t2-dib.t2-ver *:nth-child(2) { transition-delay: .6s; } .t2-dib.t2-ver *:nth-child(3) { transition-delay: 1s; } .t2-dib.t2-ver *:nth-child(4) { transition-delay: 1.3s; } .t2-dib.t2-ver *:nth-child(5) { transition-delay: 1.6s; }
-  .t2-dib.t2-ya * { transition: none !important; }
-  .t2-hoja tr.t2-brilla td { background: #fbf1e2; }
-  .t2-hoja tr.t2-brilla td:first-child::after { content: " ✏️"; }
-  .t2-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
-  .t2-chips span { background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; font-size: .85rem; }
-  .t2-revisa { display: grid; gap: 7px; }
-  .t2-revisa button { display: flex; gap: 10px; align-items: center; text-align: left; width: 100%; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 9px 12px;
-                      font: 600 clamp(.88rem, calc(var(--vw) * 1.55), 1rem) "IBM Plex Sans", sans-serif; color: var(--ink); cursor: pointer; transition: border-color .2s, background .2s; }
-  .t2-revisa button::before { content: ""; flex: none; width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--mut); display: grid; place-items: center; font-size: .85rem; }
-  .t2-revisa button.ver { border-color: var(--ok); background: #eaf4ec; } .t2-revisa button.ver::before { content: "✓"; background: var(--ok); border-color: var(--ok); color: #fff; }
-  .t2-novale { background: #f8e9e6; border-left: 5px solid var(--bad); padding: 8px 12px; border-radius: 8px; color: var(--ink) !important; }
-  @media (max-width: 760px) { .t2-grid { grid-template-columns: 1fr; gap: 14px; } }
-
   @media (max-width: 760px) {
     .cadena2 { grid-template-columns: repeat(2, 1fr); } .eslabon::after { display: none; }
-    .lab2 { grid-template-columns: 1fr; }
     .celu.grande-c { width: 100%; max-width: 300px; }
     .seg-dos { grid-template-columns: 1fr !important; }
     .diapo > * { flex-shrink: 0; }
-    .lab2 { flex: none; } .gui2 { min-height: 320px; } #lab2 .term { min-height: 260px; }
   }
 </style>
 </head>
@@ -746,8 +567,8 @@
   <section class="diapo portada">
     <div class="txt">
       <p class="eti">Herramientas Informáticas · Clase 4</p>
-      <h1>El software y el<br>sistema operativo</h1>
-      <p>El programa que se despierta primero y hace que todo lo demás funcione.</p>
+      <h1>El software</h1>
+      <p>Los programas que hacen funcionar todo: qué tipos hay y cuál se despierta primero.</p>
       <p class="peq" style="color:#cfe3d3;margin-top:22px">Ing. Fernando F. Huamani Felles</p>
     </div>
     <img class="foto-portada" src="recursos/m2c4/laptop.jpg" alt="Laptop encendida">
@@ -771,8 +592,96 @@
     <div class="pregunta" data-revela>
       <span>Si el hardware es el cuerpo… ¿quién da las órdenes para que todas las piezas trabajen juntas?</span>
       <button class="bt sec">Ver respuesta</button>
-      <p class="resp">Un programa muy especial: el sistema operativo. Hoy lo conocemos.</p>
+      <p class="resp">El software. Hoy vemos qué tipos hay y conocemos al más importante: el sistema operativo.</p>
     </div>
+  </section>
+
+  <section class="diapo seccion">
+    <p class="num">01</p>
+    <p class="eti">Primera parte</p>
+    <h1>¿Qué es el software y qué tipos hay?</h1>
+  </section>
+
+  <!-- DEFINICIÓN DE SOFTWARE -->
+  <section class="diapo">
+    <p class="eti">Definición</p>
+    <h2>El software</h2>
+    <div class="lee">
+      <p class="def">Es el conjunto de <b class="k">programas</b> de un equipo: <b class="k">instrucciones</b> que le dicen al hardware <b class="k">qué hacer y cómo hacerlo</b>. No se puede tocar, pero sin él la computadora o el celular son solo piezas.</p>
+    </div>
+    <div class="rej c3" style="margin-top:14px">
+      <div class="tj"><h3>📜 Son instrucciones</h3><p>Las escriben programadores y la máquina las sigue paso a paso.</p></div>
+      <div class="tj"><h3>💾 Se guardan como archivos</h3><p>Viven en el disco o en la memoria del celular, o en internet.</p></div>
+      <div class="tj"><h3>🔄 Se actualizan</h3><p>Reciben versiones nuevas que corrigen errores y traen funciones.</p></div>
+    </div>
+    <div class="pregunta" data-revela>
+      <span>En un hospital, ¿dónde hay software trabajando?</span>
+      <button class="bt sec">Ver respuesta</button>
+      <p class="resp">En el monitor de signos vitales, la historia clínica electrónica, el sistema de citas, la bomba de infusión, el ecógrafo… ¡y en el celular de cada persona!</p>
+    </div>
+  </section>
+
+  <!-- TIPOS DE SOFTWARE -->
+  <section class="diapo">
+    <p class="eti">Los tipos de software · toca cada uno para ver ejemplos</p>
+    <h2>No todo el software es igual</h2>
+    <div class="rej c4 tipos-sw">
+      <button class="carta tipo" data-revela style="--c:var(--c-so)"><span class="emo">⚙️</span><h3>Sistema operativo</h3><p class="peq">Software <b>de sistema</b>: se carga primero y hace funcionar la máquina.</p><div class="atras">🪟 Windows · 🍎 macOS · 🐧 Linux · 🤖 Android · 📱 iOS</div></button>
+      <button class="carta tipo" data-revela style="--c:var(--c-ap)"><span class="emo">📱</span><h3>Aplicaciones</h3><p class="peq">Se <b>instalan</b> para hacer <b>tus tareas</b>: escribir, chatear, editar fotos.</p><div class="atras">💻 Word, Excel, Zoom en la computadora · 📱 WhatsApp, TikTok, Yape en el celular</div></button>
+      <button class="carta tipo" data-revela style="--c:var(--c-web)"><span class="emo">🌐</span><h3>Web</h3><p class="peq"><b>No se instalan</b>: se abren en el <b>navegador</b> y funcionan por internet.</p><div class="atras">📝 Google Docs · ✉️ Gmail · ▶️ YouTube en Chrome · 💬 WhatsApp Web · esta presentación</div></button>
+      <button class="carta tipo" data-revela style="--c:var(--c-hw)"><span class="emo">🧰</span><h3>Utilitarios</h3><p class="peq"><b>Cuidan y mantienen</b> el equipo para que funcione bien.</p><div class="atras">🛡️ Antivirus · 🗜️ Compresor ZIP · 🧹 Limpiador de disco · 💾 Copias de seguridad</div></button>
+    </div>
+    <p class="nota" style="margin-top:12px">Ojo: el software <b>web</b> también sirve para tus tareas, igual que una aplicación. La diferencia es <b>dónde vive</b>: no está instalado en tu equipo, está en internet.</p>
+    <details class="mas">
+      <summary>Para saber más</summary>
+      <p><b>Controladores (drivers):</b> pequeños programas que le enseñan al sistema operativo a usar una pieza, como la impresora o la cámara.</p>
+      <p><b>Software embebido:</b> el que viene dentro de un aparato para una sola tarea, como el de un monitor de signos vitales o un microondas.</p>
+    </details>
+  </section>
+
+  <!-- LA MISMA TAREA EN TRES FORMAS -->
+  <section class="diapo">
+    <p class="eti">La misma tarea, tres formas de hacerla · elige una tarea</p>
+    <h2>¿Instalado, en el celular o en el navegador?</h2>
+    <div class="fila" id="tf-b" style="margin-bottom:12px"></div>
+    <div class="rej c3" id="tf-p">
+      <div class="tj forma" style="--c:var(--c-ap)"><h3>💻 Instalada en la computadora</h3><p class="tf-x"></p></div>
+      <div class="tj forma" style="--c:var(--c-ap)"><h3>📱 App del celular</h3><p class="tf-x"></p></div>
+      <div class="tj forma" style="--c:var(--c-web)"><h3>🌐 Web, en el navegador</h3><p class="tf-x"></p></div>
+    </div>
+    <div class="pregunta" data-revela>
+      <span>En la computadora del laboratorio no puedes instalar nada. ¿Cuál de las tres te sirve?</span>
+      <button class="bt sec">Ver respuesta</button>
+      <p class="resp">La web: no se instala ni ocupa espacio, y la abres en cualquier computadora con internet. Lo malo: sin internet no funciona.</p>
+    </div>
+  </section>
+
+  <!-- RETO: ¿DE QUÉ TIPO ES? -->
+  <section class="diapo">
+    <p class="eti">Reto · escriban en el chat de qué tipo es, y luego toquen la tarjeta</p>
+    <h2>¿De qué tipo es?</h2>
+    <div class="leyenda4">
+      <div class="tj" style="--c:var(--c-so)"><h3>⚙️ Sistema operativo</h3></div>
+      <div class="tj" style="--c:var(--c-ap)"><h3>📱 Aplicación</h3></div>
+      <div class="tj" style="--c:var(--c-web)"><h3>🌐 Web</h3></div>
+      <div class="tj" style="--c:var(--c-hw)"><h3>🧰 Utilitario</h3></div>
+    </div>
+    <div class="rej c4">
+      <button class="carta" data-revela data-s="sis"><span class="emo">🪟</span><h3>Windows 11</h3><div class="atras">⚙️ <b>Sistema operativo</b> de la computadora.</div></button>
+      <button class="carta" data-revela data-s="web"><span class="emo">📝</span><h3>Google Docs</h3><div class="atras">🌐 <b>Web</b>: lo abres en el navegador, sin instalar nada.</div></button>
+      <button class="carta" data-revela data-s="uti"><span class="emo">🛡️</span><h3>Antivirus</h3><div class="atras">🧰 <b>Utilitario</b>: protege el equipo.</div></button>
+      <button class="carta" data-revela data-s="app"><span class="emo">💬</span><h3>WhatsApp del celular</h3><div class="atras">📱 <b>Aplicación</b>: la instalas desde la tienda.</div></button>
+      <button class="carta" data-revela data-s="sis"><span class="emo">🤖</span><h3>Android</h3><div class="atras">⚙️ <b>Sistema operativo</b> de la mayoría de celulares.</div></button>
+      <button class="carta" data-revela data-s="web"><span class="emo">✉️</span><h3>Gmail en Chrome</h3><div class="atras">🌐 <b>Web</b>: tu correo vive en internet.</div></button>
+      <button class="carta" data-revela data-s="uti"><span class="emo">🗜️</span><h3>Compresor ZIP</h3><div class="atras">🧰 <b>Utilitario</b>: junta y achica archivos.</div></button>
+      <button class="carta" data-revela data-s="app"><span class="emo">📘</span><h3>Microsoft Word</h3><div class="atras">📱 <b>Aplicación</b>: se instala en la computadora.</div></button>
+    </div>
+  </section>
+
+  <section class="diapo seccion">
+    <p class="num">02</p>
+    <p class="eti">Segunda parte</p>
+    <h1>El sistema operativo: el software más importante</h1>
   </section>
 
   <!-- 3 · DEMO SIN SO -->
@@ -794,12 +703,6 @@
         </div>
       </div>
     </div>
-  </section>
-
-  <section class="diapo seccion">
-    <p class="num">01</p>
-    <p class="eti">Primera parte</p>
-    <h1>¿Qué es el sistema operativo?</h1>
   </section>
 
   <!-- 5 · DEFINICIÓN -->
@@ -842,84 +745,6 @@
       </div>
       <div class="relato"><h3 id="rel-t">Elige una acción ☝️</h3><ol id="rel"></ol></div>
     </div>
-  </section>
-
-  <!-- 8 · TIPOS DE SOFTWARE -->
-  <section class="diapo">
-    <p class="eti">Reto · ¿de qué tipo es?</p>
-    <h2>No todo el software es igual</h2>
-    <div class="leyenda3">
-      <div class="tj" style="--c:var(--c-so)"><h3>⚙️ De sistema</h3><p>Hace funcionar la máquina: el <b>sistema operativo</b>.</p></div>
-      <div class="tj" style="--c:var(--c-ap)"><h3>📱 De aplicación</h3><p>Lo usas para <b>tus tareas</b>: escribir, chatear, navegar.</p></div>
-      <div class="tj" style="--c:var(--c-hw)"><h3>🧰 Utilitario</h3><p><b>Cuida y mantiene</b> el equipo: antivirus, limpiadores, compresores.</p></div>
-    </div>
-    <div class="rej c4">
-      <button class="carta" data-revela data-s="sis"><span class="emo">🪟</span><h3>Windows 11</h3><div class="atras">⚙️ <b>De sistema</b>: es el SO.</div></button>
-      <button class="carta" data-revela data-s="app"><span class="emo">💬</span><h3>WhatsApp</h3><div class="atras">📱 <b>De aplicación</b>: para chatear.</div></button>
-      <button class="carta" data-revela data-s="uti"><span class="emo">🛡️</span><h3>Antivirus</h3><div class="atras">🧰 <b>Utilitario</b>: protege el equipo.</div></button>
-      <button class="carta" data-revela data-s="app"><span class="emo">📝</span><h3>Google Docs</h3><div class="atras">📱 <b>De aplicación</b>: para escribir documentos.</div></button>
-      <button class="carta" data-revela data-s="sis"><span class="emo">🤖</span><h3>Android</h3><div class="atras">⚙️ <b>De sistema</b>: el SO de la mayoría de celulares.</div></button>
-      <button class="carta" data-revela data-s="sis"><span class="emo">🍎</span><h3>iOS</h3><div class="atras">⚙️ <b>De sistema</b>: el SO del iPhone.</div></button>
-      <button class="carta" data-revela data-s="uti"><span class="emo">🗜️</span><h3>Compresor ZIP</h3><div class="atras">🧰 <b>Utilitario</b>: junta y achica archivos.</div></button>
-      <button class="carta" data-revela data-s="app"><span class="emo">🎵</span><h3>Spotify</h3><div class="atras">📱 <b>De aplicación</b>: para escuchar música.</div></button>
-    </div>
-  </section>
-
-  <section class="diapo seccion">
-    <p class="num">02</p>
-    <p class="eti">Segunda parte</p>
-    <h1>¿De dónde viene? Un poco de historia</h1>
-  </section>
-
-
-  <section class="diapo">
-    <p class="eti">Historia del sistema operativo · muevan la barra o reproduzcan la historia</p>
-    <div class="linea">
-      <div class="linea-foto" id="lt-foto"></div>
-      <div>
-        <p class="anio" id="lt-anio"></p>
-        <h2 id="lt-tit" style="margin-top:6px"></h2>
-        <p id="lt-txt"></p>
-        <div class="fila"><button class="bt sec" id="lt-ant">◂ Antes</button><button class="bt" id="lt-sig">Después ▸</button><button class="bt sec" id="lt-rep">↻ Repetir animación</button><button class="bt amb" id="lt-auto">▶ Reproducir la historia</button></div>
-      </div>
-    </div>
-    <div class="regla"><input type="range" id="lt-r" min="0" value="0" aria-label="Año"><div class="marcas" id="lt-m"></div></div>
-  </section>
-
-
-  <section class="diapo" data-vel id="lab2-d">
-    <p class="eti">Antes y ahora · cómo le damos órdenes a la computadora</p>
-    <div class="fila" style="justify-content:space-between;align-items:center;margin-bottom:8px">
-      <h2 style="margin:0">Ventanas de hoy vs. comandos de 1981</h2>
-      <div class="fila"><button class="bt sec" id="lab-guia-b">🧭 Guía paso a paso</button><button class="bt sec" id="lab-cmd-b">📖 Guía de comandos</button><button class="bt sec" id="lab-re">↺ Reiniciar</button></div>
-    </div>
-    <div class="tareas2" id="lab-t"></div>
-    <div class="lab2" id="lab2">
-      <div class="lado-g">
-        <div class="cab2"><b>🖱️ Hoy · ventanas</b><span class="cont" id="g-cont"></span></div>
-        <div class="gui2">
-          <div class="g-barra"><button id="g-atras" title="Atrás">←</button><span id="g-ruta"></span><button id="g-pap" title="Papelera: restaurar el último">🗑️ 0</button></div>
-          <div class="g-herr" id="g-herr">
-            <button data-op="carpeta">📁 Nueva carpeta</button><button data-op="archivo">📝 Nuevo archivo</button><button data-op="ren">✏️ Renombrar</button><button data-op="copiar">📋 Copiar</button><button data-op="cortar">✂️ Cortar</button><button data-op="pegar">📌 Pegar</button><button data-op="del">🗑️ Eliminar</button>
-          </div>
-          <div class="g-cuerpo" id="g-cuerpo" data-noswipe>
-            <div class="g-area" id="g-area"></div>
-            <div class="ctx" id="g-ctx" hidden></div>
-            <div class="np" id="g-np" hidden><div class="np-t"><b id="g-np-n"></b><button id="g-np-x">✕</button></div><textarea id="g-np-ta" spellcheck="false"></textarea><button class="bt" id="g-np-g">💾 Guardar</button></div>
-            <span class="cur" id="g-cur">➤</span>
-            <span class="fantasma" id="g-fan" hidden></span>
-          </div>
-        </div>
-        <div class="pista2" id="g-pista">💡 Clic derecho (o mantén presionado) sobre un archivo o en el espacio vacío. Doble clic para abrir.</div>
-      </div>
-      <div class="lado-c">
-        <div class="cab2"><b>⌨️ 1981 · línea de comandos</b><span class="cont" id="c-cont"></span></div>
-        <div class="term" id="term" data-noswipe><div class="sal" id="term-s"></div><div class="lin-in"><span id="term-p">C:\ANA&gt;</span><input id="term-i" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Escribe un comando"></div></div>
-        <div class="pista2" id="c-pista">💡 Escribe <b>ayuda</b> y pulsa Enter. ¿No recuerdas un comando? Abre la 📖 Guía de comandos.</div>
-      </div>
-    </div>
-    <div class="lab-x" id="lab-x">Elige una tarea arriba para verla hecha en las dos computadoras al mismo tiempo. Después, ¡hazlo tú!</div>
-    <div class="capa-guia" id="lab-guia" hidden></div>
   </section>
 
   <section class="diapo seccion">
@@ -1096,8 +921,9 @@
     <p class="eti">Para recordar</p>
     <h2>Lo más importante de hoy</h2>
     <ul>
+      <li>El <b>software</b> son los programas: instrucciones que le dicen al hardware qué hacer.</li>
+      <li>Tipos: <b>sistema operativo</b>, <b>aplicaciones</b> (se instalan), <b>web</b> (se abren en el navegador) y <b>utilitarios</b> (cuidan el equipo).</li>
       <li>El <b>sistema operativo</b> es el programa principal: se carga <b>primero</b> y hace de <b>puente</b> entre tú, las apps y el hardware.</li>
-      <li>Antes se le daban órdenes <b>escribiendo comandos</b> (MS-DOS); hoy usamos <b>ventanas</b>, el <b>tacto</b> y la <b>voz</b>.</li>
       <li>Administra el <b>procesador</b>, la <b>memoria</b> (y cierra apps si la RAM no alcanza), los <b>archivos</b>, los <b>dispositivos</b>, la <b>interfaz</b> y la <b>seguridad</b>.</li>
       <li>No es magia: es una <b>cadena de miles de archivos</b> que trabajan en equipo.</li>
       <li>El SO avisa, pregunta y bloquea, pero <b>la última decisión de seguridad es tuya</b>.</li>
@@ -1105,78 +931,6 @@
     </ul>
   </section>
 
-
-  <!-- TAREA (1): demostración animada de cómo se llena la hoja -->
-  <section class="diapo" id="d-tarea2">
-    <p class="eti">Tarea ✍️ · mira cómo se completa</p>
-    <h2>10 sistemas operativos que no sean los de siempre</h2>
-    <div class="dos t2-grid">
-      <div>
-        <ol class="t2-pasos" id="t2-pasos">
-          <li data-p="1">🚫 Que <b>no</b> sea Windows, macOS, iOS ni Android.</li>
-          <li data-p="2">✏️ Escribe el <b>nombre</b> del sistema operativo.</li>
-          <li data-p="3">📱 Escribe en qué <b>aparato</b> se usa.</li>
-          <li data-p="4">🎨 Haz un <b>dibujo</b>: su logo o el aparato.</li>
-          <li data-p="5">🔁 Repite hasta completar <b>10</b>.</li>
-        </ol>
-        <div class="t2-bts">
-          <button class="bt" id="t2-play" type="button">↺ Ver de nuevo</button>
-          <button class="bt sec" id="t2-fin" type="button">⏭ Ver completo</button>
-        </div>
-      </div>
-      <div class="hoja t2-hoja">
-        <b>Herramientas Informáticas · Tarea 2</b>
-        <small>Nombre: <span class="t2-letra" style="font-size:1.05rem">Ana Quispe</span> <span style="opacity:.6">(ejemplo)</span></small>
-        <table>
-          <thead><tr><th>#</th><th>Sistema operativo</th><th>¿En qué aparato?</th><th>Dibujo</th></tr></thead>
-          <tbody>
-          <tr id="t2-fila"><td>1</td><td><span class="t2-letra" id="t2-so"></span></td><td><span class="t2-letra" id="t2-ap"></span></td>
-            <td><svg class="t2-dib" id="t2-dib" viewBox="0 0 84 58" aria-label="Dibujo de un televisor">
-              <rect pathLength="1" x="6" y="5" width="72" height="38" rx="4"/>
-              <path pathLength="1" d="M12 11 Q42 8 72 11 L72 37 Q42 40 12 37 Z"/>
-              <path pathLength="1" d="M42 43 L42 51"/>
-              <path pathLength="1" d="M28 52 Q42 50 56 52"/>
-              <path pathLength="1" d="M33 24 Q42 30 51 24"/>
-            </svg></td></tr>
-          <tr><td>2</td><td></td><td></td><td><span class="t2-cuadro"></span></td></tr>
-          <tr><td>3</td><td></td><td></td><td><span class="t2-cuadro"></span></td></tr>
-          <tr><td>4</td><td></td><td></td><td><span class="t2-cuadro"></span></td></tr>
-          <tr><td>5</td><td></td><td></td><td><span class="t2-cuadro"></span></td></tr>
-          <tr><td>6</td><td></td><td></td><td><span class="t2-cuadro"></span></td></tr>
-          <tr><td>7</td><td></td><td></td><td><span class="t2-cuadro"></span></td></tr>
-          <tr><td>8</td><td></td><td></td><td><span class="t2-cuadro"></span></td></tr>
-          <tr><td>9</td><td></td><td></td><td><span class="t2-cuadro"></span></td></tr>
-          <tr><td>10</td><td></td><td></td><td><span class="t2-cuadro"></span></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- TAREA (2): pistas y lista para revisar -->
-  <section class="diapo">
-    <p class="eti">Tarea ✍️ · antes de entregar</p>
-    <div class="dos" style="gap:28px; align-items:start">
-      <div>
-        <h2>Pistas para tu lista</h2>
-        <h3>🔎 ¿Dónde busco?</h3>
-        <p class="peq" style="margin-bottom:6px!important">Piensa en otros aparatos que también tienen sistema operativo y busca en internet, por ejemplo: <code>sistema operativo de los televisores</code>.</p>
-        <div class="t2-chips"><span>⌚ Relojes inteligentes</span><span>📺 Televisores</span><span>🎮 Consolas</span><span>🚗 Autos</span><span>🖥️ Servidores</span><span>💻 Otras computadoras</span><span>📱 Otros celulares</span></div>
-        <p class="t2-novale peq">🚫 <b>No vale:</b> Windows, macOS, iOS ni Android, <b>ni sus versiones</b> (Windows 10, Android de Samsung… siguen siendo los mismos).</p>
-        <p class="nota peq" style="margin-top:10px; color:var(--ink)!important">✍️ Se hace <b>a mano</b>, en una hoja, con tu nombre arriba.</p>
-      </div>
-      <div>
-        <h3>☑️ Revisa antes de entregar <span class="peq">(toca cada una)</span></h3>
-        <div class="t2-revisa">
-          <button type="button" data-revela>10 sistemas operativos distintos</button>
-          <button type="button" data-revela>Ninguno es Windows, macOS, iOS ni Android</button>
-          <button type="button" data-revela>Cada uno con el aparato donde se usa</button>
-          <button type="button" data-revela>Cada uno con su dibujo (logo o aparato)</button>
-          <button type="button" data-revela>Mi nombre está en la hoja</button>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <!-- 28 · CIERRE -->
   <section class="diapo portada">
@@ -1377,499 +1131,20 @@ async function capas(k) {
 $$(".esc").forEach(b => b.onclick = () => capas(b.dataset.esc));
 alSalir.push(d => { if (!d.contains($("#capas"))) { capTurno++; $("#viajero").style.opacity = 0; $$(".capa").forEach(x => x.classList.remove("act")); } });
 
-/* ---------- línea de tiempo animada ---------- */
-function tipear(k, el, texto, ms = 45, alFin) {
-  let n = 0; el.textContent = "";
-  const paso = () => { if (n > texto.length) { alFin && alFin(); return; } el.textContent = texto.slice(0, n++); luego(k, paso, ms); };
-  paso();
-}
-function fotoBoton(f, archivo) {
-  const b = document.createElement("button"); b.className = "foto-b"; b.textContent = "📷 Ver foto real";
-  b.onclick = () => {
-    const ya = $(".foto-real", f); if (ya) { ya.remove(); b.textContent = "📷 Ver foto real"; return; }
-    const d = document.createElement("div"); d.className = "foto-real"; d.innerHTML = `<img data-commons="${archivo}" data-w="900" data-emo="🗄️" alt="Foto real">`; f.querySelector(".sc").append(d); cargarWeb($("img", d)); b.textContent = "✕ Volver a la animación";
-  };
-  $(".sc", f).append(b);
-}
-const ESCENAS = {
-  eniac(f) {
-    f.innerHTML = `<div class="sc sc-eniac"><div class="tablero">${Array.from({ length: 24 }, () => `<i class="foco" style="animation-delay:${(Math.random() * 1.2).toFixed(2)}s;animation-duration:${(0.4 + Math.random()).toFixed(2)}s"></i>`).join("")}</div><div class="enchufes">${"<i></i>".repeat(6)}</div><svg class="cable" viewBox="0 0 100 100" preserveAspectRatio="none"><path id="eniac-c" d="M10 66 Q30 95 50 66"/></svg><span class="mano" id="eniac-m">✋</span><div class="pie-sc">Sin sistema operativo: para cada tarea nueva, ¡había que desconectar y conectar cables a mano!</div></div>`;
-    fotoBoton(f, "Classic_shot_of_the_ENIAC.jpg");
-    const X = [12, 27, 42, 58, 73, 88]; let a = 0, b = 2;
-    const mover = () => {
-      a = b; b = (b + 1 + Math.floor(Math.random() * 4)) % 6; if (a === b) b = (b + 1) % 6;
-      const c = $("#eniac-c"); if (!c) return;
-      c.setAttribute("d", `M${X[a]} 66 Q${(X[a] + X[b]) / 2} 98 ${X[b]} 66`);
-      const m = $("#eniac-m"); m.style.left = `calc(${X[b]}% - 14px)`; m.style.top = "52%";
-      tono(140, .08, 0, "square"); luego("lt", mover, 1500);
-    };
-    mover();
-  },
-  tarjeta(f) {
-    f.innerHTML = `<div class="sc sc-tarj"><div class="perfo" id="perfo">${"<i></i>".repeat(160)}</div><div class="lector">LECTOR<br>DE TARJETAS</div><div class="impreso" id="tarj-out"></div><div class="pie-sc">Cada agujero era un dato. Un programa podía necesitar cientos de tarjetas… ¡y en orden!</div></div>`;
-    fotoBoton(f, "PunchCardDecks.agr.jpg");
-    const ciclo = () => {
-      const cs = $$("#perfo i"); if (!cs.length) return; cs.forEach(c => c.classList.remove("h"));
-      $("#tarj-out").textContent = "";
-      const huecos = Array.from({ length: 34 }, () => Math.floor(Math.random() * 160));
-      huecos.forEach((h, j) => luego("lt", () => { cs[h] && cs[h].classList.add("h"); if (j % 4 === 0) tono(900, .02); }, j * 60));
-      luego("lt", () => { const o = $("#tarj-out"); o && tipear("lt", o, "> RESULTADO: PACIENTE 0042 · TEMP 38.5 · FIEBRE"); }, 2600);
-      luego("lt", ciclo, 6000);
-    };
-    ciclo();
-  },
-  unix(f) {
-    f.innerHTML = `<div class="sc" style="background:#000"><div class="red"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="50" y1="42" x2="16" y2="18"/><line x1="50" y1="42" x2="84" y2="18"/><line x1="50" y1="42" x2="16" y2="72"/><line x1="50" y1="42" x2="84" y2="72"/></svg><span class="centro">🖥️</span><span class="usu" style="left:8%;top:6%">⌨️<small>usuario 1</small></span><span class="usu" style="right:8%;top:6%">⌨️<small>usuario 2</small></span><span class="usu" style="left:8%;top:60%">⌨️<small>usuario 3</small></span><span class="usu" style="right:8%;top:60%">⌨️<small>usuario 4</small></span></div><div class="pie-sc" id="unix-t" style="font-family:'IBM Plex Mono',monospace;text-align:left"></div></div>`;
-    const lineas = ["$ who", "ana    terminal1", "luis   terminal2", "rosa   terminal3", "→ Varias personas usan la misma computadora a la vez."];
-    let n = 0; const sig = () => { const el = $("#unix-t"); if (!el) return; if (n >= lineas.length) { n = 0; luego("lt", sig, 2500); return; } tipear("lt", el, lineas[n++], 40, () => luego("lt", sig, 700)); };
-    sig();
-  },
-  dos(f) {
-    f.innerHTML = `<div class="sc sc-term" id="dos-t"></div>`;
-    const guion = "Microsoft MS-DOS\n\nC:\\> dir\n\n INFORME  DOC    2.048\n NOTAS    TXT      512\n JUEGOS       <DIR>\n\nC:\\> cd JUEGOS\nC:\\JUEGOS> _";
-    const ciclo = () => { const el = $("#dos-t"); if (!el) return; tipear("lt", el, guion, 55, () => luego("lt", ciclo, 3000)); };
-    ciclo();
-  },
-  mac(f) {
-    f.innerHTML = `<div class="sc sc-mac"><div class="menu-sup"><span>◆</span><span>Archivo</span><span>Edición</span><span>Ver</span></div><div class="ic" style="right:8%;top:16%"><span>💾</span>Disco</div><div class="ic" style="right:8%;top:62%"><span>🗑️</span>Papelera</div><div class="vent" id="mac-v"><div class="tb"><b>Disco</b></div><p style="margin:8px !important">📄 Carta &nbsp; 📄 Notas<br>📁 Dibujos</p></div><span class="flecha-m" id="mac-f" style="left:20%;top:70%">➤</span><div class="pie-sc">Por primera vez muchas personas usan íconos, ventanas y un mouse en vez de escribir comandos.</div></div>`;
-    const ciclo = () => {
-      const fl = $("#mac-f"), v = $("#mac-v"); if (!fl) return;
-      v.classList.remove("ab"); fl.style.left = "20%"; fl.style.top = "70%";
-      luego("lt", () => { fl.style.left = "84%"; fl.style.top = "24%"; }, 600);
-      luego("lt", () => { tono(700, .04); }, 1500); luego("lt", () => { tono(700, .04); v.classList.add("ab"); }, 1700);
-      luego("lt", ciclo, 5200);
-    };
-    ciclo();
-  },
-  win1(f) {
-    f.innerHTML = `<div class="sc sc-w1"><div class="t" style="left:3%;top:4%;width:46%;height:42%"><b>Reloj</b><p>🕘 10:30</p></div><div class="t" style="left:51%;top:4%;width:46%;height:42%"><b>Calendario</b><p>Noviembre 1985</p></div><div class="t" style="left:3%;top:48%;width:94%;height:36%"><b>Bloc de notas</b><p>Las ventanas se acomodaban una al lado de la otra.</p></div><div class="pie-sc">Windows 1.0 funcionaba encima de MS-DOS.</div></div>`;
-    const ts = $$(".sc-w1 .t");
-    const ciclo = () => { ts.forEach(t => t.classList.remove("on")); ts.forEach((t, j) => luego("lt", () => { t.classList.add("on"); tono(500 + j * 120, .06); }, 400 + j * 800)); luego("lt", ciclo, 5000); };
-    ciclo();
-  },
-  linux(f) {
-    const pos = [[8, 10], [42, 6], [78, 10], [8, 62], [78, 62], [42, 70], [24, 36], [62, 36]];
-    f.innerHTML = `<div class="sc sc-lin"><span class="peng">🐧</span>${pos.map(p => `<span class="pc" style="left:${p[0]}%;top:${p[1]}%">💻</span>`).join("")}<div class="pie-sc">Lo comparte por internet y miles de personas de todo el mundo lo van mejorando.</div></div>`;
-    const ciclo = () => { const pcs = $$(".sc-lin .pc"); if (!pcs.length) return; pcs.forEach(p => p.classList.remove("on")); pcs.forEach((p, j) => luego("lt", () => { p.classList.add("on"); tono(600 + j * 60, .04); }, j * 350)); luego("lt", ciclo, 4500); };
-    ciclo();
-  },
-  w95(f) {
-    f.innerHTML = `<div class="sc sc-95"><div class="ic95" style="top:8%"><span>🖥️</span>Mi PC</div><div class="ic95" style="top:30%"><span>🗑️</span>Papelera</div><div class="menu95" id="m95"><div class="lado95">Windows 95</div><ul><li>📁 Programas</li><li>📄 Documentos</li><li>⚙️ Configuración</li><li>🔍 Buscar</li><li>⏻ Apagar el sistema</li></ul></div><div class="barra95"><span class="inicio95" id="i95">◆ Inicio</span><span class="reloj95">10:30</span></div><span class="flecha-m" id="f95" style="left:60%;top:40%">➤</span><div class="pie-sc" style="top:0;bottom:auto">Nacen el botón Inicio y la barra de tareas.</div></div>`;
-    const ciclo = () => {
-      const fl = $("#f95"), m = $("#m95"), ib = $("#i95"); if (!fl) return;
-      m.classList.remove("ab"); ib.classList.remove("pres"); $$("#m95 li").forEach(l => l.classList.remove("h")); fl.style.left = "60%"; fl.style.top = "40%";
-      luego("lt", () => { fl.style.left = "6%"; fl.style.top = "90%"; }, 500);
-      luego("lt", () => { ib.classList.add("pres"); m.classList.add("ab"); tono(650, .05); }, 1400);
-      $$("#m95 li").forEach((l, j) => luego("lt", () => { $$("#m95 li").forEach(x => x.classList.remove("h")); l.classList.add("h"); }, 2000 + j * 450));
-      luego("lt", ciclo, 5600);
-    };
-    ciclo();
-  },
-  iphone(f) {
-    f.innerHTML = `<div class="sc sc-tel"><div class="tel"><div class="scr" id="tel-s"></div></div><div class="pie-sc">Todo se maneja tocando la pantalla con los dedos.</div></div>`;
-    const ciclo = () => {
-      const s = $("#tel-s"); if (!s) return;
-      s.innerHTML = `<div class="hora-t">10:30</div><div class="desliza">desliza para desbloquear</div><span class="dedo">👆</span>`;
-      luego("lt", () => { s.innerHTML = `<div class="grid-ic">${["💬", "📞", "📷", "🗺️", "🎵", "⚙️", "🌐", "📅", "☁️", "📝", "🕒", "📧"].map((e, j) => `<span style="animation-delay:${j * .06}s">${e}</span>`).join("")}</div>`; tono(880, .08); }, 2100);
-      luego("lt", ciclo, 5600);
-    };
-    ciclo();
-  },
-  android(f) {
-    f.innerHTML = `<div class="sc sc-tel"><div class="tel"><div class="scr"><div class="notif" id="and-n"><div>💬 Mensaje nuevo de Rosa</div><div>📅 Clase a las 2:00 p. m.</div><div>🔋 Batería 80 %</div></div><span class="logo" style="--m:url(recursos/m2c4/android.svg);--c:#3ddc84;width:60%;height:30%;position:absolute;left:20%;top:38%"></span><span class="dedo" style="animation:none;left:44%;top:2%;bottom:auto" id="and-d">👇</span></div></div><div class="pie-sc">Notificaciones, Play Store y muchísimas marcas de celulares.</div></div>`;
-    const ciclo = () => { const n = $("#and-n"); if (!n) return; n.classList.remove("ab"); luego("lt", () => { n.classList.add("ab"); tono(760, .06); }, 1000); luego("lt", () => n.classList.remove("ab"), 3600); luego("lt", ciclo, 4800); };
-    ciclo();
-  },
-  w11(f) {
-    f.innerHTML = `<div class="sc sc-11"><div class="v11" id="v11"><b>📁 Explorador de archivos</b><p style="margin:8px 0 0 !important;font-size:.8rem !important">📄 Documentos &nbsp; 🖼️ Imágenes &nbsp; ⬇️ Descargas</p></div><div class="barra11"><span>⊞</span><span>🔍</span><span>📁</span><span>🌐</span><span>💬</span></div><div class="pie-sc" style="bottom:12%">Esquinas redondeadas y la barra de tareas al centro.</div></div>`;
-    const ciclo = () => { const v = $("#v11"); if (!v) return; v.classList.remove("ab"); luego("lt", () => { v.classList.add("ab"); tono(620, .06); }, 700); luego("lt", ciclo, 4200); };
-    ciclo();
-  },
-  ia(f) {
-    f.innerHTML = `<div class="sc sc-ia" id="ia"></div>`;
-    const ciclo = () => {
-      const c = $("#ia"); if (!c) return; c.innerHTML = `<div class="yo" id="ia-y"></div>`;
-      tipear("lt", $("#ia-y"), "Busca las fotos del paseo y ponlas en una carpeta", 40, () => {
-        luego("lt", () => { c.insertAdjacentHTML("beforeend", '<div class="bot" id="ia-b">…</div>'); }, 500);
-        luego("lt", () => { const b = $("#ia-b"); b && tipear("lt", b, "Listo ✅ Creé la carpeta «Paseo» con 24 fotos.", 35); }, 1500);
-        luego("lt", ciclo, 5200);
-      });
-    };
-    ciclo();
-  },
-};
-const LT = [
-  ["1946", "Sin sistema operativo", "La ENIAC, una de las primeras computadoras, ocupaba un salón entero. Para cambiar de tarea había que <b>reconectar cables a mano</b>: todavía no existía el SO.", "eniac"],
-  ["1950s", "Tarjetas perforadas", "Los programas se escribían haciendo <b>agujeros en tarjetas de cartón</b>. Aparecen los primeros programas que organizaban el trabajo de la máquina: los abuelos del SO.", "tarjeta"],
-  ["1969", "Nace Unix", "Un SO que permite que <b>varias personas usen la misma computadora a la vez</b>. Sus ideas siguen vivas en Linux, macOS, Android e iOS.", "unix"],
-  ["1981", "MS-DOS", "Llega a las computadoras personales. Pantalla negra y <b>solo comandos escritos</b>: había que memorizarlos. ¡En la siguiente diapositiva lo vas a probar!", "dos"],
-  ["1984", "Ventanas, íconos y mouse", "La computadora Macintosh de Apple populariza la <b>interfaz gráfica</b>: ya no hace falta memorizar comandos, basta con señalar y hacer clic.", "mac"],
-  ["1985", "Windows 1.0", "Microsoft lanza <b>Windows</b>: ventanas que funcionan encima de MS-DOS.", "win1"],
-  ["1991", "Linux", "Un estudiante finlandés crea <b>Linux</b> y lo comparte por internet. Hoy hace funcionar la mayoría de los servidores de internet.", "linux"],
-  ["1995", "El botón Inicio", "Windows 95 trae el <b>botón Inicio</b> y la barra de tareas que usamos hasta hoy.", "w95"],
-  ["2007", "El iPhone y iOS", "Apple presenta el iPhone: un SO pensado para <b>tocar la pantalla con los dedos</b>.", "iphone"],
-  ["2008", "Android", "Sale el primer celular con <b>Android</b>. Hoy es el SO más usado del mundo.", "android"],
-  ["2021", "Windows 11", "La versión actual de Windows: más segura y con un diseño renovado.", "w11"],
-  ["Hoy", "SO con inteligencia artificial", "Los SO ya incluyen <b>asistentes con IA</b> que entienden lo que les pides con tu voz o por escrito.", "ia"],
+/* ---------- la misma tarea, tres formas ---------- */
+const TF = [
+  ["💬 Chatear", "<b>WhatsApp</b> para Windows", "<b>WhatsApp</b> desde Play Store o App Store", "<b>web.whatsapp.com</b>"],
+  ["📝 Hacer un informe", "<b>Microsoft Word</b>", "La app de <b>Word</b> o de <b>Documentos de Google</b>", "<b>Google Docs</b> en docs.google.com"],
+  ["🎵 Escuchar música", "<b>Spotify</b> para Windows", "La app de <b>Spotify</b>", "<b>open.spotify.com</b>"],
+  ["📹 Clase por videollamada", "<b>Zoom</b> instalado", "La app de <b>Zoom</b> o <b>Meet</b>", "<b>Google Meet</b> en meet.google.com"],
 ];
-let ltAuto = false;
-$("#lt-r").max = LT.length - 1;
-$("#lt-m").innerHTML = LT.map((l, k) => `<button data-k="${k}">${l[0]}</button>`).join("");
-function ltVer(k) {
-  k = Math.max(0, Math.min(LT.length - 1, k)); $("#lt-r").value = k;
-  const [a, t, x, sc] = LT[k];
-  $("#lt-anio").textContent = a; $("#lt-tit").textContent = t; $("#lt-txt").innerHTML = x;
-  parar("lt"); ESCENAS[sc]($("#lt-foto"));
-  $$("#lt-m button").forEach((b, j) => b.classList.toggle("on", j === k));
-  $("#lt-ant").disabled = k === 0; $("#lt-sig").disabled = k === LT.length - 1;
-  if (ltAuto) { if (k < LT.length - 1) luego("lt", () => ltVer(k + 1), 8000); else ltAutoOff(); }
+$("#tf-b").innerHTML = TF.map((t, k) => `<button class="chip" data-k="${k}">${t[0]}</button>`).join("");
+function tfVer(k) {
+  $$("#tf-b .chip").forEach((b, j) => { b.classList.toggle("on", j === k); if (j === k) b.classList.add("visto"); });
+  $$("#tf-p .forma").forEach((f, j) => { f.querySelector(".tf-x").innerHTML = TF[k][j + 1]; f.classList.remove("anim"); void f.offsetWidth; f.classList.add("anim"); });
 }
-function ltAutoOff() { ltAuto = false; $("#lt-auto").textContent = "▶ Reproducir la historia"; }
-$("#lt-r").oninput = e => { ltAutoOff(); ltVer(+e.target.value); };
-$("#lt-m").onclick = e => { const b = e.target.closest("button"); if (b) { ltAutoOff(); ltVer(+b.dataset.k); } };
-$("#lt-ant").onclick = () => { ltAutoOff(); ltVer(+$("#lt-r").value - 1); };
-$("#lt-sig").onclick = () => { ltAutoOff(); ltVer(+$("#lt-r").value + 1); };
-$("#lt-rep").onclick = () => ltVer(+$("#lt-r").value);
-$("#lt-auto").onclick = () => { if (ltAuto) { ltAutoOff(); return; } ltAuto = true; $("#lt-auto").textContent = "⏸ Pausar"; ltVer(+$("#lt-r").value >= LT.length - 1 ? 0 : +$("#lt-r").value); };
-alSalir.push(d => { if (d.contains($("#lt-foto"))) ltVer(+$("#lt-r").value); else { parar("lt"); ltAutoOff(); } });
-
-/* ---------- laboratorio: ventanas vs comandos ---------- */
-const FS0 = () => ({ n: "ANA", d: true, h: [
-  { n: "Enfermeria", d: true, h: [{ n: "notas.txt", t: "Repasar signos vitales." }] },
-  { n: "informe.txt", t: "Informe de practica: paciente estable." },
-  { n: "foto.jpg", t: "(una imagen)" } ] });
-const LB = { g: { fs: FS0(), cwd: [], sel: null, pap: [], clip: null }, c: { fs: FS0(), cwd: [] } };
-const dAct = s => s.cwd.length ? s.cwd[s.cwd.length - 1] : s.fs;
-const hallar = (d, n) => d.h.find(x => x.n.toLowerCase() === String(n).toLowerCase());
-const icoF = x => x.d ? "📁" : /\.jpg$/i.test(x.n) ? "🖼️" : "🗒️";
-const copiaP = x => JSON.parse(JSON.stringify(x));
-let cuentaG = { c: 0, t: 0 }, cuentaC = 0;
-function pintarCuentas() { $("#g-cont").textContent = `🖱️ ${cuentaG.c} clics · ⌨️ ${cuentaG.t} teclas`; $("#c-cont").textContent = `⌨️ ${cuentaC} teclas`; }
-function nombreLibre(d, base, ext = "") { let n = base + ext, k = 2; while (hallar(d, n)) n = `${base} (${k++})${ext}`; return n; }
-
-/* --- lado ventanas --- */
-function gPintar(nuevo) {
-  const s = LB.g, d = dAct(s);
-  $("#g-ruta").textContent = "📁 " + ["Ana", ...s.cwd.map(x => x.n)].join(" › ");
-  $("#g-atras").disabled = !s.cwd.length;
-  $("#g-pap").textContent = "🗑️ " + s.pap.length;
-  if (s.sel && !hallar(d, s.sel)) s.sel = null;
-  $("#g-area").innerHTML = d.h.length ? d.h.map(x => `<button class="gi ${x.n === s.sel ? "sel" : ""} ${x.n === nuevo ? "nuevo" : ""} ${s.clip && s.clip.modo === "mover" && s.clip.origen === d && s.clip.item.n === x.n ? "corte" : ""}" data-n="${escH(x.n)}" draggable="true"><span>${icoF(x)}</span><em>${escH(x.n)}</em></button>`).join("") : '<p class="vacio2">Esta carpeta está vacía.</p>';
-  const hay = !!s.sel;
-  $$("#g-herr button").forEach(b => { const op = b.dataset.op; b.disabled = (["ren", "copiar", "cortar", "del"].includes(op) && !hay) || (op === "pegar" && !s.clip); });
-}
-const gEl = n => $$("#g-area .gi").find(b => b.dataset.n === n);
-function gPista(txt, cmd) {
-  $("#g-pista").innerHTML = txt + (cmd ? ` · En 1981: <code>${escH(cmd)}</code> <button class="bt sec" data-cmd="${escH(cmd)}">⌨️ Probarlo allá</button>` : "");
-}
-$("#g-pista").onclick = e => { const b = e.target.closest("[data-cmd]"); if (b && !labOcupado) { $("#term-i").value = b.dataset.cmd; $("#term-i").focus(); $("#c-pista").innerHTML = "💡 Pulsa <b>Enter</b> para ejecutar el comando."; } };
-function gNombrar(n) {          // nombre en línea; devuelve promesa con el nombre final
-  return new Promise(res => {
-    const b = gEl(n); if (!b) return res(n);
-    const em = $("em", b), inp = document.createElement("input"); inp.value = n; em.replaceWith(inp);
-    const punto = n.lastIndexOf("."), finSel = punto > 0 && !hallar(dAct(LB.g), n).d ? punto : n.length;
-    setTimeout(() => { inp.focus(); inp.setSelectionRange(0, finSel); }, 0);
-    let hecho = false;
-    const fin = ok => {
-      if (hecho) return; hecho = true;
-      const d = dAct(LB.g), it = hallar(d, n); let nv = inp.value.trim().replace(/[\\/:*?"<>|]/g, "");
-      if (!ok || !nv || (nv.toLowerCase() !== n.toLowerCase() && hallar(d, nv))) nv = n;
-      it.n = nv; LB.g.sel = nv; gPintar(); res(nv);
-    };
-    inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") fin(true); if (e.key === "Escape") fin(false); });
-    inp.addEventListener("blur", () => fin(true));
-    inp.addEventListener("click", e => e.stopPropagation()); inp.addEventListener("dblclick", e => e.stopPropagation());
-  });
-}
-const GOP = {
-  async carpeta() { const d = dAct(LB.g), n = nombreLibre(d, "Nueva carpeta"); d.h.push({ n, d: true, h: [] }); LB.g.sel = n; gPintar(n); const f = await gNombrar(n); gPista(`📁 Creaste la carpeta «${escH(f)}».`, "md " + f.replace(/\s+/g, "")); return f; },
-  async archivo() { const d = dAct(LB.g), n = nombreLibre(d, "Nuevo documento", ".txt"); d.h.push({ n, t: "" }); LB.g.sel = n; gPintar(n); const f = await gNombrar(n); gPista(`📝 Creaste «${escH(f)}». Ábrelo con doble clic para escribir.`, `echo Hola > ${f.replace(/\s+/g, "")}`); return f; },
-  async ren() { const a = LB.g.sel; if (!a) return; const f = await gNombrar(a); if (f !== a) gPista(`✏️ «${escH(a)}» ahora se llama «${escH(f)}».`, `ren ${a.replace(/\s+/g, "")} ${f.replace(/\s+/g, "")}`); },
-  copiar() { const s = LB.g, it = hallar(dAct(s), s.sel); if (!it) return; s.clip = { item: copiaP(it), modo: "copiar", origen: dAct(s) }; gPintar(); gPista(`📋 Copiaste «${escH(it.n)}». Entra a otra carpeta y usa Pegar.`); },
-  cortar() { const s = LB.g, it = hallar(dAct(s), s.sel); if (!it) return; s.clip = { item: it, modo: "mover", origen: dAct(s) }; gPintar(); gPista(`✂️ Cortaste «${escH(it.n)}». Entra a otra carpeta y usa Pegar para moverlo.`); },
-  pegar() {
-    const s = LB.g, d = dAct(s); if (!s.clip) return;
-    const { item, modo, origen } = s.clip;
-    if (modo === "mover") { if (origen === d) { gPista("Ya está en esta carpeta 🙂"); return; } origen.h.splice(origen.h.indexOf(item), 1); }
-    const n = hallar(d, item.n) ? nombreLibre(d, item.n.replace(/(\.\w+)$/, ""), (item.n.match(/\.\w+$/) || [""])[0]) : item.n;
-    const nuevo = modo === "mover" ? item : copiaP(item); nuevo.n = n; d.h.push(nuevo);
-    s.clip = modo === "mover" ? null : s.clip; s.sel = n; gPintar(n); tono(620, .08);
-    const destino = s.cwd.length ? s.cwd[s.cwd.length - 1].n : "ANA";
-    gPista(`${modo === "mover" ? "📦 Moviste" : "📋 Pegaste una copia de"} «${escH(n)}» en «${escH(destino === "ANA" ? "Ana" : destino)}».`, `${modo === "mover" ? "move" : "copy"} ${item.n.replace(/\s+/g, "")} ${destino}`);
-  },
-  del() { const s = LB.g, d = dAct(s), it = hallar(d, s.sel); if (!it) return; d.h.splice(d.h.indexOf(it), 1); s.pap.push({ it, d }); s.sel = null; gPintar(); tono(300, .1); gPista(`🗑️ «${escH(it.n)}» se fue a la Papelera: todavía se puede recuperar (botón 🗑️ de arriba).`, (it.d ? "rd " : "del ") + it.n.replace(/\s+/g, "")); },
-  abrir(n) {
-    const s = LB.g, it = hallar(dAct(s), n); if (!it) return;
-    if (it.d) { s.cwd.push(it); s.sel = null; gPintar(); gPista(`📂 Entraste a la carpeta «${escH(it.n)}».`, "cd " + it.n.replace(/\s+/g, "")); return; }
-    if (/\.jpg$/i.test(it.n)) { gPista(`🖼️ En una PC real se abriría el visor de Fotos.`, "type " + it.n); return; }
-    $("#g-np-n").textContent = "🗒️ " + it.n; $("#g-np-ta").value = it.t || ""; $("#g-np").hidden = false; $("#g-np").dataset.n = it.n;
-    gPista(`🗒️ Abriste «${escH(it.n)}». Escribe y pulsa Guardar.`, "type " + it.n.replace(/\s+/g, ""));
-  },
-  atras() { const s = LB.g; if (!s.cwd.length) return; s.cwd.pop(); s.sel = null; gPintar(); gPista("⬅ Volviste a la carpeta anterior.", "cd .."); },
-  restaurar() { const s = LB.g, u = s.pap.pop(); if (!u) { gPista("La papelera está vacía."); return; } u.it.n = hallar(u.d, u.it.n) ? nombreLibre(u.d, u.it.n.replace(/(\.\w+)$/, ""), (u.it.n.match(/\.\w+$/) || [""])[0]) : u.it.n; u.d.h.push(u.it); gPintar(u.it.n); tono(620, .1); gPista(`↩ «${escH(u.it.n)}» volvió de la Papelera. En la línea de comandos esto no se puede: DEL borra para siempre.`); },
-};
-$("#g-np-g").onclick = () => { const it = hallar(dAct(LB.g), $("#g-np").dataset.n); if (it) { it.t = $("#g-np-ta").value; tono(660, .1); const txt = it.t.split("\n")[0].slice(0, 40); gPista(`💾 Guardaste «${escH(it.n)}».`, `echo ${txt || "texto"} > ${it.n.replace(/\s+/g, "")}`); } $("#g-np").hidden = true; };
-$("#g-np-x").onclick = () => { $("#g-np").hidden = true; };
-$("#g-herr").onclick = e => { const b = e.target.closest("button"); if (b && !b.disabled && !labOcupado) GOP[b.dataset.op](); };
-$("#g-atras").onclick = () => !labOcupado && GOP.atras();
-$("#g-pap").onclick = () => !labOcupado && GOP.restaurar();
-$("#g-area").addEventListener("click", e => { if (labOcupado) return; ctxCerrar(); const b = e.target.closest(".gi"); LB.g.sel = b ? b.dataset.n : null; gPintar(); });
-$("#g-area").addEventListener("dblclick", e => { if (labOcupado) return; const b = e.target.closest(".gi"); if (b) GOP.abrir(b.dataset.n); });
-function ctxMostrar(x, y, sobre) {
-  const c = $("#g-ctx"), s = LB.g;
-  const ops = sobre ? [["abrir", "📂 Abrir"], ["ren", "✏️ Cambiar nombre"], ["copiar", "📋 Copiar"], ["cortar", "✂️ Cortar"], ["del", "🗑️ Eliminar"]] : [["carpeta", "📁 Nueva carpeta"], ["archivo", "📝 Nuevo documento de texto"], ["pegar", "📌 Pegar"]];
-  c.innerHTML = ops.map(([k, t]) => `<button data-op="${k}" ${k === "pegar" && !s.clip ? "disabled" : ""}>${t}</button>`).join("");
-  const W = $("#g-cuerpo").clientWidth, H = $("#g-cuerpo").clientHeight;
-  c.style.left = Math.min(x, W - 180) + "px"; c.style.top = Math.min(y, H - ops.length * 32 - 10) + "px"; c.hidden = false;
-  return c;
-}
-function ctxCerrar() { $("#g-ctx").hidden = true; }
-function puntoLocal(ev) { const r = $("#g-cuerpo").getBoundingClientRect(); return [(ev.clientX - r.left) / ESC, (ev.clientY - r.top) / ESC]; }
-$("#g-cuerpo").addEventListener("contextmenu", e => {
-  e.preventDefault(); if (labOcupado) return;
-  const b = e.target.closest(".gi"); LB.g.sel = b ? b.dataset.n : null; gPintar();
-  const [x, y] = puntoLocal(e); ctxMostrar(x, y, !!b);
-});
-let toqueLargo = null;
-$("#g-cuerpo").addEventListener("touchstart", e => { const t = e.touches[0]; toqueLargo = setTimeout(() => { const b = e.target.closest(".gi"); LB.g.sel = b ? b.dataset.n : null; gPintar(); const [x, y] = puntoLocal(t); ctxMostrar(x, y, !!b); }, 550); }, { passive: true });
-["touchend", "touchmove"].forEach(ev => $("#g-cuerpo").addEventListener(ev, () => clearTimeout(toqueLargo), { passive: true }));
-$("#g-ctx").onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled) return; ctxCerrar(); const op = b.dataset.op; op === "abrir" ? GOP.abrir(LB.g.sel) : GOP[op](); };
-// arrastrar y soltar para mover
-$("#g-area").addEventListener("dragstart", e => { const b = e.target.closest(".gi"); if (!b || labOcupado) return e.preventDefault(); e.dataTransfer.setData("text/plain", b.dataset.n); LB.g.sel = b.dataset.n; });
-$("#g-area").addEventListener("dragover", e => { const b = e.target.closest(".gi"); const it = b && hallar(dAct(LB.g), b.dataset.n); if (it && it.d) { e.preventDefault(); $$("#g-area .gi").forEach(x => x.classList.toggle("drop", x === b)); } });
-$("#g-area").addEventListener("drop", e => {
-  e.preventDefault(); $$("#g-area .drop").forEach(x => x.classList.remove("drop"));
-  const b = e.target.closest(".gi"), n = e.dataTransfer.getData("text/plain"), d = dAct(LB.g), dest = b && hallar(d, b.dataset.n), it = hallar(d, n);
-  if (!dest || !dest.d || !it || it === dest) return;
-  moverA(it, dest);
-});
-function moverA(it, dest) {
-  const d = dAct(LB.g); d.h.splice(d.h.indexOf(it), 1); if (hallar(dest, it.n)) it.n = nombreLibre(dest, it.n.replace(/(\.\w+)$/, ""), (it.n.match(/\.\w+$/) || [""])[0]); dest.h.push(it); LB.g.sel = null; gPintar(); tono(620, .08);
-  gPista(`📦 Moviste «${escH(it.n)}» a «${escH(dest.n)}» arrastrándolo.`, `move ${it.n.replace(/\s+/g, "")} ${dest.n.replace(/\s+/g, "")}`);
-}
-
-/* --- lado comandos (estilo MS-DOS) --- */
-const cPrompt = () => "C:\\" + ["ANA", ...LB.c.cwd.map(x => x.n.toUpperCase())].join("\\") + ">";
-function cOut(h, cls = "") { $("#term-s").insertAdjacentHTML("beforeend", `<span class="${cls}">${h}</span>\n`); $("#term-s").scrollTop = 1e6; }
-function cRun(raw) {
-  raw = raw.trim(); if (!raw) return;
-  cOut(escH(cPrompt() + " " + raw), "cmd");
-  const s = LB.c, d = dAct(s);
-  const m = raw.match(/^(\S+)\s*(.*)$/), cmd = m[1].toLowerCase(), resto = m[2].trim(), args = resto ? resto.split(/\s+/) : [];
-  const malo = t => { cOut(escH(t), "er"); tono(200, .15, 0, "square"); };
-  const ok = t => { if (t) cOut(escH(t)); tono(520, .04); };
-  switch (cmd) {
-    case "ayuda": case "help":
-      ok("DIR        muestra lo que hay en la carpeta\nCD nombre  entra a una carpeta (CD .. para volver)\nMD nombre  crea una carpeta\nRD nombre  borra una carpeta vacía\nECHO texto > archivo.txt   crea un archivo con ese texto\nTYPE archivo   muestra lo que dice un archivo\nREN viejo nuevo   cambia el nombre\nCOPY archivo carpeta   copia\nMOVE archivo carpeta   mueve\nDEL archivo   borra (¡para siempre!)\nCLS        limpia la pantalla"); break;
-    case "dir": case "ls": {
-      const filas = d.h.map(x => x.d ? ` ${x.n.padEnd(16)} <DIR>` : ` ${x.n.padEnd(16)} ${String((x.t || "").length * 8 + 64).padStart(5)} bytes`);
-      ok(` Directorio de ${cPrompt().slice(0, -1)}\n\n${filas.join("\n") || " (vacío)"}\n\n ${d.h.filter(x => !x.d).length} archivo(s)   ${d.h.filter(x => x.d).length} carpeta(s)`); break; }
-    case "cd": case "cd..": case "cd\\": {
-      const a = cmd === "cd.." ? ".." : cmd === "cd\\" ? "\\" : resto;
-      if (!a) { ok(cPrompt().slice(0, -1)); break; }
-      if (a === "..") { s.cwd.pop(); ok(); break; }
-      if (a === "\\" || a === "/") { s.cwd = []; ok(); break; }
-      const it = hallar(d, a); if (it && it.d) { s.cwd.push(it); ok(); } else malo("El sistema no puede encontrar la ruta especificada."); break; }
-    case "md": case "mkdir":
-      if (!args[0]) { malo("Falta el nombre de la carpeta. Ejemplo: md Practicas"); break; }
-      if (hallar(d, args[0])) { malo("Ya existe una carpeta o archivo con ese nombre."); break; }
-      d.h.push({ n: args[0], d: true, h: [] }); ok(); break;
-    case "rd": case "rmdir": {
-      const it = hallar(d, args[0] || ""); if (!it || !it.d) { malo("No se encontró esa carpeta."); break; }
-      if (it.h.length) { malo("La carpeta no está vacía."); break; }
-      d.h.splice(d.h.indexOf(it), 1); ok(); break; }
-    case "echo": {
-      const mm = resto.match(/^(.*?)\s*(>>?)\s*(\S+)$/);
-      if (!mm) { ok(resto); break; }
-      const [, txt, op, nom] = mm; let it = hallar(d, nom);
-      if (it && it.d) { malo("Es una carpeta, no un archivo."); break; }
-      if (!it) { it = { n: nom, t: "" }; d.h.push(it); }
-      it.t = op === ">>" && it.t ? it.t + "\n" + txt : txt; ok(); break; }
-    case "type": case "cat": {
-      const it = hallar(d, args[0] || ""); if (!it || it.d) { malo("No se encuentra el archivo."); break; }
-      ok(/\.jpg$/i.test(it.n) ? "ÿØÿà▒JFIF▒▒▒ (es una imagen: en pantalla negra solo se ven símbolos raros)" : (it.t || "(archivo vacío)")); break; }
-    case "ren": case "rename": {
-      const it = hallar(d, args[0] || ""); if (!it) { malo("No se encuentra el archivo."); break; }
-      if (!args[1]) { malo("Falta el nombre nuevo. Ejemplo: ren informe.txt final.txt"); break; }
-      if (hallar(d, args[1])) { malo("Ya existe un archivo con ese nombre."); break; }
-      it.n = args[1]; ok(); break; }
-    case "copy": case "move": {
-      const it = hallar(d, args[0] || ""); if (!it) { malo("No se encuentra el archivo."); break; }
-      if (!args[1]) { malo(`Falta el destino. Ejemplo: ${cmd} ${it.n} Enfermeria`); break; }
-      let dest = args[1] === ".." ? (s.cwd.length > 1 ? s.cwd[s.cwd.length - 2] : s.fs) : hallar(d, args[1]);
-      if (args[1] === ".." && !s.cwd.length) { malo("Ya estás en la carpeta principal."); break; }
-      if (dest && dest.d) {
-        if (hallar(dest, it.n)) { malo("Ya existe un archivo con ese nombre en el destino."); break; }
-        if (cmd === "move") d.h.splice(d.h.indexOf(it), 1);
-        dest.h.push(cmd === "move" ? it : copiaP(it)); ok(`        1 archivo(s) ${cmd === "move" ? "movido(s)" : "copiado(s)"}.`);
-      } else if (!dest && cmd === "copy") { const c = copiaP(it); c.n = args[1]; d.h.push(c); ok("        1 archivo(s) copiado(s)."); }
-      else malo("No se encontró la carpeta de destino.");
-      break; }
-    case "del": case "erase": {
-      const it = hallar(d, args[0] || ""); if (!it) { malo("No se encuentra el archivo."); break; }
-      if (it.d) { malo("Para borrar carpetas se usa RD (y deben estar vacías)."); break; }
-      d.h.splice(d.h.indexOf(it), 1); ok(); cOut("⚠ Borrado para siempre: aquí no existe la Papelera.", "hint"); break; }
-    case "cls": case "clear": $("#term-s").innerHTML = ""; break;
-    case "ver": ok("MS-DOS (simulado) · Herramientas Informáticas"); break;
-    default: malo("Comando o nombre de archivo incorrecto. Escribe AYUDA.");
-  }
-  $("#term-p").textContent = cPrompt();
-}
-$("#term-i").addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter" && !labOcupado) { cuentaC += e.target.value.length + 1; pintarCuentas(); cRun(e.target.value); e.target.value = ""; } });
-$("#term").onclick = () => !labOcupado && $("#term-i").focus();
-
-/* --- demostraciones: la misma tarea en las dos computadoras --- */
-let labOcupado = false, labTurno = 0;
-const labVivo = t => t === labTurno && D[i].contains($("#lab2"));
-async function esperaL(t, ms) { await pausa(ms); if (!labVivo(t)) throw "fin"; }
-async function gCur(t, el, dx = .5, dy = .5) {
-  const cur = $("#g-cur"), base = $("#g-cuerpo").getBoundingClientRect(); cur.classList.add("on");
-  let x, y;
-  if (el) { const r = el.getBoundingClientRect(); x = (r.left - base.left + r.width * dx) / ESC; y = (r.top - base.top + r.height * dy) / ESC; }
-  else { x = $("#g-cuerpo").clientWidth * .78; y = $("#g-cuerpo").clientHeight * .82; }
-  cur.style.left = x + "px"; cur.style.top = y + "px";
-  await esperaL(t, 600); return [x, y];
-}
-async function gClic(t, der = false, doble = false) {
-  const cur = $("#g-cur"); cuentaG.c += doble ? 2 : 1; pintarCuentas();
-  cur.classList.add("clic"); if (der) cur.classList.add("der"); tono(der ? 500 : 700, .03);
-  await esperaL(t, 140); cur.classList.remove("clic");
-  if (doble) { cur.classList.add("clic"); tono(700, .03); await esperaL(t, 120); cur.classList.remove("clic"); }
-  await esperaL(t, 200); cur.classList.remove("der");
-}
-async function gMenu(t, el, op) {
-  const [x, y] = await gCur(t, el);
-  if (el) { LB.g.sel = el.dataset.n; gPintar(); }
-  await gClic(t, true);
-  const c = ctxMostrar(x + 6, y + 6, !!el);
-  await esperaL(t, 300);
-  const b = $(`[data-op="${op}"]`, c); await gCur(t, b, .3, .5); b.classList.add("foco"); await gClic(t); ctxCerrar();
-}
-async function gTeclear(t, inp, txt) {
-  inp.value = ""; for (const ch of txt) { inp.value += ch; cuentaG.t++; pintarCuentas(); tono(900, .015); await esperaL(t, 85); }
-  cuentaG.t++; pintarCuentas(); await esperaL(t, 200);
-  inp.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-  await esperaL(t, 250);
-}
-async function cTeclear(t, cmd) {
-  const inp = $("#term-i"); inp.value = "";
-  for (const ch of cmd) { inp.value += ch; cuentaC++; pintarCuentas(); tono(1000, .012); await esperaL(t, 75); }
-  cuentaC++; pintarCuentas(); await esperaL(t, 250); cRun(cmd); inp.value = ""; await esperaL(t, 500);
-}
-async function gCasa(t) { while (LB.g.cwd.length) { await gCur(t, $("#g-atras")); await gClic(t); GOP.atras(); await esperaL(t, 200); } }
-async function cCasa(t) { if (LB.c.cwd.length) await cTeclear(t, "cd \\"); }
-function asegurar(s, n, crear) { const d = s.fs; if (!hallar(d, n)) d.h.push(crear()); }
-function quitar(s, n) { const d = s.fs, it = hallar(d, n); if (it) d.h.splice(d.h.indexOf(it), 1); }
-const ORIG = n => copiaP(FS0().h.find(x => x.n === n));
-const DEMOS = {
-  carpeta: { b: "📁 Crear carpeta", g: "clic derecho → «Nueva carpeta» → escribir el nombre → Enter", c: "<b>MD</b> (de <i>make directory</i>: crear directorio) + el nombre",
-    pre() { quitar(LB.g, "Practicas"); quitar(LB.c, "Practicas"); },
-    async gui(t) { await gCasa(t); await gMenu(t, null, "carpeta"); GOP.carpeta(); await esperaL(t, 200); await gTeclear(t, $("#g-area input"), "Practicas"); },
-    async cmd(t) { await cCasa(t); await cTeclear(t, "md Practicas"); await cTeclear(t, "dir"); } },
-  archivo: { b: "📝 Crear y escribir un archivo", g: "clic derecho → «Nuevo documento» → nombre → doble clic → escribir → Guardar", c: "<b>ECHO</b> texto <b>&gt;</b> archivo.txt (el signo &gt; manda el texto al archivo)",
-    pre() { quitar(LB.g, "turnos.txt"); quitar(LB.c, "turnos.txt"); },
-    async gui(t) {
-      await gCasa(t); await gMenu(t, null, "archivo"); GOP.archivo(); await esperaL(t, 200); await gTeclear(t, $("#g-area input"), "turnos.txt");
-      const el = gEl("turnos.txt"); await gCur(t, el); await gClic(t, false, true); GOP.abrir("turnos.txt"); await esperaL(t, 300);
-      const ta = $("#g-np-ta"); ta.value = ""; for (const ch of "Lunes: turno mañana") { ta.value += ch; cuentaG.t++; pintarCuentas(); await esperaL(t, 70); }
-      await gCur(t, $("#g-np-g")); await gClic(t); $("#g-np-g").click();
-    },
-    async cmd(t) { await cCasa(t); await cTeclear(t, "echo Lunes: turno manana > turnos.txt"); await cTeclear(t, "type turnos.txt"); } },
-  ren: { b: "✏️ Cambiar nombre", g: "clic derecho sobre el archivo → «Cambiar nombre» → escribir → Enter", c: "<b>REN</b> nombre-viejo nombre-nuevo",
-    pre() { for (const s of [LB.g, LB.c]) { quitar(s, "final.txt"); asegurar(s, "informe.txt", () => ORIG("informe.txt")); } },
-    async gui(t) { await gCasa(t); await gMenu(t, gEl("informe.txt"), "ren"); GOP.ren(); await esperaL(t, 100); await gTeclear(t, $("#g-area input"), "final.txt"); },
-    async cmd(t) { await cCasa(t); await cTeclear(t, "ren informe.txt final.txt"); await cTeclear(t, "dir"); } },
-  mover: { b: "📦 Mover a una carpeta", g: "arrastrar el archivo con el mouse y soltarlo sobre la carpeta", c: "<b>MOVE</b> archivo carpeta-destino",
-    pre() { for (const s of [LB.g, LB.c]) { asegurar(s, "Enfermeria", () => ORIG("Enfermeria")); const e = hallar(s.fs, "Enfermeria"); quitar({ fs: e }, "foto.jpg"); asegurar(s, "foto.jpg", () => ORIG("foto.jpg")); } },
-    async gui(t) {
-      await gCasa(t); const f = gEl("foto.jpg"), e = gEl("Enfermeria"); const [x0, y0] = await gCur(t, f);
-      const fan = $("#g-fan"); fan.textContent = "🖼️"; fan.style.left = (x0 - 16) + "px"; fan.style.top = (y0 - 16) + "px"; fan.hidden = false; cuentaG.c++; pintarCuentas();
-      await esperaL(t, 200); const [x1, y1] = await gCur(t, e); fan.style.left = (x1 - 16) + "px"; fan.style.top = (y1 - 16) + "px"; e.classList.add("drop"); await esperaL(t, 500);
-      fan.hidden = true; moverA(hallar(dAct(LB.g), "foto.jpg"), hallar(dAct(LB.g), "Enfermeria"));
-    },
-    async cmd(t) { await cCasa(t); await cTeclear(t, "move foto.jpg Enfermeria"); await cTeclear(t, "dir"); } },
-  copiar: { b: "📋 Copiar", g: "clic derecho → «Copiar» → abrir la carpeta → clic derecho → «Pegar»", c: "<b>COPY</b> archivo carpeta-destino",
-    pre() { for (const s of [LB.g, LB.c]) { asegurar(s, "Enfermeria", () => ORIG("Enfermeria")); asegurar(s, "informe.txt", () => ORIG("informe.txt")); quitar({ fs: hallar(s.fs, "Enfermeria") }, "informe.txt"); } },
-    async gui(t) { await gCasa(t); await gMenu(t, gEl("informe.txt"), "copiar"); GOP.copiar(); await gCur(t, gEl("Enfermeria")); await gClic(t, false, true); GOP.abrir("Enfermeria"); await esperaL(t, 300); await gMenu(t, null, "pegar"); GOP.pegar(); },
-    async cmd(t) { await cCasa(t); await cTeclear(t, "copy informe.txt Enfermeria"); await cTeclear(t, "dir Enfermeria".split(" ")[0]); } },
-  del: { b: "🗑️ Eliminar", g: "seleccionar → «Eliminar» (va a la Papelera y se puede recuperar)", c: "<b>DEL</b> archivo (¡se borra para siempre, sin Papelera!)",
-    pre() { for (const s of [LB.g, LB.c]) asegurar(s, "foto.jpg", () => ORIG("foto.jpg")); },
-    async gui(t) { await gCasa(t); const f = gEl("foto.jpg"); await gCur(t, f); await gClic(t); LB.g.sel = "foto.jpg"; gPintar(); await gCur(t, $('#g-herr [data-op="del"]')); await gClic(t); GOP.del(); await esperaL(t, 300); await gCur(t, $("#g-pap")); },
-    async cmd(t) { await cCasa(t); await cTeclear(t, "del foto.jpg"); await cTeclear(t, "dir"); } },
-  ver: { b: "👀 Ver qué dice un archivo", g: "doble clic sobre el archivo", c: "<b>TYPE</b> archivo",
-    pre() { for (const s of [LB.g, LB.c]) asegurar(s, "informe.txt", () => ORIG("informe.txt")); },
-    async gui(t) { await gCasa(t); await gCur(t, gEl("informe.txt")); await gClic(t, false, true); GOP.abrir("informe.txt"); await esperaL(t, 1500); await gCur(t, $("#g-np-x")); await gClic(t); $("#g-np").hidden = true; },
-    async cmd(t) { await cCasa(t); await cTeclear(t, "type informe.txt"); } },
-  entrar: { b: "📂 Entrar a una carpeta", g: "doble clic sobre la carpeta (← para volver)", c: "<b>CD</b> carpeta y luego <b>DIR</b> para ver qué hay (CD .. para volver)",
-    pre() { for (const s of [LB.g, LB.c]) asegurar(s, "Enfermeria", () => ORIG("Enfermeria")); },
-    async gui(t) { await gCasa(t); await gCur(t, gEl("Enfermeria")); await gClic(t, false, true); GOP.abrir("Enfermeria"); },
-    async cmd(t) { await cCasa(t); await cTeclear(t, "cd Enfermeria"); await cTeclear(t, "dir"); } },
-};
-DEMOS.copiar.cmd = async t => { await cCasa(t); await cTeclear(t, "copy informe.txt Enfermeria"); await cTeclear(t, "cd Enfermeria"); await cTeclear(t, "dir"); };
-$("#lab-t").innerHTML = Object.entries(DEMOS).map(([k, d]) => `<button data-k="${k}">${d.b}</button>`).join("");
-$("#lab-t").onclick = async e => {
-  const b = e.target.closest("button"); if (!b || labOcupado) return;
-  const k = b.dataset.k, dm = DEMOS[k], t = ++labTurno;
-  labOcupado = true; $$("#lab-t button").forEach(x => { x.disabled = true; x.classList.toggle("on", x === b); });
-  ctxCerrar(); $("#g-np").hidden = true; dm.pre(); gPintar(); $("#term-p").textContent = cPrompt();
-  cuentaG = { c: 0, t: 0 }; cuentaC = 0; pintarCuentas();
-  $("#lab-x").innerHTML = `<b>${dm.b}</b> · 🖱️ Ventanas: ${dm.g} · ⌨️ Comandos: ${dm.c}`;
-  try { await Promise.all([dm.gui(t), dm.cmd(t)]); } catch (_) {}
-  if (t === labTurno) {
-    $("#g-cur").classList.remove("on");
-    if (D[i].contains($("#lab2"))) $("#lab-x").innerHTML += `<br>✔ Resultado: <b>${cuentaG.c} clics y ${cuentaG.t} teclas</b> con ventanas vs. <b>${cuentaC} teclas</b> con comandos… ¡y había que memorizar cada comando!`;
-  }
-  labOcupado = false; $$("#lab-t button").forEach(x => x.disabled = false);
-};
-function labReset() {
-  labTurno++; labOcupado = false; LB.g = { fs: FS0(), cwd: [], sel: null, pap: [], clip: null }; LB.c = { fs: FS0(), cwd: [] };
-  $("#term-s").innerHTML = ""; cOut("Microsoft MS-DOS (simulado)\nEscribe AYUDA y pulsa Enter para ver los comandos.\n"); $("#term-p").textContent = cPrompt();
-  cuentaG = { c: 0, t: 0 }; cuentaC = 0; pintarCuentas(); ctxCerrar(); $("#g-np").hidden = true; $("#g-cur").classList.remove("on"); $("#g-fan").hidden = true;
-  $$("#lab-t button").forEach(x => { x.disabled = false; x.classList.remove("on"); });
-  $("#lab-x").innerHTML = "Elige una tarea arriba para verla hecha en las dos computadoras al mismo tiempo. Después, ¡hazlo tú!";
-  gPista("💡 Clic derecho (o mantén presionado) sobre un archivo o en el espacio vacío. Doble clic para abrir. También puedes arrastrar archivos a una carpeta.");
-  gPintar();
-}
-$("#lab-re").onclick = labReset;
-alSalir.push(d => { if (!d.contains($("#lab2")) && labOcupado) { labTurno++; labOcupado = false; $$("#lab-t button").forEach(x => x.disabled = false); $("#g-cur").classList.remove("on"); $("#g-fan").hidden = true; ctxCerrar(); } });
-const GUIA_LAB = `<button class="bt sec cerrar-g" data-cerrar>✕ Cerrar</button><h3>🧭 Guía paso a paso</h3>
-  <ol>
-    <li><b>Mira primero:</b> toca una tarea de arriba (por ejemplo «📁 Crear carpeta»). Las dos computadoras la harán a la vez: a la izquierda con el mouse, a la derecha escribiendo comandos. Abajo verás cuántos clics y teclas necesitó cada una.</li>
-    <li><b>Hazlo tú en la de ventanas:</b> haz clic derecho (en el celular, mantén presionado) sobre un archivo o en el espacio vacío. También puedes usar los botones de la barra, hacer doble clic para abrir y arrastrar un archivo hasta una carpeta para moverlo.</li>
-    <li><b>Ahora en la de 1981:</b> toca la pantalla negra, escribe un comando y pulsa <b>Enter</b>. Empieza con <code>dir</code> para ver qué hay. Si no recuerdas un comando, abre la <b>📖 Guía de comandos</b>.</li>
-    <li><b>Puente entre las dos:</b> cada vez que hagas algo con ventanas, abajo aparecerá el comando equivalente con un botón <b>⌨️ Probarlo allá</b> para escribirlo en la computadora antigua.</li>
-    <li><b>Para comparar:</b> borra un archivo en cada una. En la de ventanas va a la Papelera (botón 🗑️) y se puede recuperar. En la de comandos, <code>DEL</code> lo borra para siempre.</li>
-    <li>¿Se desordenó todo? Pulsa <b>↺ Reiniciar</b>.</li>
-  </ol>`;
-const CMDS = [
-  ["DIR", "Muestra lo que hay en la carpeta actual", "dir", "Abrir la carpeta y mirar"],
-  ["CD", "Entra a una carpeta", "cd Enfermeria", "Doble clic en la carpeta"],
-  ["CD ..", "Vuelve a la carpeta anterior", "cd ..", "Botón ← Atrás"],
-  ["MD", "Crea una carpeta nueva (make directory)", "md Practicas", "Clic derecho → Nueva carpeta"],
-  ["RD", "Borra una carpeta (debe estar vacía)", "rd Practicas", "Seleccionar → Eliminar"],
-  ["ECHO … >", "Crea un archivo y escribe un texto en él", "echo Hola > saludo.txt", "Nuevo documento → escribir → Guardar"],
-  ["ECHO … >>", "Agrega otra línea al final de un archivo", "echo Adios >> saludo.txt", "Abrir → escribir → Guardar"],
-  ["TYPE", "Muestra el contenido de un archivo", "type informe.txt", "Doble clic en el archivo"],
-  ["REN", "Cambia el nombre de un archivo o carpeta", "ren informe.txt final.txt", "Clic derecho → Cambiar nombre"],
-  ["COPY", "Copia un archivo a otra carpeta", "copy informe.txt Enfermeria", "Copiar → Pegar"],
-  ["MOVE", "Mueve un archivo a otra carpeta", "move foto.jpg Enfermeria", "Arrastrar y soltar, o Cortar → Pegar"],
-  ["DEL", "Borra un archivo para siempre", "del foto.jpg", "Eliminar (va a la Papelera)"],
-  ["CLS", "Limpia la pantalla", "cls", "—"],
-  ["AYUDA", "Muestra la lista de comandos", "ayuda", "—"],
-];
-const GUIA_CMD = `<button class="bt sec cerrar-g" data-cerrar>✕ Cerrar</button><h3>📖 Guía de comandos (estilo MS-DOS)</h3>
-  <p class="peq">Se escriben en la pantalla negra y se ejecutan con <b>Enter</b>. Da igual si usas mayúsculas o minúsculas. Deja un <b>espacio</b> entre el comando y los nombres. En esta práctica, escribe los nombres <b>sin espacios ni tildes</b>, como en 1981 (en MS-DOS los nombres tenían como máximo 8 letras más la extensión: <code>INFORME.TXT</code>).</p>
-  <table><tr><th>Comando</th><th>Para qué sirve</th><th>Ejemplo</th><th>Con ventanas sería…</th><th></th></tr>
-  ${CMDS.map(c => `<tr><td><code>${c[0]}</code></td><td>${c[1]}</td><td><code>${escH(c[2])}</code></td><td>${c[3]}</td><td><button class="bt sec" data-probar="${escH(c[2])}" style="padding:2px 8px;font-size:.74rem">Probar</button></td></tr>`).join("")}</table>`;
-function labGuia(html) { const g = $("#lab-guia"); g.innerHTML = html; g.hidden = false; g.scrollTop = 0; }
-$("#lab-guia-b").onclick = () => labGuia(GUIA_LAB);
-$("#lab-cmd-b").onclick = () => labGuia(GUIA_CMD);
-$("#lab-guia").onclick = e => {
-  if (e.target.closest("[data-cerrar]")) { $("#lab-guia").hidden = true; return; }
-  const p = e.target.closest("[data-probar]"); if (p) { $("#lab-guia").hidden = true; $("#term-i").value = p.dataset.probar; $("#term-i").focus(); $("#c-pista").innerHTML = "💡 Pulsa <b>Enter</b> para ejecutar el comando."; }
-};
-alSalir.push(d => { if (!d.contains($("#lab2"))) $("#lab-guia").hidden = true; });
-labReset();
+$("#tf-b").onclick = e => { const c = e.target.closest(".chip"); if (c) tfVer(+c.dataset.k); };
+tfVer(0);
 
 /* ---------- funciones ---------- */
 const FN = [
@@ -2095,9 +1370,9 @@ $("#so-gal").innerHTML = SO.map(s => `<button class="carta so-tj" data-revela>${
 const QZ = [
   ["¿Qué es lo primero que se carga al encender la computadora (después de la revisión inicial)?", ["WhatsApp", "El sistema operativo", "El antivirus", "Google Chrome"], 1, "El SO se carga primero; sin él no se abre ningún otro programa."],
   ["¿Cuál de estos NO es un sistema operativo?", ["Android", "Linux", "Microsoft Word", "iOS"], 2, "Word es software de aplicación: funciona encima del SO."],
-  ["En 1981, con MS-DOS, ¿cómo se le daban órdenes a la computadora?", ["Tocando la pantalla", "Escribiendo comandos", "Hablándole", "Con ventanas e íconos"], 1, "Había que escribir y memorizar comandos como DIR, CD o MD."],
-  ["En la línea de comandos, ¿qué comando crea una carpeta?", ["DEL", "TYPE", "MD", "CLS"], 2, "MD viene de make directory: crear directorio (carpeta)."],
-  ["Si borras un archivo con DEL en la línea de comandos…", ["Va a la Papelera", "Se borra para siempre", "Se copia", "Se imprime"], 1, "En MS-DOS no existía la Papelera: DEL borra para siempre."],
+  ["Abres Google Docs en Chrome, sin instalar nada. ¿Qué tipo de software es?", ["Sistema operativo", "Utilitario", "Web", "Controlador"], 2, "Es software web: vive en internet y se abre en el navegador."],
+  ["¿Cuál de estos es un utilitario?", ["Antivirus", "WhatsApp", "Windows", "YouTube"], 0, "Los utilitarios cuidan y mantienen el equipo, como el antivirus."],
+  ["¿Qué necesita sí o sí el software web para funcionar?", ["Un USB", "Internet y un navegador", "Una impresora", "Instalarlo antes"], 1, "No se instala, pero sin internet no abre."],
   ["Tu celular cerró solo una app que tenías abierta. ¿Por qué?", ["Se malogró", "Para liberar memoria RAM", "Por un virus", "Para ahorrar datos"], 1, "Cuando la RAM no alcanza, el SO cierra la app que usaste hace más tiempo."],
   ["El sistema operativo, en realidad, es…", ["Magia dentro del procesador", "Un conjunto de miles de archivos que trabajan en cadena", "Un cable especial", "Una pieza de la placa madre"], 1, "Archivo de arranque, núcleo, servicios, escritorio… cada uno llama al siguiente."],
   ["El archivo «informe.pdf» tiene la extensión…", ["informe", ".pdf", "Documentos", "C:"], 1, "La extensión va después del punto y le dice al SO con qué programa abrirlo."],
@@ -2137,58 +1412,11 @@ pintarQuiz();
 
 /* ---------- créditos ---------- */
 const CRED = [
-  ["ENIAC", "Ejército de EE. UU.", "Dominio público", "Classic_shot_of_the_ENIAC.jpg"],
-  ["Tarjetas perforadas", "Arnold Reinhold", "CC BY-SA 2.5", "PunchCardDecks.agr.jpg"],
   ["Monitor de signos vitales", "Wikimedia Commons", "ver licencia en la fuente", "Monitor_(medical).jpg"],
   ["Laptop", "André Karwath (Aka)", "CC BY-SA 4.0", "IBM_Thinkpad_R51.jpg"],
   ["Servidores", "Wilweterings", "Dominio público", "Datacenter.jpg"],
 ];
 $("#creditos").innerHTML = CRED.map(([f, a, l, u]) => `<div><a href="https://commons.wikimedia.org/wiki/File:${u}" target="_blank" rel="noopener">${f}</a> · ${a} · ${l}</div>`).join("") + '<div><a href="https://simpleicons.org" target="_blank" rel="noopener">Logotipos</a> · Simple Icons · CC0</div>';
-
-/* ---------- tarea: la hoja se llena sola ---------- */
-const T2 = { mal: "Android", so: "Tizen", ap: "Televisor Samsung" };
-let t2Tok = 0;
-const t2Espera = (ms, tok) => new Promise((ok, no) => setTimeout(() => tok === t2Tok ? ok() : no("parado"), ms));
-async function t2Teclea(el, txt, tok) {
-  el.classList.add("t2-cursor");
-  try { for (const c of txt) { el.textContent += c; await t2Espera(60, tok); } } finally { el.classList.remove("t2-cursor"); }
-}
-const t2Paso = n => $$("#t2-pasos li").forEach(li => { const p = +li.dataset.p; li.classList.toggle("t2-act", p === n); li.classList.toggle("t2-ok", p < n); });
-const t2Filas = () => $$("#d-tarea2 tbody tr:not(#t2-fila)");
-function t2Limpiar() {
-  $("#t2-so").textContent = ""; $("#t2-so").classList.remove("t2-tacha"); $("#t2-ap").textContent = "";
-  $("#t2-dib").classList.remove("t2-ver", "t2-ya");
-  t2Filas().forEach(r => r.classList.remove("t2-brilla"));
-  t2Paso(0);
-}
-async function t2Correr() {
-  const tok = ++t2Tok; t2Limpiar();
-  const so = $("#t2-so");
-  try {
-    await t2Espera(600, tok); t2Paso(1); await t2Teclea(so, T2.mal, tok);
-    await t2Espera(400, tok); so.classList.add("t2-tacha"); tono(220, .25, 0, "square");
-    await t2Espera(1600, tok); so.classList.remove("t2-tacha"); so.textContent = "";
-    await t2Espera(300, tok); t2Paso(2); await t2Teclea(so, T2.so, tok);
-    await t2Espera(800, tok); t2Paso(3); await t2Teclea($("#t2-ap"), T2.ap, tok);
-    await t2Espera(800, tok); t2Paso(4); $("#t2-dib").classList.add("t2-ver");
-    await t2Espera(2600, tok); t2Paso(5);
-    for (const r of t2Filas()) { r.classList.add("t2-brilla"); await t2Espera(220, tok); }
-    await t2Espera(1200, tok); t2Paso(6);
-  } catch (_) {}
-}
-function t2Fin() {
-  ++t2Tok; t2Limpiar();
-  $("#t2-so").textContent = T2.so; $("#t2-ap").textContent = T2.ap;
-  $("#t2-dib").classList.add("t2-ver", "t2-ya");
-  t2Filas().forEach(r => r.classList.add("t2-brilla"));
-  t2Paso(6);
-}
-$("#t2-play").onclick = t2Correr;
-$("#t2-fin").onclick = t2Fin;
-alSalir.push(d => {
-  if (d.id !== "d-tarea2") { t2Tok++; return; }
-  matchMedia("(prefers-reduced-motion: reduce)").matches ? t2Fin() : t2Correr();
-});
 
 ir(i);
 </script>
