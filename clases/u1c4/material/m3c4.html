@@ -4,1092 +4,1175 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- FICHA DEL MATERIAL: esto es lo que ve el alumno en la carpeta de la clase -->
-<meta name="material-titulo" content="Simulador AulaOS">
+<meta name="material-titulo" content="De la terminal a la nube">
 <meta name="material-tipo" content="interactivo">
-<meta name="material-descripcion" content="Una computadora de práctica: enciéndela, abre programas, guarda archivos y mira el administrador de tareas. Incluye la historia guiada «Necesito Word»: qué pasa si pirateas un programa y cuál es la solución gratis y legal.">
-<title>Simulador AulaOS</title>
+<meta name="material-descripcion" content="Laboratorio: crea la misma ruta de carpetas y archivos en tres épocas: escribiendo órdenes en una terminal (1980), con las ventanas y el mouse (2000) y en la nube, desde el navegador (hoy). Al final compara el tiempo, las teclas y los clics.">
+<title>De la terminal a la nube</title>
 <script src="../../../conexion/aula.js" data-proteger data-sin-barra></script>
+<script src="../../../conexion/zoom.js" defer></script>
 <link rel="icon" type="image/png" href="../../../conexion/img/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
 <style>
-  :root { --ink: #10231c; --paper: #f6f4ee; --moss: #35513f; --amber: #b3752c; --line: #d8d3c4; --mut: #7c7763; --soft: #ece8dc; --ok: #2f7d4a; --bad: #b3362c; --azul: #2f63e0; }
+  :root { --vw: 1vw; }
+  body.escalar { --vw: 11.4px; }
+  :root { --ink: #10231c; --paper: #f6f4ee; --moss: #35513f; --amber: #b3752c; --line: #d8d3c4; --mut: #7c7763;
+          --in: #2f6f4f; --out: #b0522a; --es: #6b4a8f; --soft: #ece8dc; --ok: #2f7d4a; --bad: #b3362c; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: "IBM Plex Sans", system-ui, sans-serif; color: var(--ink); -webkit-tap-highlight-color: transparent; }
-  button { font: inherit; color: inherit; }
-  .pantalla { position: fixed; inset: 0; }
+  html, body { margin: 0; height: 100%; background: var(--ink); font-family: "IBM Plex Sans", system-ui, sans-serif; color: var(--ink); }
+  .escena { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 16px 16px 72px; }
+  .diapo { display: none; width: min(1140px, 100%); aspect-ratio: 16 / 9; max-height: calc(100vh - 100px); background: var(--paper);
+           border-radius: 18px; padding: clamp(18px, calc(var(--vw) * 3.6), 46px); overflow: auto; box-shadow: 0 30px 80px rgba(0,0,0,.35); position: relative; }
+  .diapo.on { display: flex; flex-direction: column; justify-content: center; animation: entra .35s ease both; }
+  @keyframes entra { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+  /* pantallas grandes: la diapositiva se diseña a 1140×641 y se escala entera para llenar la pantalla */
+  body.escalar .escena { display: block; padding: 0; }
+  body.escalar .diapo { position: absolute; left: 50%; top: calc((100% - 64px) / 2); width: 1140px; height: 641px; max-height: none; aspect-ratio: auto; transform: translate(-50%, -50%) scale(var(--s, 1)); }
+  .vel { position: absolute; top: 12px; right: 16px; display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: 3px 12px; font: 600 .78rem "IBM Plex Mono", monospace; color: var(--mut); z-index: 6; }
+  .vel input { width: 90px; accent-color: var(--amber); cursor: pointer; }
+  .vel b { color: var(--ink); min-width: 3.2em; text-align: right; }
+  .diapo h1 { font-size: clamp(1.8rem, calc(var(--vw) * 5), 3.4rem); line-height: 1.05; letter-spacing: -.02em; margin: 0 0 14px; }
+  .diapo h2 { font-size: clamp(1.3rem, calc(var(--vw) * 3), 2.05rem); line-height: 1.15; margin: 0 0 12px; letter-spacing: -.01em; }
+  .diapo h3 { font-size: clamp(.98rem, calc(var(--vw) * 1.8), 1.15rem); margin: 0 0 4px; }
+  .diapo p, .diapo li { font-size: clamp(.95rem, calc(var(--vw) * 1.8), 1.2rem); line-height: 1.5; margin: 0 0 10px; }
+  .diapo ul { margin: 0; padding-left: 1.2em; } .diapo li + li { margin-top: 6px; } .diapo li { margin-bottom: 0; }
+  .peq { font-size: clamp(.8rem, calc(var(--vw) * 1.45), .95rem) !important; color: var(--mut); }
+  .eti { font-family: "IBM Plex Mono", monospace; font-size: .82rem !important; letter-spacing: .08em; text-transform: uppercase; color: var(--moss); margin: 0 0 8px !important; }
+  .portada { background: var(--moss); color: #fff; } .portada .eti { color: #cfe3d3; }
+  .seccion { background: var(--ink); color: var(--paper); } .seccion .eti { color: #e0b177; }
+  .seccion .num { font-family: "IBM Plex Mono", monospace; font-size: clamp(3rem, calc(var(--vw) * 9), 6rem); color: var(--amber); line-height: 1; margin: 0 0 6px; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
+  .dos.ancho { grid-template-columns: 1.25fr 1fr; } .dos.angosto { grid-template-columns: 1fr 1.35fr; }
+  .nota { background: #fbf1e2; border-left: 5px solid var(--amber); padding: 10px 14px; border-radius: 8px; }
+  .def { font-size: clamp(1.1rem, calc(var(--vw) * 2.4), 1.55rem) !important; line-height: 1.4 !important; border-left: 6px solid var(--moss); padding-left: 16px; }
+  b.k { color: var(--moss); }
+  code { font-family: "IBM Plex Mono", monospace; font-size: .9em; background: var(--soft); padding: 1px 6px; border-radius: 5px; }
+  .portada .foto-portada { position: absolute; right: 4%; bottom: 8%; width: 34%; border-radius: 14px; transform: rotate(3deg); box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+  .portada .txt { max-width: 58%; }
 
-  /* apagado */
-  #apagado { background: #050807; display: grid; place-items: center; text-align: center; color: #9fb3a8; }
-  #apagado .boton { width: 120px; height: 120px; border-radius: 50%; border: 4px solid #2b3a33; background: radial-gradient(#16211c, #0b110e); color: #4ade80; font-size: 3rem; cursor: pointer; box-shadow: 0 0 0 10px #0d1512, 0 0 40px rgba(74,222,128,.15); transition: .2s; }
-  #apagado .boton:hover { box-shadow: 0 0 0 10px #0d1512, 0 0 60px rgba(74,222,128,.35); transform: scale(1.04); }
-  #apagado h1 { color: #e7efe9; font-size: 1.6rem; margin: 26px 0 6px; }
-  #apagado p { margin: 0; font-size: .95rem; max-width: 420px; line-height: 1.5; }
+  /* bloques para la clase */
+  .lee { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px 6px; position: relative; }
+  .lee::before { content: "📖 Un alumno lee en voz alta"; display: block; font: 600 .72rem "IBM Plex Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--amber); margin-bottom: 6px; }
+  .pregunta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--soft); border-radius: 12px; padding: 10px 14px; margin-top: 12px; }
+  .pregunta > span { font-weight: 600; font-size: clamp(.92rem, calc(var(--vw) * 1.7), 1.08rem); }
+  .pregunta > span::before { content: "🤔 "; }
+  .pregunta .resp { display: none; flex-basis: 100%; color: var(--moss); font-weight: 600; }
+  .pregunta.ver .resp { display: block; }
+  .pregunta.ver .bt { display: none; }
 
-  /* arranque */
-  #bios { background: #000; color: #cfd8d3; font: 500 clamp(.8rem, 1.6vw, 1rem)/1.7 "IBM Plex Mono", monospace; padding: 4vh 5vw; }
-  #bios .ok { color: #4ade80; } #bios .am { color: #f0c27b; } #bios .er { color: #fca5a5; }
-  #carga { background: #0d1b2a; color: #fff; display: grid; place-items: center; text-align: center; }
-  .logo-os { font: 700 clamp(2.4rem, 7vw, 4rem) "IBM Plex Sans", sans-serif; letter-spacing: -.02em; }
-  .logo-os span { color: #4ade80; }
-  .barra-c { width: min(320px, 70vw); height: 6px; background: rgba(255,255,255,.15); border-radius: 99px; overflow: hidden; margin: 22px auto 10px; }
-  .barra-c i { display: block; height: 100%; width: 0; background: #4ade80; transition: width .2s; }
-  #carga small { opacity: .7; font-size: .9rem; }
+  .bt { font: 600 clamp(.82rem, calc(var(--vw) * 1.5), .98rem) "IBM Plex Sans", sans-serif; background: var(--moss); color: #fff; border: 0; border-radius: 99px; padding: 8px 16px; cursor: pointer; transition: transform .1s, filter .2s; }
+  .bt:hover { filter: brightness(1.15); } .bt:active { transform: scale(.96); }
+  .bt.sec { background: #fff; color: var(--moss); border: 2px solid var(--moss); }
+  .bt.amb { background: var(--amber); }
+  .bt:disabled { opacity: .4; cursor: default; }
+  .bt.on { background: var(--amber); }
+  .fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-  /* inicio de sesión */
-  #login { background: linear-gradient(160deg, #1e5a46, #10231c 60%, #2f3a6e); color: #fff; display: grid; place-items: center; text-align: center; }
-  #login .reloj { font: 700 clamp(3.5rem, 12vw, 6rem) "IBM Plex Sans", sans-serif; line-height: 1; }
-  #login .fecha { opacity: .8; margin-bottom: 36px; text-transform: capitalize; }
-  #login .avatar { width: 96px; height: 96px; border-radius: 50%; background: #f0c27b; color: var(--ink); display: grid; place-items: center; font-size: 3rem; margin: 0 auto 10px; box-shadow: 0 0 0 5px rgba(255,255,255,.2); }
-  #login form { display: flex; gap: 6px; justify-content: center; margin-top: 14px; }
-  #login input { font: 600 1.1rem "IBM Plex Sans", sans-serif; padding: 10px 14px; border-radius: 10px; border: 0; width: 200px; text-align: center; }
-  #login form button { border: 0; border-radius: 10px; padding: 0 16px; background: #4ade80; color: var(--ink); font-weight: 700; cursor: pointer; }
-  #login .pista { font-size: .85rem; opacity: .75; margin-top: 10px; }
-  #login .mal { color: #fca5a5; font-weight: 700; min-height: 1.4em; margin-top: 8px; }
-  .tiembla { animation: tiembla .4s; }
-  @keyframes tiembla { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+  /* tarjetas */
+  .rej { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  .rej.c3 { grid-template-columns: repeat(3, 1fr); } .rej.c4 { grid-template-columns: repeat(4, 1fr); } .rej.c5 { grid-template-columns: repeat(5, 1fr); } .rej.c6 { grid-template-columns: repeat(6, 1fr); }
+  .tj { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .tj p { font-size: clamp(.82rem, calc(var(--vw) * 1.45), .97rem) !important; margin: 0 !important; line-height: 1.4 !important; color: #3d4a43; }
+  .tj img { width: 100%; height: 92px; object-fit: contain; display: block; margin-bottom: 6px; mix-blend-mode: multiply; }
 
-  /* escritorio */
-  #escritorio { background: var(--fondo, linear-gradient(135deg, #1e5a46 0%, #2f63e0 100%)); overflow: hidden; }
-  .iconos { position: absolute; left: 12px; top: 12px; bottom: 60px; display: grid; grid-auto-flow: column; grid-template-rows: repeat(auto-fill, 96px); gap: 6px; align-content: start; }
-  .icono { width: 88px; height: 92px; border: 2px solid transparent; background: none; border-radius: 10px; color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: .8rem; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,.6); text-align: center; line-height: 1.15; }
-  .icono span { font-size: 2.3rem; text-shadow: none; }
-  .icono:hover, .icono:focus-visible { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.25); outline: none; }
-  .tareas { position: absolute; left: 0; right: 0; bottom: 0; height: 52px; background: rgba(10,18,15,.82); backdrop-filter: blur(10px); display: flex; align-items: center; gap: 6px; padding: 0 8px; color: #fff; z-index: 5000; }
-  .tareas .inicio { height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: rgba(255,255,255,.1); cursor: pointer; font-weight: 700; display: flex; align-items: center; gap: 8px; color: #fff; }
-  .tareas .inicio:hover, .tareas .inicio.on { background: rgba(255,255,255,.22); }
-  .tareas .inicio b { color: #4ade80; }
-  .abiertas { display: flex; gap: 4px; flex: 1; overflow-x: auto; scrollbar-width: none; }
-  .abiertas button { height: 40px; min-width: 44px; padding: 0 10px; border-radius: 10px; border: 0; background: rgba(255,255,255,.06); cursor: pointer; color: #fff; display: flex; align-items: center; gap: 6px; font-size: .82rem; white-space: nowrap; border-bottom: 3px solid transparent; }
-  .abiertas button.act { background: rgba(255,255,255,.18); border-bottom-color: #4ade80; }
-  .abiertas button span { font-size: 1.2rem; }
-  .bandeja { display: flex; align-items: center; gap: 10px; font-size: .85rem; padding: 0 6px; white-space: nowrap; }
-  .bandeja .hora { text-align: right; line-height: 1.15; font-size: .78rem; }
+  /* cartas que se voltean al tocarlas */
+  .carta { font: inherit; text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; position: relative; transition: border-color .2s, background .2s; color: var(--ink); }
+  .carta:hover { border-color: var(--moss); }
+  .carta img { width: 100%; height: 86px; object-fit: contain; display: block; margin-bottom: 6px; mix-blend-mode: multiply; }
+  .carta .emo { font-size: 2.1rem; display: block; line-height: 1.1; margin-bottom: 4px; }
+  .carta h3 { margin: 0; }
+  .carta .atras { display: none; font-size: clamp(.8rem, calc(var(--vw) * 1.4), .93rem); line-height: 1.35; margin-top: 6px; }
+  .carta.ver .atras { display: block; }
+  .carta:not(.ver)::after { content: "toca"; position: absolute; top: 8px; right: 10px; font: 600 .65rem "IBM Plex Mono", monospace; color: var(--mut); text-transform: uppercase; letter-spacing: .06em; }
+  .carta.ver[data-ok="si"] { border-color: var(--ok); background: #eaf4ec; }
+  .carta.ver[data-ok="no"] { border-color: var(--bad); background: #f8e9e6; }
+  .carta.ver[data-ok="casi"] { border-color: var(--amber); background: #fbf1e2; }
+  .carta.ver[data-t="in"] { border-color: var(--in); } .carta.ver[data-t="out"] { border-color: var(--out); } .carta.ver[data-t="es"] { border-color: var(--es); }
+  .carta[data-t] { border-top-width: 5px; }
+  .carta[data-t="in"] { border-top-color: var(--in); } .carta[data-t="out"] { border-top-color: var(--out); } .carta[data-t="es"] { border-top-color: var(--es); }
+  .sello { font: 700 .72rem "IBM Plex Mono", monospace; letter-spacing: .06em; text-transform: uppercase; display: inline-block; padding: 2px 8px; border-radius: 99px; color: #fff; margin-bottom: 4px; }
+  .sello.si { background: var(--ok); } .sello.no { background: var(--bad); } .sello.casi { background: var(--amber); }
 
-  /* menú inicio */
-  .menu { position: absolute; left: 8px; bottom: 60px; width: min(340px, calc(100vw - 16px)); background: rgba(246,244,238,.97); border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,.4); padding: 14px; z-index: 6000; animation: sube .2s ease both; }
-  @keyframes sube { from { opacity: 0; transform: translateY(12px); } }
-  .menu .usu { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
-  .menu .usu .av { width: 40px; height: 40px; border-radius: 50%; background: #f0c27b; display: grid; place-items: center; font-size: 1.4rem; }
-  .menu .apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-  .menu .apps button { border: 0; background: none; border-radius: 10px; padding: 8px 4px; cursor: pointer; font-size: .76rem; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .menu .apps button span { font-size: 1.7rem; }
-  .menu .apps button:hover { background: var(--soft); }
-  .menu .energia { display: flex; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
-  .menu .energia button { flex: 1; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 4px; cursor: pointer; font-size: .8rem; font-weight: 600; }
-  .menu .energia button:hover { border-color: var(--moss); }
-
-  /* ventanas */
-  .ven { position: absolute; background: #fff; border-radius: 12px; box-shadow: 0 18px 50px rgba(0,0,0,.4); display: flex; flex-direction: column; overflow: hidden; min-width: 260px; min-height: 160px; animation: abre .18s ease both; }
-  @keyframes abre { from { opacity: 0; transform: scale(.94); } }
-  .ven.max { left: 0 !important; top: 0 !important; width: 100% !important; height: calc(100% - 52px) !important; border-radius: 0; }
-  .ven.min { display: none; }
-  .ven .barra { height: 38px; background: var(--soft); display: flex; align-items: center; gap: 8px; padding: 0 6px 0 12px; cursor: grab; user-select: none; touch-action: none; flex: none; }
-  .ven.foco .barra { background: #dfe8e2; }
-  .ven .barra b { font-size: .86rem; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ven .barra button { width: 32px; height: 28px; border: 0; border-radius: 7px; background: none; cursor: pointer; font-weight: 700; }
-  .ven .barra button:hover { background: rgba(0,0,0,.08); }
-  .ven .barra button.cerrar:hover { background: var(--bad); color: #fff; }
-  .ven .cuerpo { flex: 1; overflow: auto; position: relative; }
-  .ven.colgada .cuerpo::after { content: "⏳ (No responde)"; position: absolute; inset: 0; background: rgba(255,255,255,.65); display: grid; place-items: center; font-weight: 700; color: var(--mut); cursor: wait; }
-  .ven.colgada .barra b::after { content: " (No responde)"; color: var(--bad); }
-
-  /* apps */
-  .notas { display: flex; flex-direction: column; height: 100%; }
-  .notas .herr { display: flex; gap: 6px; padding: 6px; border-bottom: 1px solid var(--line); align-items: center; flex-wrap: wrap; }
-  .notas textarea { flex: 1; border: 0; resize: none; padding: 12px; font: 1rem/1.5 "IBM Plex Sans", sans-serif; outline: none; min-height: 120px; }
-  .bt { font: 600 .85rem "IBM Plex Sans", sans-serif; background: var(--moss); color: #fff; border: 0; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
-  .bt.sec { background: #fff; color: var(--moss); border: 1.5px solid var(--moss); }
-  .bt.peligro { background: var(--bad); }
-  .bt:disabled { opacity: .45; cursor: default; }
-  .estado-g { font-size: .78rem; color: var(--mut); margin-left: auto; }
-  .estado-g.sucio { color: var(--amber); font-weight: 700; }
-
-  .expl { display: grid; grid-template-columns: 150px 1fr; height: 100%; }
-  .expl .lado { background: #f8f7f2; border-right: 1px solid var(--line); padding: 8px; overflow: auto; }
-  .expl .lado button { display: flex; gap: 6px; width: 100%; text-align: left; border: 0; background: none; padding: 6px 8px; border-radius: 8px; cursor: pointer; font-size: .85rem; }
-  .expl .lado button:hover { background: var(--soft); } .expl .lado button.on { background: #e3ecf9; font-weight: 700; }
-  .expl .der { display: flex; flex-direction: column; min-width: 0; }
-  .expl .ruta { padding: 7px 10px; border-bottom: 1px solid var(--line); font: 600 .8rem "IBM Plex Mono", monospace; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-  .expl .ruta .acc { margin-left: auto; display: flex; gap: 4px; }
-  .expl .lista { padding: 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; align-content: start; overflow: auto; flex: 1; }
-  .arch { border: 2px solid transparent; background: none; border-radius: 10px; padding: 8px 4px; cursor: pointer; font-size: .76rem; display: flex; flex-direction: column; align-items: center; gap: 2px; word-break: break-word; text-align: center; }
-  .arch span { font-size: 2.2rem; }
-  .arch:hover { background: var(--soft); } .arch.sel { border-color: var(--azul); background: #e3ecf9; }
-  .arch.nuevo { animation: brilla 1s ease; }
-  @keyframes brilla { 0% { background: #f0c27b; } }
-  .vacio { color: var(--mut); font-size: .9rem; padding: 10px; grid-column: 1 / -1; }
-
-  .calc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px; height: 100%; align-content: stretch; background: #f8f7f2; }
-  .calc .vis { grid-column: 1 / -1; background: var(--ink); color: #fff; border-radius: 10px; padding: 10px 12px; text-align: right; font: 600 1.6rem "IBM Plex Mono", monospace; overflow: hidden; }
-  .calc button { border: 1px solid var(--line); background: #fff; border-radius: 10px; font-size: 1.1rem; font-weight: 600; cursor: pointer; min-height: 42px; }
-  .calc button:hover { border-color: var(--moss); } .calc .op { background: #e8efe9; } .calc .ig { background: var(--moss); color: #fff; }
-
-  .nav { display: flex; flex-direction: column; height: 100%; }
-  .nav .dir { display: flex; gap: 6px; padding: 6px; border-bottom: 1px solid var(--line); align-items: center; }
-  .nav .dir input { flex: 1; font: .85rem "IBM Plex Mono", monospace; padding: 6px 10px; border: 1px solid var(--line); border-radius: 99px; }
-  .nav .web { flex: 1; overflow: auto; padding: 18px; }
-  .nav .web h2 { margin: 0 0 6px; } .nav .web p { line-height: 1.5; margin: 0 0 10px; }
-  .nav .tarj { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 10px; }
-  .nav .tarj div { background: var(--soft); border-radius: 10px; padding: 10px; font-size: .85rem; }
-
-  .admin { display: flex; flex-direction: column; height: 100%; font-size: .85rem; }
-  .graficos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; background: #f8f7f2; border-bottom: 1px solid var(--line); }
-  .graf { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; }
-  .graf b { font-size: .78rem; display: flex; justify-content: space-between; }
-  .graf canvas { width: 100%; height: 60px; display: block; }
-  .admin table { width: 100%; border-collapse: collapse; }
-  .admin th, .admin td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--soft); white-space: nowrap; }
-  .admin th { font: 600 .7rem "IBM Plex Mono", monospace; color: var(--mut); text-transform: uppercase; position: sticky; top: 0; background: #fff; }
-  .admin tr.sel td { background: #e3ecf9; }
-  .admin tr { cursor: pointer; }
-  .admin tr.sis td:first-child::after { content: " · sistema"; color: var(--mut); font-size: .72rem; }
-  .admin tr.cuelga td { color: var(--bad); font-weight: 700; }
-  .admin .pie { display: flex; gap: 8px; padding: 8px; border-top: 1px solid var(--line); align-items: center; margin-top: auto; }
-  .admin .tabla { overflow: auto; flex: 1; }
-
-  .visor { display: grid; place-items: center; height: 100%; font-size: 7rem; background: #111; }
-  .visor small { display: block; font-size: .9rem; color: #ccc; text-align: center; }
-
-  .conf { padding: 14px; display: grid; gap: 12px; }
-  .conf h3 { margin: 0 0 6px; font-size: .95rem; }
-  .conf .ficha { background: var(--soft); border-radius: 10px; padding: 10px 12px; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: .86rem; }
-  .conf .ficha span { color: var(--mut); }
-  .fondos { display: flex; gap: 8px; flex-wrap: wrap; }
-  .fondos button { width: 64px; height: 42px; border-radius: 8px; border: 3px solid transparent; cursor: pointer; }
-  .fondos button.on { border-color: var(--amber); }
-
-  /* diálogos y avisos */
-  .velo { position: absolute; inset: 0; background: rgba(0,0,0,.35); display: grid; place-items: center; z-index: 8000; }
-  .dialogo { background: #fff; border-radius: 14px; padding: 18px; width: min(380px, 92vw); box-shadow: 0 20px 50px rgba(0,0,0,.4); animation: abre .18s ease both; }
-  .dialogo h3 { margin: 0 0 8px; } .dialogo p { margin: 0 0 12px; line-height: 1.45; font-size: .92rem; }
-  .dialogo input { width: 100%; font: 1rem "IBM Plex Sans", sans-serif; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 8px; margin-bottom: 12px; }
-  .dialogo .fila { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
-  .avisos { position: absolute; right: 10px; bottom: 62px; display: flex; flex-direction: column; gap: 8px; z-index: 7000; width: min(320px, calc(100vw - 20px)); }
-  .aviso { background: rgba(246,244,238,.97); border-radius: 12px; padding: 10px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.35); display: flex; gap: 10px; align-items: flex-start; font-size: .86rem; animation: entraD .25s ease both; }
-  .aviso span { font-size: 1.5rem; } .aviso b { display: block; }
-  @keyframes entraD { from { opacity: 0; transform: translateX(30px); } }
-
-  #apagando { background: #0d1b2a; color: #fff; display: grid; place-items: center; text-align: center; }
-  .giro { width: 40px; height: 40px; border: 4px solid rgba(255,255,255,.2); border-top-color: #fff; border-radius: 50%; animation: gira 1s linear infinite; margin: 0 auto 14px; }
-  @keyframes gira { to { transform: rotate(360deg); } }
-
-  /* guía paso a paso */
-  .guia-p { position: fixed; top: 10px; right: 10px; z-index: 9500; font-size: .85rem; }
-  .guia-p > button { border: 0; border-radius: 99px; padding: 8px 14px; background: var(--amber); color: #fff; font-weight: 700; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
-  .guia-p .caja { position: absolute; right: 0; top: 44px; width: min(320px, calc(100vw - 20px)); background: var(--paper); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.45); padding: 12px; max-height: calc(100vh - 80px); overflow: auto; }
-  .guia-p h4 { margin: 4px 0 6px; font: 600 .72rem "IBM Plex Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--moss); }
-  .guia-p .acc { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
-  .guia-p .acc button { border: 1.5px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 6px; cursor: pointer; font-weight: 600; font-size: .8rem; }
-  .guia-p .acc button:hover { border-color: var(--moss); }
-  .guia-p .acc button.rojo { border-color: var(--bad); color: var(--bad); }
-  .guia-p label { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; line-height: 1.35; cursor: pointer; }
-  .guia-p label input { margin-top: 3px; accent-color: var(--moss); }
-  .guia-p label:has(input:checked) { color: var(--mut); text-decoration: line-through; }
-  .volver { display: block; text-align: center; margin-top: 8px; color: var(--moss); font-weight: 600; }
-
-  /* historias guiadas */
-  .hist { position: fixed; top: 56px; right: 10px; width: min(360px, calc(100vw - 20px)); z-index: 9400; background: var(--paper); border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,.5); display: flex; flex-direction: column; max-height: calc(100vh - 130px); border: 3px solid var(--amber); animation: sube .25s ease both; }
-  .hist .h-cab { display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: var(--amber); color: #fff; border-radius: 12px 12px 0 0; }
-  .hist .h-cab b { flex: 1; font-size: .84rem; line-height: 1.25; }
-  .hist .h-cab small { font: 600 .7rem "IBM Plex Mono", monospace; opacity: .9; white-space: nowrap; }
-  .hist .h-cab button { border: 0; background: rgba(255,255,255,.25); color: #fff; border-radius: 6px; width: 26px; height: 24px; cursor: pointer; font-weight: 700; }
-  .hist .h-cuerpo { padding: 10px 12px; overflow: auto; font-size: .9rem; line-height: 1.45; }
-  .hist.mini .h-cuerpo, .hist.mini .h-pie { display: none; }
-  .h-prog { display: flex; gap: 3px; margin-bottom: 8px; }
-  .h-prog i { flex: 1; height: 5px; border-radius: 99px; background: var(--line); }
-  .h-prog i.ok { background: var(--ok); } .h-prog i.act { background: var(--amber); }
-  .h-txt code { font-family: "IBM Plex Mono", monospace; background: var(--soft); padding: 1px 5px; border-radius: 4px; font-size: .85em; }
-  .h-nota { margin-top: 8px; background: #eaf4ec; color: #1f5b35; border-radius: 10px; padding: 8px 10px; font-weight: 600; font-size: .85rem; }
-  .h-lista { margin: 6px 0 0; padding-left: 1.1em; } .h-lista li { margin-bottom: 4px; }
-  .h-tabla { width: 100%; border-collapse: collapse; font-size: .78rem; margin-top: 6px; }
-  .h-tabla th, .h-tabla td { border-bottom: 1px solid var(--line); padding: 4px 5px; text-align: left; }
-  .h-tabla th { font-size: .72rem; color: var(--moss); }
-  .hist .h-pie { display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--line); flex-wrap: wrap; }
-  .hist .h-pie .bt { flex: 1; padding: 8px 6px; }
-  .historias { display: grid; gap: 6px; margin-bottom: 12px; }
-  .historias button { border: 2px solid var(--amber); background: #fbf1e2; border-radius: 10px; padding: 9px 10px; cursor: pointer; font-weight: 700; font-size: .82rem; text-align: left; color: var(--ink); }
-  .historias button small { display: block; font-weight: 400; color: var(--mut); margin-top: 2px; }
-  .historias button.verde { border-color: var(--ok); background: #eaf4ec; }
-
-  /* editor de documentos */
-  .doc { display: flex; flex-direction: column; height: 100%; }
-  .doc-herr { display: flex; align-items: center; gap: 4px; padding: 6px; background: var(--mc); color: #fff; flex-wrap: wrap; }
-  .doc-herr .marca { font-size: .8rem; margin-right: 6px; }
-  .doc-herr button { border: 0; background: rgba(255,255,255,.2); color: #fff; border-radius: 6px; min-width: 30px; height: 28px; cursor: pointer; font-size: .85rem; padding: 0 8px; }
-  .doc-herr button:hover { background: rgba(255,255,255,.35); }
-  .doc-herr .guardar { background: #fff; color: var(--ink); font-weight: 700; }
-  .doc-herr .sep { width: 1px; height: 20px; background: rgba(255,255,255,.35); margin: 0 2px; }
-  .doc-herr .estado-g { color: #fff; opacity: .9; }
-  .doc-herr .estado-g.sucio { color: #fde68a; }
-  .act-pirata { font: 700 .7rem "IBM Plex Mono", monospace; background: #e11d48; padding: 3px 8px; border-radius: 99px; }
-  .doc-fondo { flex: 1; overflow: auto; background: #e9e6dd; padding: 14px; min-height: 160px; }
-  .hoja { background: #fff; min-height: 100%; max-width: 620px; margin: 0 auto; padding: 22px 26px; box-shadow: 0 4px 14px rgba(0,0,0,.12); outline: none; font: 1rem/1.55 "IBM Plex Sans", sans-serif; }
-  .hoja h3 { margin: 0 0 8px; }
-  .licencia { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; gap: 6px; background: linear-gradient(#f3f6fb, #fff); }
-  .lic-logo { font-size: 3.4rem; }
-  .licencia p { max-width: 380px; line-height: 1.45; margin: 0 0 8px; }
-  .lic-nota { font-size: .8rem; color: var(--mut); }
-  .leeme { margin: 0; padding: 14px; font: 600 .82rem/1.5 "IBM Plex Mono", monospace; white-space: pre-wrap; background: #fffef3; height: 100%; }
-  .ven-anuncio { border: 3px solid #f59e0b; }
-  .anuncio { height: 100%; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 10px; gap: 4px; }
-  .anuncio span { font-size: 2.2rem; } .anuncio p { margin: 0 0 6px; font-size: .82rem; line-height: 1.35; }
-  .anuncio .bt { background: #fde047; color: #111; animation: parpadeo .8s steps(2) infinite; }
-  @keyframes parpadeo { 50% { filter: brightness(1.4); } }
-  .smart h3 { margin: 0 0 8px; } .smart { border-left: 5px solid var(--azul); padding-left: 12px; margin-bottom: 10px; }
-  .smart.av { border-color: var(--bad); }
-  .peq-g { font-size: .8rem; color: var(--mut); margin: 4px 0; }
-  .inst { padding: 14px; display: flex; flex-direction: column; gap: 6px; height: 100%; }
-  .inst h3 { margin: 0; } .inst label { display: flex; gap: 8px; font-size: .86rem; align-items: center; }
-  .inst-mal { background: linear-gradient(#1b1b1b, #2b2b2b); color: #eee; }
-  .inst-mal h3 { color: #fde047; }
-  .letra-chica { font-size: .6rem; color: #888; line-height: 1.3; margin: 2px 0; }
-  .barra-i { height: 8px; background: rgba(127,127,127,.3); border-radius: 99px; overflow: hidden; margin-top: auto; }
-  .barra-i i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .09s linear; }
-  .ok-i { font-weight: 700; color: #4ade80; margin: 0; }
-  .inst:not(.inst-mal) .ok-i { color: var(--ok); }
-  .rescate { position: absolute; inset: 0 0 52px; z-index: 8600; background: rgba(120,0,0,.92); display: grid; place-items: center; color: #fff; text-align: center; padding: 16px; animation: abre .3s ease both; }
-  .res-caja { max-width: 520px; } .res-caja h2 { font-size: 1.5rem; margin: 6px 0; } .res-caja p { line-height: 1.45; margin: 0 0 8px; }
-  .res-reloj { font: 700 2.6rem "IBM Plex Mono", monospace; color: #fde047; margin: 6px 0 10px; }
-  .res-nota { font-size: .78rem; opacity: .8; }
-  /* páginas del navegador */
-  .buscador, .secu { text-align: center; padding-top: 10px; }
-  .buscador input, .secu input { width: min(420px, 90%); font: 1rem "IBM Plex Sans", sans-serif; padding: 10px 16px; border: 2px solid var(--line); border-radius: 99px; margin: 8px 0; }
-  .buscador a, .web a[data-q2] { color: var(--azul); cursor: pointer; text-decoration: underline; }
-  .secu { background: repeating-linear-gradient(45deg, #fff7d6 0 20px, #ffe9a8 20px 40px); margin: -18px; padding: 18px; min-height: 100%; }
-  .secu h2 { color: #e11d48; }
-  .secu-ads { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
-  .secu-ads div { background: #e11d48; color: #fff; font-weight: 700; padding: 10px; border-radius: 8px; cursor: pointer; font-size: .85rem; animation: parpadeo 1s steps(2) infinite; }
-  .res { padding: 8px 4px; border-bottom: 1px solid var(--soft); cursor: pointer; }
-  .res:hover { background: #f8f7f2; }
-  .res a { color: #1a0dab; font-weight: 600; font-size: .95rem; display: block; margin: 2px 0; }
-  .res p { margin: 0 !important; font-size: .82rem !important; color: #444; }
-  .res-dom { font: 600 .74rem "IBM Plex Mono", monospace; color: var(--bad); }
-  .res.alt .res-dom { color: var(--ok); }
-  .tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
-  .tags span { font-size: .7rem; font-weight: 700; background: #eaf4ec; color: var(--ok); border-radius: 99px; padding: 2px 8px; }
-  .pista-g { margin-top: 10px !important; background: #fbf1e2; border-left: 4px solid var(--amber); padding: 8px 10px; border-radius: 6px; font-size: .84rem; }
-  .pirata { background: #111; color: #fff; margin: -18px; padding: 16px; min-height: 100%; text-align: center; }
-  .pirata h2 { color: #fde047; font-size: 1.3rem; }
-  .p-ad { background: linear-gradient(90deg, #e11d48, #7e22ce); padding: 10px; font-weight: 700; border-radius: 6px; margin: 8px 0; animation: parpadeo 1s steps(2) infinite; }
-  .p-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
-  .p-botones button { border: 0; border-radius: 8px; padding: 12px; font-weight: 800; cursor: pointer; background: #16a34a; color: #fff; font-size: .9rem; }
-  .p-botones button.grande { grid-column: 1 / -1; font-size: 1.2rem; padding: 16px; background: #22c55e; animation: parpadeo .7s steps(2) infinite; }
-  .p-cuenta { color: #fca5a5; font-weight: 700; }
-  .oficial { max-width: 520px; margin: 0 auto; text-align: center; padding-top: 10px; }
-  .oficial p { line-height: 1.5; }
-  .doc-web { height: 360px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-  @media (max-width: 700px) { .hist { top: auto; bottom: 108px; max-height: 46vh; } .secu-ads, .p-botones { grid-template-columns: 1fr; } }
-  @media (max-width: 700px) {
-    .ven { left: 0 !important; top: 0 !important; width: 100% !important; height: calc(100% - 52px) !important; border-radius: 0; }
-    .ven .barra .maxi { display: none; }
-    .expl { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .expl .lado { display: flex; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); } .expl .lado button { width: auto; white-space: nowrap; }
-    .abiertas button em { display: none; }
-    .bandeja .extra { display: none; }
-    .guia-p { top: auto; bottom: 60px; right: auto; left: 8px; } .guia-p > button { padding: 8px 11px; font-size: .8rem; } .guia-p .caja { top: auto; bottom: 44px; left: 0; right: auto; max-height: calc(100vh - 140px); }
-    .iconos { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, 88px); grid-template-rows: none; right: 12px; }
+  @media (max-width: 760px) {
+    .control { gap: 6px; } .control button { padding: 8px 10px; }
+    .dos { grid-template-columns: 1fr !important; gap: 14px; }
+    .diapo { aspect-ratio: auto; min-height: 60vh; justify-content: flex-start !important; }
+    .diapo > * { flex-shrink: 0; }
   }
+  .control { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); color: #f6f4ee; font: 600 .85rem "IBM Plex Mono", monospace; }
+  .control button { background: rgba(246,244,238,.14); color: #f6f4ee; border: 0; border-radius: 10px; padding: 9px 16px; font: inherit; cursor: pointer; }
+  .control button:hover { background: rgba(246,244,238,.28); }
+  .control button:disabled { opacity: .35; cursor: default; }
+  .barra { position: fixed; left: 0; top: 0; height: 4px; background: var(--amber); transition: width .3s; }
+
+  /* ====== laboratorio: de la terminal a la nube ====== */
+  .ev-arbol { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; font: 600 1.02rem/1.9 "IBM Plex Mono", monospace; }
+  .ev-arbol small { font: 400 .78rem "IBM Plex Sans", sans-serif; color: var(--mut); margin-left: 6px; }
+  .ev-arbol .n1 { padding-left: 22px; } .ev-arbol .n2 { padding-left: 44px; } .ev-arbol .n3 { padding-left: 66px; } .ev-arbol .n4 { padding-left: 88px; color: #1d3f9e; }
+  .ev-arbol .tacha { color: var(--bad); } .ev-arbol .tacha small { color: var(--bad); }
+  .ev-epocas { display: grid; gap: 8px; }
+  .ev-d { justify-content: flex-start !important; padding-top: 30px !important; padding-bottom: 26px !important; }
+  .ev-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .ev-tabs { display: flex; gap: 6px; }
+  .ev-tabs button { font: 600 .8rem "IBM Plex Sans", sans-serif; border: 2px solid var(--line); background: #fff; border-radius: 99px; padding: 5px 12px; cursor: pointer; color: var(--ink); }
+  .ev-tabs button:hover { border-color: var(--moss); }
+  .ev-tabs button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .ev-tabs button.hecho::after { content: " ✓"; color: #6fd08c; }
+  .ev-grid { display: grid; grid-template-columns: 664px 1fr; gap: 14px; height: 535px; min-height: 0; }
+  .ev-grid > * { min-width: 0; }
+  .ev-escena { position: relative; border-radius: 14px; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px;
+               background: linear-gradient(to bottom, #e9e4d6 0 84%, #9a7048 84% 86%, #b5875a 86% 100%); }
+  .ev-mon { display: flex; flex-direction: column; align-items: center; transform-origin: 50% 100%; transition: transform 1.1s cubic-bezier(.3,.7,.2,1); position: relative; z-index: 1; }
+  .ev-mon.lejos { transform: scale(.46); }
+  .ev-marco { position: relative; transition: width .7s, height .7s, padding .7s, border-radius .7s, background .7s; }
+  .ev-mon.crt .ev-marco { width: 610px; height: 452px; padding: 26px 28px 48px; border-radius: 24px 24px 30px 30px; background: linear-gradient(#efe9da, #d6ccb3);
+                          box-shadow: inset 0 -6px 0 rgba(0,0,0,.12), inset 0 3px 0 rgba(255,255,255,.6), 0 16px 26px rgba(0,0,0,.25); }
+  .ev-mon.crt .ev-marco::before { content: ""; position: absolute; left: 14%; right: 14%; top: -24px; height: 40px; background: #cdc3a9; border-radius: 26px 26px 0 0; z-index: -1; }
+  .ev-mon.plano .ev-marco { width: 652px; height: 452px; padding: 10px 10px 14px; border-radius: 12px; background: #1c1f25; box-shadow: 0 16px 26px rgba(0,0,0,.25); }
+  .ev-pant { width: 100%; height: 100%; background: #070b08; position: relative; overflow: hidden; }
+  .ev-mon.crt .ev-pant { border-radius: 22px / 16px; box-shadow: inset 0 0 0 3px #a99e84; }
+  .ev-mon.plano .ev-pant { border-radius: 3px; }
+  .ev-mon.crt .ev-pant::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 50; border-radius: inherit;
+                                background: repeating-linear-gradient(rgba(0,0,0,.16) 0 1px, transparent 1px 3px); box-shadow: inset 0 0 50px rgba(0,0,0,.55); }
+  .ev-mon.crt .ev-pant.e1::after { opacity: .35; }
+  .ev-marca { position: absolute; left: 32px; bottom: 15px; font: 700 .7rem "IBM Plex Mono", monospace; color: #9a8f74; letter-spacing: .12em; }
+  .ev-mon.plano .ev-marca { display: none; }
+  .ev-led { position: absolute; right: 34px; bottom: 18px; width: 10px; height: 10px; border-radius: 50%; background: #6b6455; }
+  .ev-mon.on .ev-led { background: #4dff88; box-shadow: 0 0 8px #4dff88; }
+  .ev-mon.plano .ev-led { right: 50%; bottom: 4px; width: 5px; height: 5px; }
+  .ev-cuello { transition: .7s; }
+  .ev-mon.crt .ev-cuello { width: 250px; height: 16px; background: linear-gradient(#cfc5ab, #bcb193); clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); }
+  .ev-mon.crt .ev-base { width: 330px; height: 12px; background: #c7bc9f; border-radius: 6px 6px 3px 3px; }
+  .ev-mon.plano .ev-cuello { width: 54px; height: 16px; background: linear-gradient(90deg, #9aa0a8, #d3d7dc, #9aa0a8); }
+  .ev-mon.plano .ev-base { width: 200px; height: 12px; background: #b6bbc2; border-radius: 12px 12px 4px 4px; }
+  .ev-acercar { position: absolute; left: 50%; bottom: 46%; translate: -50% 0; z-index: 3; font-size: 1.05rem !important; padding: 12px 22px !important; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+  .ev-pant > .enc { animation: crt-on .55s ease-out both; }
+  @keyframes crt-on { 0% { transform: scale(1, .004); filter: brightness(5); } 45% { transform: scale(1, .004); } 100% { transform: none; filter: none; } }
+  .ev-arranque { position: absolute; inset: 0; padding: 16px; color: #4dff88; font: 500 13px/1.5 "IBM Plex Mono", monospace; white-space: pre-wrap; text-shadow: 0 0 6px rgba(77,255,136,.5); }
+  .ev-arranque.win { background: #000; color: #fff; text-shadow: none; display: grid; place-content: center; text-align: center; gap: 14px; font-family: Tahoma, Verdana, sans-serif; }
+  .ev-arranque.win b { font-size: 22px; letter-spacing: .02em; }
+  .ev-arranque.win .bar { width: 220px; height: 12px; border: 1px solid #888; padding: 1px; }
+  .ev-arranque.win .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #0a246a, #3a6ea5); animation: carga 1.6s linear forwards; }
+  .ev-arranque.nube { background: #fff; color: #444; text-shadow: none; display: grid; place-content: center; text-align: center; gap: 10px; font-family: "IBM Plex Sans", sans-serif; }
+  .ev-arranque.nube i { width: 34px; height: 34px; border-radius: 50%; border: 4px solid #d3e3fd; border-top-color: #0b57d0; margin: 0 auto; animation: gira .8s linear infinite; }
+  @keyframes carga { to { width: 100%; } } @keyframes gira { to { transform: rotate(360deg); } }
+
+  /* misión */
+  .ev-mision { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: auto; }
+  .ev-mision h3 { margin: 0 !important; }
+  .ev-mision #ev-desc { font-size: .8rem !important; line-height: 1.35 !important; }
+  .ev-mision .fila { gap: 6px; }
+  .ev-mision .bt { padding: 5px 12px; font-size: .8rem; }
+  .ev-check { list-style: none; padding: 0 !important; margin: 0 !important; display: grid; gap: 4px; counter-reset: c; }
+  .ev-check li { counter-increment: c; font-size: .8rem !important; line-height: 1.25 !important; padding: 4px 8px 4px 34px; position: relative; border-radius: 8px; background: var(--soft); margin: 0 !important; }
+  .ev-check li::before { content: counter(c); position: absolute; left: 7px; top: 50%; translate: 0 -50%; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 2px solid var(--mut); display: grid; place-items: center; font: 700 .68rem "IBM Plex Mono", monospace; }
+  .ev-check li.ok { background: #eaf4ec; } .ev-check li.ok::before { content: "✓"; background: var(--ok); border-color: var(--ok); color: #fff; }
+  .ev-check li.nuevo { animation: ev-pop .5s; }
+  @keyframes ev-pop { 40% { transform: scale(1.04); background: #c9ebd3; } }
+  .ev-cont { font: 600 .78rem "IBM Plex Mono", monospace; color: var(--mut); display: flex; gap: 12px; flex-wrap: wrap; }
+  .ev-fin { background: #eaf4ec; color: var(--ok); border-radius: 10px; padding: 6px 10px; font-weight: 700; font-size: .82rem; animation: ev-pop .5s; }
+  .ev-res table { width: 100%; border-collapse: collapse; font-size: .78rem; }
+  .ev-res th, .ev-res td { text-align: left; padding: 3px 5px; border-bottom: 1px solid var(--line); }
+  .ev-res p { font-size: .8rem !important; margin: 6px 0 0 !important; color: var(--moss); font-weight: 600; }
+  .ev-guia { position: absolute; inset: 18px; background: #fff; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.35); padding: 16px 22px; overflow: auto; z-index: 60; }
+  .ev-guia h3 { margin-bottom: 8px !important; } .ev-guia .cerrar-g { position: sticky; top: 0; float: right; }
+  .ev-guia table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  .ev-guia th, .ev-guia td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .ev-guia td code { white-space: nowrap; }
+  .ev-guia ol li { font-size: .92rem !important; }
+
+  /* época 1980: terminal */
+  .ev-term { position: absolute; inset: 0; padding: 14px 18px 26px; color: #4dff88; font: 500 13px/1.45 "IBM Plex Mono", monospace; text-shadow: 0 0 6px rgba(77,255,136,.5); overflow: auto; cursor: text; scrollbar-width: none; }
+  .ev-sal { white-space: pre-wrap; word-break: break-word; }
+  .ev-term b { color: #b9ffcf; } .ev-term .er { color: #ff8a7a; } .ev-term .dim { color: #2fae5c; } .ev-term .car { color: #7fd4ff; } .ev-term .pr { color: #f0d77b; }
+  .ev-in { display: flex; }
+  .ev-in span { white-space: pre; color: #f0d77b; }
+  .ev-in input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: inherit; font: inherit; text-shadow: inherit; caret-color: #4dff88; padding: 0; }
+
+  /* época 2000: ventanas */
+  .w2k { position: absolute; inset: 0; background: #3a6ea5; font: 12px/1.3 Tahoma, Verdana, "Segoe UI", sans-serif; color: #000; user-select: none; -webkit-user-select: none; }
+  .w2k p { font-size: 12px !important; line-height: 1.4 !important; margin: 0 !important; color: #000; }
+  .w2k button { font: inherit; color: #000; }
+  .w2k-esc { position: absolute; left: 4px; top: 8px; display: grid; gap: 12px; width: 60px; }
+  .w2k-esc div { text-align: center; color: #fff; font-size: 10.5px; }
+  .w2k-esc span { font-size: 24px; display: block; }
+  .w2k-ven { position: absolute; left: 66px; top: 6px; right: 6px; bottom: 34px; background: #d4d0c8; border: 2px outset #fff; display: flex; flex-direction: column; }
+  .w2k-tit { background: linear-gradient(90deg, #0a246a, #a6caf0); color: #fff; font-weight: 700; padding: 3px 4px 3px 6px; display: flex; justify-content: space-between; align-items: center; white-space: nowrap; overflow: hidden; }
+  .w2k-bx { display: flex; gap: 2px; } .w2k-bx i { font-style: normal; width: 16px; height: 14px; background: #d4d0c8; color: #000; border: 1px outset #fff; display: grid; place-items: center; font-size: 10px; line-height: 1; cursor: default; }
+  .w2k-menu { display: flex; gap: 2px; padding: 1px 2px; border-bottom: 1px solid #808080; }
+  .w2k-menu button { background: none; border: 1px solid transparent; padding: 1px 7px; cursor: default; }
+  .w2k-menu button:hover, .w2k-menu button.on { border: 1px outset #fff; }
+  .w2k-herr { display: flex; gap: 3px; padding: 3px; align-items: center; border-bottom: 1px solid #808080; }
+  .w2k-herr button { background: #d4d0c8; border: 2px outset #fff; padding: 1px 7px; cursor: default; }
+  .w2k-herr button:active { border-style: inset; }
+  .w2k-herr .sep { width: 2px; height: 18px; border-left: 1px solid #808080; border-right: 1px solid #fff; margin: 0 3px; }
+  .w2k-dir { display: flex; align-items: center; gap: 5px; padding: 2px 4px; }
+  .w2k-dir div { flex: 1; background: #fff; border: 2px inset #fff; padding: 1px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
+  .w2k-cuerpo { flex: 1; display: grid; grid-template-columns: 128px 1fr; min-height: 0; gap: 2px; margin: 0 2px; }
+  .w2k-arbol { background: #fff; border: 2px inset #fff; overflow: auto; padding: 2px; font-size: 11px; }
+  .w2k-arbol .t { font-weight: 700; padding: 1px 3px 3px; border-bottom: 1px solid #d4d0c8; margin-bottom: 2px; }
+  .w2k-arbol button { display: block; width: 100%; text-align: left; background: none; border: 1px solid transparent; padding: 1px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; cursor: default; }
+  .w2k-arbol button.on { background: #0a246a; color: #fff; } .w2k-arbol button.drop { border: 1px dotted #000; background: #cfe0ff; color: #000; }
+  .w2k-area { background: #fff; border: 2px inset #fff; overflow: auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; padding: 6px; outline: none; }
+  .w2k-ic { width: 76px; text-align: center; padding: 2px; border: 1px dotted transparent; cursor: default; }
+  .w2k-ic span { font-size: 30px; display: block; line-height: 1.15; }
+  .w2k-ic i { font-style: normal; word-break: break-word; display: inline-block; padding: 0 2px; font-size: 11px; }
+  .w2k-ic.sel i { background: #0a246a; color: #fff; } .w2k-ic.sel { border-color: #555; }
+  .w2k-ic.drop { background: #cfe0ff; } .w2k-ic.cortado { opacity: .45; }
+  .w2k-ic input { width: 74px; font: 11px Tahoma, Verdana, sans-serif; border: 1px solid #000; padding: 0 2px; text-align: center; }
+  .w2k-est { padding: 2px 6px; border-top: 1px solid #fff; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .w2k-tarea { position: absolute; left: 0; right: 0; bottom: 0; height: 28px; background: #d4d0c8; border-top: 2px outset #fff; display: flex; align-items: center; gap: 4px; padding: 0 3px; }
+  .w2k-inicio { font-weight: 700; border: 2px outset #fff; padding: 1px 6px; }
+  .w2k-tb { border: 2px inset #fff; padding: 1px 8px; background: #e8e6e1; }
+  .w2k-reloj { margin-left: auto; border: 1px inset #fff; padding: 1px 8px; }
+  .w2k-drop { position: absolute; background: #d4d0c8; border: 2px outset #fff; padding: 2px; min-width: 170px; z-index: 30; box-shadow: 2px 2px 0 rgba(0,0,0,.45); }
+  .w2k-drop button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 3px 18px; cursor: default; white-space: nowrap; }
+  .w2k-drop button:hover:not(:disabled) { background: #0a246a; color: #fff; }
+  .w2k-drop button:disabled { color: #808080; text-shadow: 1px 1px #fff; }
+  .w2k-drop hr { border: 0; border-top: 1px solid #808080; border-bottom: 1px solid #fff; margin: 2px 1px; }
+  .w2k-np { position: absolute; left: 110px; top: 34px; width: 340px; height: 230px; background: #d4d0c8; border: 2px outset #fff; display: flex; flex-direction: column; z-index: 20; box-shadow: 3px 3px 0 rgba(0,0,0,.35); }
+  .w2k-np textarea { flex: 1; margin: 0 2px 2px; border: 2px inset #fff; resize: none; font: 13px/1.4 "Lucida Console", "Courier New", monospace; padding: 4px; outline: none; user-select: text; -webkit-user-select: text; }
+  .w2k-fondo { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; }
+  .w2k-dlg { width: 320px; background: #d4d0c8; border: 2px outset #fff; box-shadow: 3px 3px 0 rgba(0,0,0,.45); }
+  .w2k-dlg-c { display: flex; gap: 12px; align-items: center; padding: 14px 14px 6px; }
+  .w2k-dlg-c > span { font-size: 30px; }
+  .w2k-dlg-b { display: flex; justify-content: center; gap: 8px; padding: 10px; }
+  .w2k-dlg-b button { min-width: 72px; background: #d4d0c8; border: 2px outset #fff; padding: 3px 10px; cursor: default; }
+  .w2k-dlg-b button:first-child { outline: 1px solid #000; }
+
+  /* hoy: la nube */
+  .nb { position: absolute; inset: 0; background: #fff; font: 13px/1.35 "IBM Plex Sans", system-ui, sans-serif; color: #1f1f1f; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; }
+  .nb p { font-size: 13px !important; margin: 0 !important; line-height: 1.4 !important; }
+  .nb button { font: inherit; color: inherit; cursor: pointer; }
+  .nb-nav { background: #dfe3eb; padding: 6px 8px 0; display: flex; gap: 6px; align-items: end; font-size: 12px; }
+  .nb-nav span { background: #fff; border-radius: 8px 8px 0 0; padding: 5px 14px; } .nb-nav span.off { background: none; color: #555; }
+  .nb-url { display: flex; align-items: center; gap: 10px; padding: 5px 10px; border-bottom: 1px solid #e3e3e3; color: #555; font-size: 12px; }
+  .nb-url div { flex: 1; background: #eef1f5; border-radius: 99px; padding: 4px 12px; color: #333; }
+  .nb-app { flex: 1; display: grid; grid-template-columns: 140px 1fr; min-height: 0; background: #f8fafd; }
+  .nb-lado { padding: 10px 8px; display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+  .nb-nuevo { font-weight: 600 !important; background: #fff; border: 0; border-radius: 14px; padding: 12px 16px; box-shadow: 0 1px 3px rgba(0,0,0,.3); text-align: left; margin-bottom: 8px; }
+  .nb-nuevo:hover { background: #edf2fa; }
+  .nb-lado div { padding: 5px 10px; border-radius: 99px; }
+  .nb-lado .on { background: #c2e7ff; font-weight: 600; }
+  .nb-lado .esp { margin-top: auto; color: #555; font-size: 11px; }
+  .nb-main { background: #fff; border-radius: 14px 0 0 0; padding: 10px 14px; overflow: auto; position: relative; }
+  .nb-buscar { background: #eef1f5; border-radius: 99px; padding: 7px 14px; color: #666; font-size: 12px; margin-bottom: 8px; }
+  .nb-ruta { display: flex; flex-wrap: wrap; align-items: center; gap: 1px; font-size: 17px; margin-bottom: 8px; }
+  .nb-ruta button { background: none; border: 0; border-radius: 8px; padding: 2px 7px; }
+  .nb-ruta button:hover, .nb-ruta button.drop { background: #e8eaed; }
+  .nb-ruta .sepr { color: #777; }
+  .nb-sub { font-size: 12px; font-weight: 600; color: #444; margin: 6px 0 5px; }
+  .nb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .nb-card { background: #f0f4f9; border-radius: 12px; padding: 6px 4px 6px 10px; display: flex; align-items: center; gap: 8px; border: 2px solid transparent; min-width: 0; }
+  .nb-card:hover { background: #e1e5ea; }
+  .nb-card.sel { background: #c2e7ff; } .nb-card.drop { border-color: #0b57d0; }
+  .nb-card .ic { font-size: 18px; }
+  .nb-card b { flex: 1; font-weight: 600; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nb-card .pt { border: 0; background: none; font-size: 15px; font-weight: 700; border-radius: 50%; width: 26px; height: 26px; flex: none; }
+  .nb-card .pt:hover { background: rgba(0,0,0,.1); }
+  .nb-vacio { color: #666; text-align: center; padding: 34px 10px; }
+  .nb-vacio span { font-size: 38px; display: block; }
+  .nb-menu { position: absolute; background: #fff; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.25); padding: 6px 0; min-width: 180px; z-index: 30; }
+  .nb-menu button { display: flex; gap: 10px; width: 100%; text-align: left; background: none; border: 0; padding: 7px 14px; }
+  .nb-menu button:hover { background: #f1f3f4; }
+  .nb-menu hr { border: 0; border-top: 1px solid #e3e3e3; margin: 4px 0; }
+  .nb-fondo { position: absolute; inset: 0; background: rgba(0,0,0,.35); display: grid; place-items: center; z-index: 40; }
+  .nb-dlg { background: #fff; border-radius: 22px; padding: 18px 20px; width: 320px; box-shadow: 0 8px 30px rgba(0,0,0,.3); }
+  .nb-dlg h4 { margin: 0 0 12px; font-size: 18px; font-weight: 500; }
+  .nb-dlg input { width: 100%; border: 2px solid #0b57d0; border-radius: 6px; padding: 8px 10px; font: inherit; outline: none; user-select: text; -webkit-user-select: text; }
+  .nb-dlg .bts { display: flex; justify-content: flex-end; gap: 6px; margin-top: 14px; }
+  .nb-dlg .bts button { font-weight: 600; border: 0; background: none; color: #0b57d0; padding: 7px 14px; border-radius: 99px; }
+  .nb-dlg .bts button.pri { background: #0b57d0; color: #fff; }
+  .nb-dest { max-height: 190px; overflow: auto; display: grid; gap: 2px; }
+  .nb-dest button { text-align: left; background: none; border: 0; border-radius: 8px; padding: 6px 8px; }
+  .nb-dest button:hover { background: #e8f0fe; } .nb-dest button:disabled { color: #aaa; background: none; cursor: default; }
+  .nb-doc { position: absolute; inset: 0; background: #f8fafd; z-index: 35; display: flex; flex-direction: column; }
+  .nb-doc-cab { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #fff; border-bottom: 1px solid #e3e3e3; }
+  .nb-doc-cab button { border: 0; background: none; font-size: 18px; border-radius: 50%; width: 32px; height: 32px; }
+  .nb-doc-cab button:hover { background: #eee; }
+  .nb-doc-cab b { flex: 1; font-size: 15px; font-weight: 500; }
+  .nb-doc-cab span { font-size: 12px; color: #555; }
+  .nb-hoja { flex: 1; margin: 12px auto; width: 78%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.2); padding: 22px 26px; display: flex; }
+  .nb-hoja textarea { flex: 1; border: 0; outline: none; resize: none; font: 14px/1.5 Arial, sans-serif; user-select: text; -webkit-user-select: text; }
+  .nb-toast { position: absolute; left: 14px; bottom: 12px; background: #303030; color: #fff; border-radius: 6px; padding: 9px 14px; font-size: 12px; z-index: 45; display: flex; gap: 16px; align-items: center; animation: entra .3s; }
+  .nb-toast button { border: 0; background: none; color: #a8c7fa !important; font-weight: 600; }
 </style>
 </head>
 <body>
+<div class="barra" id="barra"></div>
+<main class="escena">
 
-<!-- APAGADO -->
-<section class="pantalla" id="apagado">
-  <div>
-    <button class="boton" id="encender" aria-label="Encender">⏻</button>
-    <h1>Simulador AulaOS</h1>
-    <p id="ap-msj">Una computadora de práctica. Presiona el botón para encenderla.</p>
-  </div>
-</section>
-
-<!-- BIOS -->
-<section class="pantalla" id="bios" hidden></section>
-
-<!-- CARGA DEL SO -->
-<section class="pantalla" id="carga" hidden>
-  <div><div class="logo-os">Aula<span>OS</span></div><div class="barra-c"><i id="carga-b"></i></div><small id="carga-t">Copiando el sistema del disco a la RAM…</small></div>
-</section>
-
-<!-- INICIO DE SESIÓN -->
-<section class="pantalla" id="login" hidden>
-  <div>
-    <div class="reloj" id="lg-reloj"></div>
-    <div class="fecha" id="lg-fecha"></div>
-    <div class="avatar">👩‍⚕️</div>
-    <b style="font-size:1.3rem">Ana Quispe</b>
-    <form id="lg-form"><input type="password" id="lg-pass" placeholder="Contraseña" autocomplete="off" aria-label="Contraseña"><button>➜</button></form>
-    <p class="mal" id="lg-mal"></p>
-    <p class="pista">Pista: la contraseña es <b>1234</b> (¡nunca uses una tan fácil!)</p>
-  </div>
-</section>
-
-<!-- ESCRITORIO -->
-<section class="pantalla" id="escritorio" hidden>
-  <div class="iconos" id="iconos"></div>
-  <div id="ventanas"></div>
-  <div class="avisos" id="avisos"></div>
-  <nav class="tareas">
-    <button class="inicio" id="btn-inicio"><b>◆</b> Inicio</button>
-    <div class="abiertas" id="abiertas"></div>
-    <div class="bandeja"><span class="extra" id="usb-ico" hidden>🔌</span><span class="extra">📶</span><span class="extra">🔊</span><span id="bat">🔋</span><div class="hora" id="hora"></div></div>
-  </nav>
-</section>
-
-<!-- APAGANDO -->
-<section class="pantalla" id="apagando" hidden><div><div class="giro"></div><b id="apg-t">Apagando…</b><p id="apg-s" style="opacity:.7;font-size:.9rem"></p></div></section>
-
-<!-- PANEL DOCENTE -->
-<div class="guia-p" id="guia-p">
-  <button id="doc-b">🧭 Guía paso a paso</button>
-  <div class="caja" id="doc-c" hidden>
-    <h4>Historias guiadas</h4>
-    <div class="historias">
-      <button id="h1">🎭 1. «Necesito Word… ¡lo pirateo!»<small>Qué pasa cuando instalas un programa pirata.</small></button>
-      <button id="h2" class="verde">✅ 2. La solución: alternativas gratis<small>Programas gratis y legales que hacen lo mismo.</small></button>
+  <!-- PORTADA -->
+  <section class="diapo portada">
+    <div class="txt">
+      <p class="eti">Herramientas Informáticas · Clase 4 · Laboratorio</p>
+      <h1>De la terminal a la nube</h1>
+      <p>Así le dábamos órdenes a la computadora en 1980, en el año 2000 y hoy. Vas a hacer la misma tarea en las tres épocas.</p>
     </div>
-    <h4>Experimentos: provoca situaciones reales</h4>
-    <div class="acc">
-      <button id="d-usb">🔌 Conectar USB</button>
-      <button id="d-cuelga">🐞 Colgar una app</button>
-      <button id="d-notif">💬 Notificación</button>
-      <button id="d-bat">🪫 Batería baja</button>
-      <button class="rojo" id="d-corte" style="grid-column:1/-1">⚡ Desenchufar (corte de luz)</button>
+  </section>
+
+  <!-- LA MISIÓN -->
+  <section class="diapo">
+    <p class="eti">La actividad · la misma ruta en tres épocas</p>
+    <h2>Tu misión: construir esta ruta</h2>
+    <div class="dos" style="grid-template-columns:1fr 1.1fr;align-items:start;gap:22px">
+      <div class="ev-arbol">
+        <div>🏠 <b>ana</b> <small>tu carpeta personal</small></div>
+        <div class="n1">📁 Enfermeria</div>
+        <div class="n2">📁 Ciclo1</div>
+        <div class="n3">📁 Herramientas</div>
+        <div class="n4">📄 informe.txt <small>«Mi primer informe»</small></div>
+        <div class="n3">📁 Anatomia</div>
+        <div class="n1 tacha">📄 borrador.txt <small>¡hay que eliminarlo!</small></div>
+      </div>
+      <div class="ev-epocas">
+        <div class="tj"><h3>🖥️ 1980 · La terminal</h3><p>Pantalla negra y teclado. Escribes <b>órdenes</b> como <code>mkdir</code> o <code>cd</code>.</p></div>
+        <div class="tj"><h3>🪟 2000 · Las ventanas</h3><p>Llega el <b>mouse</b>: íconos, menús y una sola ruta en el disco <b>C:</b>.</p></div>
+        <div class="tj"><h3>☁️ Hoy · La nube</h3><p>Lo haces en el <b>navegador</b> y lo abres desde cualquier equipo.</p></div>
+      </div>
     </div>
-    <h4>Pasos sugeridos (márcalos al terminar)</h4>
-    <div id="guia"></div>
-    <a class="volver" href="#" id="d-reset">↺ Reiniciar todo el simulador</a>
-  </div>
-</div>
+    <div class="pregunta" data-revela>
+      <span>¿En cuál creen que tardarán más? ¿Por qué?</span>
+      <button class="bt sec">Ver respuesta</button>
+      <p class="resp">La computadora cuenta el tiempo, las teclas y los clics de cada época. Al final comparamos.</p>
+    </div>
+  </section>
 
-<div class="hist" id="hist" hidden>
-  <div class="h-cab"><b id="hist-t"></b><small id="hist-n"></small><button id="hist-min" title="Minimizar">—</button><button id="hist-x" title="Cerrar">✕</button></div>
-  <div class="h-cuerpo" id="hist-b"></div>
-  <div class="h-pie"><button class="bt sec" id="hist-ant">◂</button><button class="bt amb" id="hist-auto" style="background:var(--amber)">🤖 Hacerlo por mí</button><button class="bt" id="hist-sig">Siguiente ▸</button></div>
-</div>
-
+  <!-- LABORATORIO: DE LA TERMINAL A LA NUBE -->
+  <section class="diapo ev-d" data-libre id="ev-d">
+    <div class="ev-cab">
+      <p class="eti" style="margin:0 !important">Laboratorio · crea la ruta en cada época</p>
+      <div class="ev-tabs" id="ev-tabs">
+        <button data-e="0" type="button">🖥️ 1980 · Terminal</button>
+        <button data-e="1" type="button">🪟 2000 · Ventanas</button>
+        <button data-e="2" type="button">☁️ Hoy · La nube</button>
+      </div>
+    </div>
+    <div class="ev-grid">
+      <div class="ev-escena">
+        <div class="ev-mon crt lejos" id="ev-mon">
+          <div class="ev-marco"><div class="ev-pant" id="ev-pant"></div><span class="ev-marca">PC · 1980</span><span class="ev-led"></span></div>
+          <div class="ev-cuello"></div><div class="ev-base"></div>
+        </div>
+        <button class="bt amb ev-acercar" id="ev-acercar" type="button">🚶 Acercarse y encender</button>
+      </div>
+      <div class="ev-mision">
+        <h3 id="ev-mt">🎯 La misión</h3>
+        <p class="peq" id="ev-desc" style="margin:0 !important">Acércate a la computadora y enciéndela.</p>
+        <ol class="ev-check" id="ev-check"></ol>
+        <div class="ev-cont" id="ev-cont"></div>
+        <div class="ev-fin" id="ev-fin" hidden></div>
+        <div class="fila"><button class="bt sec" id="ev-guia-b" type="button">📖 Guía</button><button class="bt sec" id="ev-re" type="button" title="Empezar esta época de nuevo">↺ Reiniciar</button><button class="bt" id="ev-sig" type="button">Siguiente época ▸</button></div>
+        <div class="ev-res" id="ev-res"></div>
+      </div>
+    </div>
+    <div class="ev-guia" id="ev-guia" hidden></div>
+  </section>
+  <!-- 26 · QUIZ -->
+</main>
+<nav class="control">
+  <button id="ini" type="button" title="Volver a la primera diapositiva">⏮ Inicio</button>
+  <button id="ant" type="button">← Anterior</button>
+  <span id="pos"></span>
+  <button id="sig" type="button">Siguiente →</button>
+  <button id="full" type="button" title="Pantalla completa (F)">⛶</button>
+</nav>
 <script>
 const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 const espera = ms => new Promise(r => setTimeout(r, ms));
-const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-let AC = null;
-function tono(f, d = .15, tipo = "sine", vol = .2) {
-  try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    const o = AC.createOscillator(), g = AC.createGain(); o.type = tipo; o.frequency.value = f;
-    g.gain.setValueAtTime(.0001, AC.currentTime); g.gain.exponentialRampToValueAtTime(vol, AC.currentTime + .02); g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d);
-    o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + d + .05);
-  } catch (_) {}
-}
-function ver(id) { $$(".pantalla").forEach(p => p.hidden = p.id !== id); }
 
-/* =========================================================
-   DISCO (permanente): sobrevive al apagado dentro de esta página
-   RAM (temporal): ventanas abiertas y texto sin guardar
-   ========================================================= */
-const DISCO0 = () => ({
-  Documentos: [{ n: "Informe de práctica.docx", html: "<h3>Informe de práctica de enfermería</h3><p><b>Paciente:</b> cama 12</p><p><b>Presión arterial:</b> 120/80 mmHg</p><p><b>Temperatura:</b> 36.8 °C</p><p><b>Observaciones:</b> </p>" }, { n: "Notas de clase.txt", t: "Clase 4: el sistema operativo\n- Se carga primero\n- Administra memoria, archivos y seguridad" }, { n: "Lista de compras.txt", t: "- Guantes\n- Mascarillas\n- Alcohol en gel" }],
-  "Imágenes": [{ n: "Foto de grupo.jpg", e: "👩‍⚕️👨‍⚕️👩‍⚕️" }, { n: "Atardecer.jpg", e: "🌅" }, { n: "Mi gato.jpg", e: "🐈" }],
-  Descargas: [{ n: "Guía de procedimientos.pdf" }, { n: "Instalar juego.exe" }],
-  "Música": [{ n: "Huaylas.mp3" }],
-  Papelera: [],
+/* ---------- escala: la diapositiva llena la pantalla o el proyector ---------- */
+let ESC = 1;
+function ajustar() {
+  const grande = innerWidth >= 760 && innerHeight >= 430;
+  document.body.classList.toggle("escalar", grande);
+  ESC = grande ? Math.min((innerWidth - 32) / 1140, (innerHeight - 88) / 641) : 1;
+  document.documentElement.style.setProperty("--s", ESC);
+}
+addEventListener("resize", ajustar); document.addEventListener("fullscreenchange", ajustar); ajustar();
+
+/* ---------- regulador de velocidad de las animaciones ---------- */
+const VELS = [0.25, 0.5, 1, 1.5, 2];
+let VEL = 1;
+try { const g = Number(localStorage.getItem("m3c4-vel")); if (VELS.includes(g)) VEL = g; } catch (_) {}
+const pausa = ms => espera(ms / VEL);
+$$("[data-vel]").forEach(d => d.insertAdjacentHTML("beforeend", '<label class="vel" title="Velocidad de la animación">🐢<input type="range" min="0" max="4" step="1" aria-label="Velocidad">🐇<b></b></label>'));
+function pintarVel() {
+  $$(".vel input").forEach(x => x.value = VELS.indexOf(VEL));
+  $$(".vel b").forEach(x => x.textContent = String(VEL).replace(".", ",") + "×");
+}
+document.addEventListener("input", e => {
+  if (!e.target.matches(".vel input")) return;
+  VEL = VELS[e.target.value]; pintarVel();
+  try { localStorage.setItem("m3c4-vel", VEL); } catch (_) {}
 });
-let disco = DISCO0(), apagadoMal = false, usb = false, contador = 0, sesion = false;
-const USB_ARCH = [{ n: "Trabajo grupal.txt", t: "Trabajo grupal: el sistema operativo\n\nIntegrantes: …" }, { n: "Foto del laboratorio.jpg", e: "🖥️🖥️🖥️" }];
-const ICO = n => { const x = n.split(".").pop().toLowerCase(); return { txt: "🗒️", jpg: "🖼️", pdf: "📕", exe: "⚙️", mp3: "🎵", docx: "📘", bloqueado: "🔒" }[x] || "📄"; };
+pintarVel();
 
-/* ---------- arranque ---------- */
-async function encender() {
-  tono(520, .1);
-  ver("bios"); const b = $("#bios"); b.innerHTML = "";
-  const L = (h, ms = 380) => espera(ms).then(() => b.insertAdjacentHTML("beforeend", `<div>${h}</div>`));
-  await L("AulaBIOS v2.6 — Revisión de encendido (POST)", 200);
-  await L('Procesador AulaCore 4 núcleos ......... <span class="ok">OK</span>'); tono(880, .04);
-  await L('Memoria RAM 8192 MB .................... <span class="ok">OK</span>'); tono(880, .04);
-  await L('Disco SSD 512 GB ....................... <span class="ok">OK</span>'); tono(880, .04);
-  await L('Teclado, mouse y pantalla .............. <span class="ok">OK</span>'); tono(880, .04);
-  if (apagadoMal) {
-    await L('<br><span class="am">⚠ La computadora no se apagó correctamente la última vez.</span>', 500);
-    await L('<span class="am">Comprobando el disco en busca de errores… 100%</span>', 1200);
-    apagadoMal = false;
+/* ---------- navegación ---------- */
+const D = $$(".diapo");
+const alSalir = [];               // funciones que se llaman al cambiar de diapositiva
+let i = Math.max(0, Math.min(D.length - 1, Number(location.hash.slice(1)) - 1 || 0));
+function ir(n) {
+  i = Math.max(0, Math.min(D.length - 1, n));
+  D.forEach((d, k) => d.classList.toggle("on", k === i));
+  $("#pos").textContent = (i + 1) + " / " + D.length;
+  $("#ant").disabled = i === 0;
+  $("#ini").disabled = i === 0;
+  $("#sig").textContent = i === D.length - 1 ? "↺ Volver al inicio" : "Siguiente →";
+  $("#barra").style.width = ((i + 1) / D.length * 100) + "%";
+  history.replaceState(null, "", "#" + (i + 1));
+  alSalir.forEach(f => f(D[i]));
+}
+$("#ant").onclick = () => ir(i - 1);
+$("#sig").onclick = () => ir(i === D.length - 1 ? 0 : i + 1);
+$("#ini").onclick = () => ir(0);
+$("#full").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+addEventListener("keydown", e => {
+  if (e.target.closest("input, textarea, select")) return;
+  if (D[i].hasAttribute("data-libre")) return;
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); ir(i === D.length - 1 ? 0 : i + 1); }
+  if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); ir(i - 1); }
+  if (e.key.toLowerCase() === "f") $("#full").click();
+  if (e.key === "Home") ir(0);
+});
+let x0 = null;
+addEventListener("touchstart", e => { x0 = e.target.closest("[data-noswipe], input, textarea, canvas") ? null : e.touches[0].clientX; }, { passive: true });
+addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 60) ir(i + (dx < 0 ? 1 : -1)); x0 = null; });
+
+/* ---------- tarjetas que se revelan ---------- */
+document.addEventListener("click", e => { const r = e.target.closest("[data-revela]"); if (r) r.classList.toggle("ver"); });
+
+/* ---------- sonido (Web Audio) ---------- */
+let AC = null;
+const audio = () => (AC = AC || new (window.AudioContext || window.webkitAudioContext)());
+function tono(f, dur = .35, pan = 0, tipo = "sine") {
+  const ac = audio(), o = ac.createOscillator(), g = ac.createGain();
+  o.type = tipo; o.frequency.value = f;
+  g.gain.setValueAtTime(.0001, ac.currentTime); g.gain.exponentialRampToValueAtTime(.3, ac.currentTime + .02);
+  g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + dur);
+  let nodo = g;
+  if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pan; g.connect(p); nodo = p; }
+  o.connect(g); nodo.connect(ac.destination); o.start(); o.stop(ac.currentTime + dur + .05);
+}
+
+
+/* ---------- imágenes de Wikimedia Commons (se cargan desde internet) ---------- */
+const COMMONS = (f, w = 640) => "https://commons.wikimedia.org/wiki/Special:FilePath/" + f + "?width=" + w;
+function cargarWeb(img) {
+  img.src = COMMONS(img.dataset.commons, img.dataset.w || 640);
+  img.dataset.hd = COMMONS(img.dataset.commons, 1600);
+  img.onerror = () => { const d = document.createElement("span"); d.className = "emo"; d.textContent = img.dataset.emo || "🖼️"; img.replaceWith(d); };
+}
+$$("img[data-commons]").forEach(cargarWeb);
+const estado = {};
+function parar(k) { (estado[k] || []).forEach(clearTimeout); estado[k] = []; }
+function luego(k, f, ms) { (estado[k] = estado[k] || []).push(setTimeout(f, ms / VEL)); }
+const escH = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ---------- laboratorio: de la terminal a la nube ---------- */
+const EV_ERAS = [
+  { t: "🖥️ 1980 · Terminal", m: "crt", marca: "PC · 1980", d: "Solo teclado: no hay íconos ni mouse. Escribe una orden y pulsa <b>Enter</b>. ¿No sabes qué escribir? Escribe <b>ayuda</b>." },
+  { t: "🪟 2000 · Ventanas", m: "crt", marca: "PC · 2000", d: "Llega el <b>mouse</b>: ventanas, íconos y menús. Todo se guarda en una sola ruta del disco <b>C:</b>." },
+  { t: "☁️ Hoy · La nube", m: "plano", marca: "", d: "Se hace en el <b>navegador</b> y se guarda en <b>internet</b>: lo abres desde el celular o cualquier computadora." },
+];
+const EV_PASOS = [
+  "Crea la carpeta <b>Enfermeria</b> en tu carpeta personal",
+  "Dentro de Enfermeria, crea la carpeta <b>Ciclo1</b>",
+  "Dentro de Ciclo1, crea <b>Herramientas</b> y <b>Anatomia</b>",
+  "En Ciclo1, crea el archivo <b>informe.txt</b> y escribe: «Mi primer informe»",
+  "Mueve <b>informe.txt</b> a la carpeta Herramientas",
+  "Elimina <b>borrador.txt</b>",
+];
+const evNorm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "");
+const evSinExt = s => evNorm(s).replace(/\.txt$/, "");
+const evFS0 = () => ({ n: "", d: true, h: [
+  { n: "Fotos", d: true, h: [{ n: "paseo.jpg", d: false, t: "" }] },
+  { n: "borrador.txt", d: false, t: "Ideas sueltas que ya no sirven.\n" },
+] });
+const evEstado = () => ({ fs: evFS0(), cwd: [], sel: null, clip: null, pap: [], ini: 0, fin: 0, clics: 0, teclas: 0, hecho: [], out: [], hist: [], hi: 0, booted: false, vista: [], arbol: [] });
+let EV = [evEstado(), evEstado(), evEstado()], evE = 0, evCerca = false, evTurno = 0;
+
+const evDir = s => s.cwd.length ? s.cwd[s.cwd.length - 1] : s.fs;
+const evHallar = (d, n) => d.h.find(x => evNorm(x.n) === evNorm(n));
+const evOrden = d => d.h.sort((a, b) => (b.d - a.d) || a.n.localeCompare(b.n, "es", { sensitivity: "base", numeric: true }));
+function evLibre(d, base, ext = "") { let n = base + ext, k = 2; while (evHallar(d, n)) n = `${base} (${k++})${ext}`; return n; }
+const evContiene = (a, b) => a === b || (a.d && a.h.some(x => evContiene(x, b)));
+function evCamino(d, nodo) { for (const x of d.h) { if (x === nodo) return [x]; if (x.d) { const c = evCamino(x, nodo); if (c) return [x, ...c]; } } return null; }
+function evPadre(d, nodo) { for (const x of d.h) { if (x === nodo) return d; if (x.d) { const p = evPadre(x, nodo); if (p) return p; } } return null; }
+const evExiste = (s, d) => d === s.fs || !!evCamino(s.fs, d);
+function evArreglarCwd(s) { const cur = evDir(s); s.cwd = cur === s.fs ? [] : (evCamino(s.fs, cur) || []); }
+function evMover(s, nodo, dest) {
+  const pa = evPadre(s.fs, nodo);
+  if (!pa) return "No se encontró el elemento.";
+  if (pa === dest) return null;
+  if (nodo.d && evContiene(nodo, dest)) return "No se puede mover una carpeta dentro de sí misma.";
+  if (evHallar(dest, nodo.n)) return `Ya existe «${escH(nodo.n)}» en la carpeta de destino.`;
+  pa.h.splice(pa.h.indexOf(nodo), 1); dest.h.push(nodo); evArreglarCwd(s); return null;
+}
+const evNombreMalo = n => /[\\/:*?"<>|]/.test(n) || n === "." || n === "..";
+function evPunto(ev, el) { const r = el.getBoundingClientRect(), k = el.offsetWidth / r.width; return [(ev.clientX - r.left) * k, (ev.clientY - r.top) * k]; }
+function evBajo(btn, el) { const r = btn.getBoundingClientRect(), w = el.getBoundingClientRect(), k = el.offsetWidth / w.width; return [(r.left - w.left) * k, (r.bottom - w.top) * k]; }
+function evUbicar(m, cont, x, y) { m.style.left = Math.max(2, Math.min(x, cont.clientWidth - m.offsetWidth - 4)) + "px"; m.style.top = Math.max(2, Math.min(y, cont.clientHeight - m.offsetHeight - 4)) + "px"; }
+
+/* revisar la misión */
+function evRevisar(fs) {
+  const car = (d, n) => d && d.h.find(x => x.d && evNorm(x.n) === n);
+  const arc = (d, n) => d && d.h.find(x => !x.d && evSinExt(x.n) === n);
+  const hay = (d, n) => d.h.some(x => (!x.d && evSinExt(x.n) === n) || (x.d && hay(x, n)));
+  const E = car(fs, "enfermeria"), C = car(E, "ciclo1"), H = car(C, "herramientas"), A = car(C, "anatomia");
+  const iC = arc(C, "informe"), iH = arc(H, "informe"), inf = iH || iC;
+  return [!!E, !!C, !!(H && A), !!(inf && inf.t.trim()), !!(iH && !iC), !hay(fs, "borrador")];
+}
+function evFmt(ms) { const t = Math.max(0, Math.floor(ms / 1000)); return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); }
+function evCont() {
+  const s = EV[evE], ms = s.ini ? (s.fin || Date.now()) - s.ini : 0;
+  $("#ev-cont").innerHTML = evCerca ? `<span>⏱ ${evFmt(ms)}</span><span>⌨️ ${s.teclas} teclas</span><span>🖱️ ${s.clics} clics</span>` : "";
+}
+setInterval(() => { if (D[i] && D[i].id === "ev-d") evCont(); }, 1000);
+function evToco(tipo) { const s = EV[evE]; if (s.fin) return; if (!s.ini) s.ini = Date.now(); s[tipo]++; evCont(); }
+function evActualizar() {
+  const s = EV[evE], r = evRevisar(s.fs);
+  $("#ev-check").innerHTML = EV_PASOS.map((t, k) => `<li class="${r[k] ? "ok" : ""}${r[k] && !s.hecho[k] ? " nuevo" : ""}">${t}</li>`).join("");
+  if (evCerca && s.hecho.length && r.some((v, k) => v && !s.hecho[k])) tono(880, .12);
+  s.hecho = r;
+  if (evCerca && r.every(Boolean) && !s.fin) {
+    s.fin = Date.now(); if (!s.ini) s.ini = s.fin;
+    [523, 659, 784, 1047].forEach((f, k) => setTimeout(() => tono(f, .2), k * 130));
   }
-  await L("<br>Buscando el sistema operativo en el disco… encontrado: AulaOS 2.0", 700);
-  await espera(700);
-  ver("carga");
-  const pasos = ["Copiando el sistema del disco a la RAM…", "Preparando el teclado, el mouse, el sonido y el Wi-Fi…", "Iniciando servicios del sistema…", "Preparando la pantalla de inicio…"];
-  for (let p = 0; p <= 100; p += 4) { $("#carga-b").style.width = p + "%"; $("#carga-t").textContent = pasos[Math.min(3, Math.floor(p / 26))]; await espera(70); }
-  await espera(300);
-  ver("login"); $("#lg-pass").value = ""; $("#lg-mal").textContent = ""; setTimeout(() => $("#lg-pass").focus(), 100);
-}
-$("#encender").onclick = encender;
-$("#lg-form").onsubmit = e => {
-  e.preventDefault();
-  if ($("#lg-pass").value === "1234") { tono(660, .12); setTimeout(() => tono(880, .2), 120); entrarEscritorio(); }
-  else { $("#lg-mal").textContent = "Contraseña incorrecta. Inténtalo de nuevo."; $("#lg-form").classList.remove("tiembla"); void $("#lg-form").offsetWidth; $("#lg-form").classList.add("tiembla"); tono(180, .3, "square"); $("#lg-pass").select(); }
-};
-function reloj() {
-  const d = new Date();
-  $("#lg-reloj").textContent = d.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" });
-  $("#lg-fecha").textContent = d.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long" });
-  $("#hora").innerHTML = d.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" }) + "<br>" + d.toLocaleDateString("es-PE");
-}
-setInterval(reloj, 1000); reloj();
-
-/* ---------- escritorio ---------- */
-const APPS = {
-  archivos: { e: "📁", n: "Mis archivos", ram: 120, cpu: 2, w: 640, h: 400 },
-  notas: { e: "🗒️", n: "Bloc de notas", ram: 60, cpu: 1, w: 520, h: 380 },
-  calc: { e: "🧮", n: "Calculadora", ram: 40, cpu: 1, w: 280, h: 380 },
-  nav: { e: "🌐", n: "Navegador", ram: 900, cpu: 8, w: 700, h: 460 },
-  admin: { e: "📊", n: "Administrador de tareas", ram: 80, cpu: 3, w: 600, h: 440 },
-  conf: { e: "⚙️", n: "Configuración", ram: 70, cpu: 1, w: 460, h: 440 },
-  papelera: { e: "🗑️", n: "Papelera", ram: 0, cpu: 0 },
-};
-const DESK = ["archivos", "notas", "calc", "nav", "admin", "conf", "papelera"];
-function entrarEscritorio() {
-  sesion = true; ver("escritorio");
-  pintarIconos();
-  if (H.adware) { clearInterval(timerAnuncios); timerAnuncios = setInterval(nuevoAnuncio, 7000); setTimeout(nuevoAnuncio, 1500); }
-  if (H.cifrado) setTimeout(mostrarRescate, 1200);
-  setTimeout(() => aviso("👋", "¡Bienvenida, Ana!", matchMedia("(pointer: coarse)").matches ? "Toca un ícono para abrir un programa." : "Haz doble clic en un ícono para abrir un programa."), 600);
-}
-$("#iconos").addEventListener("dblclick", e => { const b = e.target.closest(".icono"); if (b) abrirIcono(b.dataset.app); });
-$("#iconos").addEventListener("click", e => { const b = e.target.closest(".icono"); if (b && matchMedia("(pointer: coarse)").matches) abrirIcono(b.dataset.app); });
-$("#iconos").addEventListener("keydown", e => { const b = e.target.closest(".icono"); if (b && e.key === "Enter") abrirIcono(b.dataset.app); });
-function abrirIcono(k) {
-  const go = () => { if (k === "papelera") abrir("archivos", { carpeta: "Papelera" }); else abrir(k); };
-  if (H.minero) { document.body.style.cursor = "wait"; setTimeout(() => { document.body.style.cursor = ""; go(); }, 1400); } else go();
+  $("#ev-fin").hidden = !s.fin;
+  if (s.fin) $("#ev-fin").innerHTML = `🎉 ¡Ruta completa en ${evFmt(s.fin - s.ini)}!` + (evE < 2 ? " Pasa a la siguiente época." : " Comparen los resultados 👇");
+  $$("#ev-tabs button").forEach((b, k) => { b.classList.toggle("on", evCerca && k === evE); b.classList.toggle("hecho", !!EV[k].fin); });
+  $("#ev-sig").classList.toggle("amb", !!s.fin);
+  const f = EV.map((x, k) => [k, x]).filter(([, x]) => x.fin);
+  $("#ev-res").innerHTML = f.length ? `<table><tr><th>Época</th><th>⏱</th><th>⌨️</th><th>🖱️</th></tr>${f.map(([k, x]) => `<tr><td>${EV_ERAS[k].t}</td><td>${evFmt(x.fin - x.ini)}</td><td>${x.teclas}</td><td>${x.clics}</td></tr>`).join("")}</table>` + (f.length === 3 ? "<p>¿En qué época se avanzó más rápido? ¿En cuál hubo que memorizar más?</p>" : "") : "";
+  evCont();
 }
 
-/* ---------- ventanas ---------- */
-const VEN = []; let zTop = 10;
-function abrir(app, op = {}) {
-  cerrarMenu();
-  if (app === "admin" || app === "conf" || app === "calc") { const ya = VEN.find(v => v.app === app); if (ya) { enfocar(ya); return ya; } }
-  const A = APPS[app], id = ++contador, area = $("#escritorio");
-  const W = Math.min(A.w, innerWidth - 20), H = Math.min(A.h, innerHeight - 70);
-  const off = (VEN.length % 6) * 26;
-  const el = document.createElement("div"); el.className = "ven";
-  el.style.cssText = `left:${Math.max(6, (innerWidth - W) / 2 - 80 + off)}px;top:${Math.max(6, (innerHeight - 52 - H) / 2 - 30 + off)}px;width:${W}px;height:${H}px`;
-  el.innerHTML = `<div class="barra"><span>${A.e}</span><b></b><button class="mini" title="Minimizar">—</button><button class="maxi" title="Maximizar">▢</button><button class="cerrar" title="Cerrar">✕</button></div><div class="cuerpo"></div>`;
-  $("#ventanas").append(el);
-  const v = { id, app, el, titulo: A.n, ram: A.ram * (0.9 + Math.random() * .2), cpu: A.cpu, colgada: false, sucio: false };
-  VEN.push(v);
-  $(".mini", el).onclick = e => { e.stopPropagation(); el.classList.add("min"); pintarTareas(); };
-  $(".maxi", el).onclick = e => { e.stopPropagation(); el.classList.toggle("max"); };
-  $(".cerrar", el).onclick = e => { e.stopPropagation(); intentarCerrar(v); };
-  $(".barra", el).addEventListener("dblclick", () => el.classList.toggle("max"));
-  el.addEventListener("pointerdown", () => enfocar(v));
-  arrastrable(v);
-  INI[app](v, op);
-  setTitulo(v, v.titulo);
-  enfocar(v); tono(600, .06);
+/* encender y cambiar de época */
+async function evIr(e) {
+  evE = e; const t = ++evTurno, s = EV[e], mon = $("#ev-mon"), p = $("#ev-pant");
+  $("#ev-guia").hidden = true;
+  $("#ev-mt").innerHTML = "🎯 Misión · " + EV_ERAS[e].t;
+  $("#ev-desc").innerHTML = EV_ERAS[e].d;
+  $("#ev-sig").hidden = e === 2;
+  mon.classList.toggle("crt", EV_ERAS[e].m === "crt"); mon.classList.toggle("plano", EV_ERAS[e].m === "plano");
+  $(".ev-marca", mon).textContent = EV_ERAS[e].marca;
+  p.className = "ev-pant e" + e; p.innerHTML = "";
+  if (!evCerca) { evCerca = true; $("#ev-acercar").hidden = true; mon.classList.remove("lejos"); evActualizar(); await pausa(1100); if (t !== evTurno) return; }
+  else evActualizar();
+  mon.classList.add("on");
+  const a = document.createElement("div"); a.className = "ev-arranque enc"; p.appendChild(a);
+  if (e === 0) {
+    const L = s.booted ? ["Volviendo a la terminal…"] : ["MEMORIA 640 KB ........ OK", "DISCO DURO 20 MB ...... OK", "", "Cargando el sistema operativo…", "", "Bienvenida, ana."];
+    for (const l of L) { a.textContent += l + "\n"; await pausa(s.booted ? 250 : 380); if (t !== evTurno) return; }
+  } else if (e === 1) {
+    a.className = "ev-arranque win enc"; a.innerHTML = "<b>🪟 Iniciando Windows</b><div class='bar'><i></i></div><small>Ventanas · año 2000</small>";
+    if (s.booted) $(".bar i", a).style.animationDuration = ".4s";
+    await pausa(s.booted ? 500 : 1800); if (t !== evTurno) return;
+  } else {
+    a.className = "ev-arranque nube"; a.innerHTML = "<i></i><span>Abriendo tu nube en el navegador…</span>";
+    await pausa(s.booted ? 400 : 1100); if (t !== evTurno) return;
+  }
+  s.booted = true;
+  [evT0, evW1, evN2][e]();
+}
+$("#ev-acercar").onclick = () => evIr(0);
+$("#ev-tabs").onclick = e => { const b = e.target.closest("button"); if (b) evIr(+b.dataset.e); };
+$("#ev-sig").onclick = () => { if (evE < 2) evIr(evE + 1); };
+$("#ev-re").onclick = () => { if (!evCerca) return; EV[evE] = evEstado(); EV[evE].booted = true; evIr(evE); };
+alSalir.push(d => { if (d.id === "ev-d") { if (evCerca) evIr(evE); } else { evTurno++; $("#ev-guia").hidden = true; } });
+
+/* ===== 1980: la terminal ===== */
+const evPrompt0 = s => `ana@pc:~${s.cwd.map(x => "/" + x.n).join("")}$ `;
+const evRuta0 = s => "/home/ana" + s.cwd.map(x => "/" + x.n).join("");
+const evSal = h => { const o = EV[0].out; o.push(h + "\n"); if (o.length > 400) o.shift(); };
+const AYUDA0 = `<b>Órdenes que entiende esta terminal:</b>
+  <b>pwd</b>                  ¿en qué carpeta estoy?
+  <b>ls</b>                   ver lo que hay aquí
+  <b>cd</b> Carpeta           entrar a una carpeta
+  <b>cd ..</b>                volver a la carpeta de arriba
+  <b>mkdir</b> Carpeta        crear una carpeta
+  <b>touch</b> archivo.txt    crear un archivo vacío
+  <b>echo</b> texto <b>&gt;</b> a.txt   escribir texto en un archivo
+  <b>cat</b> archivo.txt      leer un archivo
+  <b>mv</b> origen destino    mover o cambiar de nombre
+  <b>cp</b> origen destino    copiar
+  <b>rm</b> archivo.txt       eliminar un archivo (¡para siempre!)
+  <b>rmdir</b> Carpeta        eliminar una carpeta vacía
+  <b>tree</b>                 ver el árbol de carpetas
+  <b>clear</b>                limpiar la pantalla
+<span class="dim">Teclas: ↑ repite órdenes anteriores · Tab completa nombres</span>`;
+function evT0() {
+  const s = EV[0], p = $("#ev-pant");
+  p.innerHTML = `<div class="ev-term" data-noswipe><div class="ev-sal"></div><div class="ev-in"><span></span><input autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Escribe una orden"></div></div>`;
+  if (!s.out.length) evSal("Estás en tu carpeta personal. Escribe <b>ayuda</b> y pulsa Enter para ver las órdenes.\n");
+  const inp = $(".ev-in input", p);
+  $(".ev-term", p).onclick = () => inp.focus({ preventScroll: true });
+  inp.onkeydown = e => {
+    e.stopPropagation();
+    if (e.key.length === 1 || e.key === "Enter" || e.key === "Backspace") evToco("teclas");
+    if (e.key === "Enter") {
+      const v = inp.value; inp.value = "";
+      evSal(`<span class="pr">${escH(evPrompt0(s))}</span>${escH(v)}`);
+      if (v.trim()) s.hist.push(v); s.hi = s.hist.length;
+      evOrden0(v.trim()); evT0Pintar(); evActualizar();
+    } else if (e.key === "ArrowUp") { e.preventDefault(); if (s.hi > 0) inp.value = s.hist[--s.hi]; }
+    else if (e.key === "ArrowDown") { e.preventDefault(); if (s.hi < s.hist.length) { s.hi++; inp.value = s.hist[s.hi] || ""; } }
+    else if (e.key === "Tab") { e.preventDefault(); inp.value = evCompletar(inp.value); }
+  };
+  evT0Pintar();
+  setTimeout(() => inp.focus({ preventScroll: true }), 30);
+}
+function evT0Pintar() {
+  const s = EV[0], p = $("#ev-pant"); if (!$(".ev-term", p)) return;
+  $(".ev-sal", p).innerHTML = s.out.join(""); $(".ev-in span", p).textContent = evPrompt0(s);
+  $(".ev-term", p).scrollTop = 1e6;
+}
+function evCompletar(v) {
+  const m = v.match(/^(.*?)(\S*)$/), pre = m[1], tok = m[2];
+  if (!pre.trim()) return v;
+  const k = tok.lastIndexOf("/"), dirP = tok.slice(0, k + 1), parcial = tok.slice(k + 1);
+  const r = evRutaT(EV[0], dirP || ".");
+  if (!r.nodo || !r.nodo.d) return v;
+  const op = r.nodo.h.filter(x => evNorm(x.n).startsWith(evNorm(parcial)));
+  if (op.length === 1) return pre + dirP + op[0].n + (op[0].d ? "/" : " ");
+  if (op.length > 1) { evSal(`<span class="dim">${op.map(x => escH(x.n)).join("   ")}</span>`); evT0Pintar(); }
   return v;
 }
-function setTitulo(v, t) { v.titulo = t; $(".barra b", v.el).textContent = t; pintarTareas(); }
-function enfocar(v) {
-  v.el.classList.remove("min"); v.el.style.zIndex = ++zTop;
-  VEN.forEach(x => x.el.classList.toggle("foco", x === v)); pintarTareas();
+// busca una ruta: { nodo, padre, c } si existe; { falta, ultimo, padre } si no; { err } si no es válida
+function evRutaT(s, ruta) {
+  let c;
+  if (ruta.length > 1) ruta = ruta.replace(/\/+$/, "");
+  if (ruta === "~" || ruta.startsWith("~/")) { c = []; ruta = ruta.slice(1); }
+  else if (ruta === "/home/ana" || ruta.startsWith("/home/ana/")) { c = []; ruta = ruta.slice(9); }
+  else if (ruta.startsWith("/")) return { err: "en esta práctica solo puedes trabajar dentro de /home/ana" };
+  else c = [...s.cwd];
+  const partes = ruta.split("/").filter(Boolean);
+  for (let k = 0; k < partes.length; k++) {
+    const pt = partes[k];
+    if (pt === ".") continue;
+    if (pt === "..") { if (!c.length) return { err: "no puedes salir de tu carpeta personal (/home/ana) en esta práctica" }; c.pop(); continue; }
+    const d = c.length ? c[c.length - 1] : s.fs, x = evHallar(d, pt);
+    if (!x) return { falta: pt, ultimo: k === partes.length - 1, padre: d };
+    if (!x.d) { if (k === partes.length - 1) return { nodo: x, padre: d, c }; return { err: `«${escH(pt)}» es un archivo, no una carpeta` }; }
+    c.push(x);
+  }
+  const nodo = c.length ? c[c.length - 1] : s.fs;
+  return { nodo, padre: c.length ? (c.length > 1 ? c[c.length - 2] : s.fs) : null, c };
 }
-function cerrar(v) { if (!VEN.includes(v)) return; v.el.remove(); VEN.splice(VEN.indexOf(v), 1); clearInterval(v.timer); pintarTareas(); if (v.esAnuncio) { H.anunciosCerrados++; if (H.anunciosCerrados >= 2) ev("cerroAnuncio2"); } }
-function intentarCerrar(v) {
-  if (v.colgada) { aviso("⏳", v.titulo + " no responde", "Ábrelo en el Administrador de tareas y pulsa «Finalizar tarea»."); tono(200, .3, "square"); return; }
-  if (v.sucio) {
-    dialogo(`<h3>¿Guardar los cambios?</h3><p>El texto de <b>${esc(v.titulo.replace(/^\* /, ""))}</b> todavía está solo en la RAM. Si cierras sin guardar, se pierde.</p><div class="fila"><button class="bt sec" data-r="no">No guardar</button><button class="bt sec" data-r="x">Cancelar</button><button class="bt" data-r="si">Guardar</button></div>`, r => {
-      if (r === "si") guardarNota(v, () => cerrar(v)); else if (r === "no") cerrar(v);
+const quitarComillas = t => t.replace(/^(["'])(.*)\1$/, "$2");
+function evOrden0(linea) {
+  const s = EV[0];
+  if (!linea) return;
+  const er = t => evSal(`<span class="er">${t}</span>`), ok = t => evSal(t);
+  const m = linea.match(/^echo\s+(.*?)\s*(>>?)\s*("[^"]+"|'[^']+'|[^\s>]+)\s*$/i);
+  if (m) {
+    const txt = quitarComillas(m[1]), r = evRutaT(s, quitarComillas(m[3]));
+    if (r.err) return er("echo: " + r.err);
+    if (r.falta && !r.ultimo) return er(`echo: no existe la carpeta «${escH(r.falta)}»`);
+    if (r.falta) { if (evNombreMalo(r.falta)) return er("echo: ese nombre tiene caracteres no permitidos"); r.padre.h.push({ n: r.falta, d: false, t: txt + "\n" }); return; }
+    if (r.nodo.d) return er(`echo: «${escH(r.nodo.n)}» es una carpeta, no un archivo`);
+    r.nodo.t = (m[2] === ">>" ? r.nodo.t : "") + txt + "\n"; return;
+  }
+  const tk = [...linea.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map(x => x[1] ?? x[2] ?? x[3]);
+  const cmd = tk[0].toLowerCase(), args = tk.slice(1);
+  const flags = args.filter(a => /^-[a-z]+$/i.test(a)).join("").toLowerCase(), rutas = args.filter(a => !/^-[a-z]+$/i.test(a));
+  const necesita = (n, ej) => { if (rutas.length < n) { er(`${escH(cmd)}: falta escribir ${n > 1 ? "el origen y el destino" : "un nombre"}. Ejemplo: <b>${ej}</b>`); return true; } };
+  switch (cmd) {
+    case "ayuda": case "help": ok(AYUDA0); break;
+    case "pwd": ok(escH(evRuta0(s))); break;
+    case "whoami": ok("ana"); break;
+    case "date": ok(new Date().toLocaleString("es-PE")); break;
+    case "clear": case "cls": s.out = []; break;
+    case "echo": ok(escH(quitarComillas(linea.slice(5).trim()))); break;
+    case "ls": case "dir": {
+      const r = evRutaT(s, rutas[0] || ".");
+      if (r.err) return er("ls: " + r.err);
+      if (r.falta) return er(`ls: no existe «${escH(r.falta)}»`);
+      if (!r.nodo.d) return ok(escH(r.nodo.n));
+      const h = evOrden(r.nodo);
+      ok(h.length ? h.map(x => x.d ? `<span class="car">${escH(x.n)}/</span>` : escH(x.n)).join("   ") : '<span class="dim">(carpeta vacía)</span>');
+      break;
+    }
+    case "cd": {
+      const r = evRutaT(s, rutas[0] || "~");
+      if (r.err) return er("cd: " + r.err);
+      if (r.falta) return er(`cd: no existe la carpeta «${escH(r.falta)}». Usa <b>ls</b> para ver qué hay aquí.`);
+      if (!r.nodo.d) return er(`cd: «${escH(r.nodo.n)}» es un archivo, no una carpeta`);
+      s.cwd = r.c; break;
+    }
+    case "mkdir": case "md": {
+      if (necesita(1, "mkdir Enfermeria")) return;
+      for (const a of rutas) {
+        for (let vuelta = 0; vuelta < 30; vuelta++) {
+          const r = evRutaT(s, a);
+          if (r.err) { er("mkdir: " + r.err); break; }
+          if (!r.falta) { if (vuelta === 0 && !flags.includes("p")) er(`mkdir: ya existe «${escH(a)}»`); break; }
+          if (evNombreMalo(r.falta)) { er("mkdir: ese nombre tiene caracteres no permitidos"); break; }
+          if (!r.ultimo && !flags.includes("p")) { er(`mkdir: no existe la carpeta «${escH(r.falta)}»`); break; }
+          r.padre.h.push({ n: r.falta, d: true, h: [] });
+          if (r.ultimo) break;
+        }
+      }
+      break;
+    }
+    case "touch": {
+      if (necesita(1, "touch notas.txt")) return;
+      for (const a of rutas) {
+        const r = evRutaT(s, a);
+        if (r.err) { er("touch: " + r.err); continue; }
+        if (r.falta && !r.ultimo) { er(`touch: no existe la carpeta «${escH(r.falta)}»`); continue; }
+        if (r.falta) { if (evNombreMalo(r.falta)) er("touch: ese nombre tiene caracteres no permitidos"); else r.padre.h.push({ n: r.falta, d: false, t: "" }); }
+      }
+      break;
+    }
+    case "cat": case "type": {
+      if (necesita(1, "cat informe.txt")) return;
+      for (const a of rutas) {
+        const r = evRutaT(s, a);
+        if (r.err) er("cat: " + r.err);
+        else if (r.falta) er(`cat: no existe «${escH(a)}»`);
+        else if (r.nodo.d) er(`cat: «${escH(r.nodo.n)}» es una carpeta`);
+        else ok(r.nodo.t ? escH(r.nodo.t.replace(/\n$/, "")) : '<span class="dim">(archivo vacío)</span>');
+      }
+      break;
+    }
+    case "mv": case "move": case "cp": case "copy": {
+      const mover = cmd === "mv" || cmd === "move";
+      if (necesita(2, mover ? "mv informe.txt Herramientas" : "cp informe.txt copia.txt")) return;
+      const a = evRutaT(s, rutas[0]), b = evRutaT(s, rutas[1]);
+      if (a.err) return er(`${cmd}: ` + a.err);
+      if (a.falta) return er(`${cmd}: no existe «${escH(rutas[0])}»`);
+      if (!a.padre) return er(`${cmd}: no puedes ${mover ? "mover" : "copiar"} tu carpeta personal`);
+      if (a.nodo.d && !mover && !flags.includes("r")) return er(`cp: «${escH(a.nodo.n)}» es una carpeta (usa cp -r)`);
+      if (b.err) return er(`${cmd}: ` + b.err);
+      let dest, nombre;
+      if (!b.falta && b.nodo.d) { dest = b.nodo; nombre = a.nodo.n; }
+      else if (b.falta && b.ultimo) { dest = b.padre; nombre = b.falta; }
+      else if (b.falta) return er(`${cmd}: no existe la carpeta «${escH(b.falta)}»`);
+      else return er(`${cmd}: ya existe un archivo «${escH(b.nodo.n)}»`);
+      if (evNombreMalo(nombre)) return er(`${cmd}: ese nombre tiene caracteres no permitidos`);
+      if (a.nodo.d && evContiene(a.nodo, dest)) return er(`${cmd}: no puedes meter una carpeta dentro de sí misma`);
+      const choque = evHallar(dest, nombre);
+      if (choque && choque !== a.nodo) return er(`${cmd}: ya existe «${escH(nombre)}» en el destino`);
+      if (mover) { a.padre.h.splice(a.padre.h.indexOf(a.nodo), 1); a.nodo.n = nombre; dest.h.push(a.nodo); evArreglarCwd(s); }
+      else { const c = JSON.parse(JSON.stringify(a.nodo)); c.n = nombre; dest.h.push(c); }
+      break;
+    }
+    case "rm": case "del": case "rmdir": case "rd": {
+      const esDir = cmd === "rmdir" || cmd === "rd";
+      if (necesita(1, esDir ? "rmdir Carpeta" : "rm borrador.txt")) return;
+      for (const a of rutas) {
+        const r = evRutaT(s, a);
+        if (r.err) { er(`${cmd}: ` + r.err); continue; }
+        if (r.falta) { er(`${cmd}: no existe «${escH(a)}»`); continue; }
+        if (!r.padre) { er(`${cmd}: no puedes borrar tu carpeta personal`); continue; }
+        if (esDir) {
+          if (!r.nodo.d) { er(`rmdir: «${escH(r.nodo.n)}» es un archivo (usa rm)`); continue; }
+          if (r.nodo.h.length) { er(`rmdir: «${escH(r.nodo.n)}» no está vacía`); continue; }
+        } else if (r.nodo.d && !flags.includes("r")) { er(`rm: «${escH(r.nodo.n)}» es una carpeta (usa rmdir si está vacía, o rm -r)`); continue; }
+        r.padre.h.splice(r.padre.h.indexOf(r.nodo), 1);
+        if (!s.avisoRm) { s.avisoRm = true; ok('<span class="dim">(borrado para siempre: la terminal no tiene Papelera)</span>'); }
+      }
+      evArreglarCwd(s);
+      break;
+    }
+    case "tree": {
+      const arbol = (d, pre) => evOrden(d).map((x, k, a) => {
+        const ult = k === a.length - 1, l = pre + (ult ? "└── " : "├── ") + (x.d ? `<span class="car">${escH(x.n)}/</span>` : escH(x.n));
+        return x.d && x.h.length ? l + "\n" + arbol(x, pre + (ult ? "    " : "│   ")) : l;
+      }).join("\n");
+      const d = evDir(s); ok('<span class="car">.</span>' + (d.h.length ? "\n" + arbol(d, "") : "")); break;
+    }
+    case "nano": case "notepad": case "vi": er("En esta terminal se escribe con echo. Ejemplo: <b>echo Mi primer informe &gt; informe.txt</b>"); break;
+    default: er(`${escH(tk[0])}: orden no encontrada. Escribe <b>ayuda</b> para ver las órdenes.`);
+  }
+}
+
+/* ===== 2000: las ventanas ===== */
+const W1_RAIZ = "C:\\Documents and Settings\\Ana\\Mis documentos";
+const evIco = (x, hoy) => x.d ? "📁" : /\.jpg$/i.test(x.n) ? "🖼️" : hoy ? "📄" : "📝";
+function evW1() {
+  const s = EV[1], p = $("#ev-pant");
+  p.innerHTML = `<div class="w2k" data-noswipe>
+    <div class="w2k-esc"><div><span>🖥️</span>Mi PC</div><div><span>📂</span>Mis documentos</div><div><span>🗑️</span>Papelera de reciclaje</div></div>
+    <div class="w2k-ven">
+      <div class="w2k-tit"><span id="w1-tit"></span><span class="w2k-bx"><i>_</i><i>□</i><i>×</i></span></div>
+      <div class="w2k-menu"><button data-m="archivo" type="button">Archivo</button><button data-m="edicion" type="button">Edición</button><button data-m="ver" type="button">Ver</button><button data-m="ayuda" type="button">Ayuda</button></div>
+      <div class="w2k-herr"><button data-op="arriba" type="button">⬆ Arriba</button><span class="sep"></span><button data-op="cortar" type="button">✂️ Cortar</button><button data-op="copiar" type="button">📄 Copiar</button><button data-op="pegar" type="button">📋 Pegar</button><button data-op="del" type="button" title="Eliminar">❌</button></div>
+      <div class="w2k-dir"><span>Dirección</span><div id="w1-dir"></div></div>
+      <div class="w2k-cuerpo"><div class="w2k-arbol" id="w1-arbol"></div><div class="w2k-area" id="w1-area" tabindex="-1"></div></div>
+      <div class="w2k-est" id="w1-est"></div>
+    </div>
+    <div class="w2k-tarea"><span class="w2k-inicio">🪟 Inicio</span><span class="w2k-tb">📂 Explorador</span><span class="w2k-reloj">10:30 a.m.</span></div>
+  </div>`;
+  const w = $(".w2k", p), area = $("#w1-area");
+  w.addEventListener("pointerdown", e => { evToco("clics"); if (!e.target.closest(".w2k-drop, .w2k-menu")) w1Cerrar(); });
+  $(".w2k-menu", w).onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const [x, y] = evBajo(b, w), hay = !!w1Sel();
+    const M = {
+      archivo: [["📁 Nueva carpeta", "carpeta"], ["📝 Nuevo documento de texto", "doc"], "-", ["Abrir", "abrir", !hay], ["Cambiar nombre", "ren", !hay], ["Eliminar", "del", !hay]],
+      edicion: [["Cortar", "cortar", !hay], ["Copiar", "copiar", !hay], ["Pegar", "pegar", !s.clip]],
+      ver: [["Actualizar", "nada"]], ayuda: [["Acerca de Windows", "nada"]],
+    };
+    w1Menu(x, y, M[b.dataset.m]); b.classList.add("on");
+  };
+  $(".w2k-herr", w).onclick = e => { const b = e.target.closest("button"); if (b) W1OP[b.dataset.op](); };
+  area.addEventListener("click", e => {
+    if (s.renombrando) return;
+    const b = e.target.closest(".w2k-ic"); s.sel = b ? s.vista[+b.dataset.k] : null; evW1Pintar();
+  });
+  area.addEventListener("dblclick", e => { const b = e.target.closest(".w2k-ic"); if (b && !s.renombrando) w1Abrir(s.vista[+b.dataset.k]); });
+  const ctx = (e, b) => {
+    s.sel = b ? s.vista[+b.dataset.k] : null; evW1Pintar();
+    const [x, y] = evPunto(e, w);
+    w1Menu(x, y, b ? [["<b>Abrir</b>", "abrir"], "-", ["Cortar", "cortar"], ["Copiar", "copiar"], "-", ["Eliminar", "del"], ["Cambiar nombre", "ren"]]
+                   : [["📁 Nueva carpeta", "carpeta"], ["📝 Nuevo documento de texto", "doc"], "-", ["Pegar", "pegar", !s.clip]]);
+  };
+  area.addEventListener("contextmenu", e => { e.preventDefault(); if (!s.renombrando) ctx(e, e.target.closest(".w2k-ic")); });
+  let lp = null;
+  area.addEventListener("touchstart", e => { const t = e.touches[0], b = e.target.closest(".w2k-ic"); lp = setTimeout(() => ctx(t, b), 550); }, { passive: true });
+  ["touchend", "touchmove"].forEach(ev => area.addEventListener(ev, () => clearTimeout(lp), { passive: true }));
+  $("#w1-arbol").onclick = e => { const b = e.target.closest("button"); if (!b) return; const n = s.arbol[+b.dataset.a]; s.cwd = n === s.fs ? [] : (evCamino(s.fs, n) || []); s.sel = null; evW1Pintar(); };
+  // arrastrar y soltar
+  w.addEventListener("dragstart", e => { const b = e.target.closest(".w2k-ic"); if (!b || s.renombrando) return e.preventDefault(); s.arr = s.vista[+b.dataset.k]; e.dataTransfer.setData("text/plain", s.arr.n); });
+  const destino = e => { const b = e.target.closest(".w2k-ic, .w2k-arbol button"); if (!b) return null; const n = b.matches(".w2k-ic") ? s.vista[+b.dataset.k] : s.arbol[+b.dataset.a]; return n && n.d && n !== s.arr ? [b, n] : null; };
+  w.addEventListener("dragover", e => { $$(".drop", w).forEach(x => x.classList.remove("drop")); const r = destino(e); if (r) { e.preventDefault(); r[0].classList.add("drop"); } });
+  w.addEventListener("drop", e => {
+    e.preventDefault(); const r = destino(e); $$(".drop", w).forEach(x => x.classList.remove("drop"));
+    if (!r || !s.arr) return;
+    const err = evMover(s, s.arr, r[1]); s.arr = null;
+    if (err) w1Dialogo(err, ["Aceptar"], "⛔", "Error al mover");
+    evW1Pintar(); evActualizar();
+  });
+  w.addEventListener("dragend", () => $$(".drop", w).forEach(x => x.classList.remove("drop")));
+  evW1Pintar();
+}
+const w1Sel = () => { const s = EV[1]; return s.sel && evDir(s).h.includes(s.sel) ? s.sel : null; };
+const w1Cerrar = () => { $$("#w1-menu").forEach(x => x.remove()); $$(".w2k-menu button.on").forEach(x => x.classList.remove("on")); };
+function w1Menu(x, y, items) {
+  w1Cerrar();
+  const w = $(".w2k"), m = document.createElement("div"); m.className = "w2k-drop"; m.id = "w1-menu";
+  m.innerHTML = items.map(it => it === "-" ? "<hr>" : `<button type="button" data-op="${it[1]}"${it[2] ? " disabled" : ""}>${it[0]}</button>`).join("");
+  w.appendChild(m); evUbicar(m, w, x, y);
+  m.addEventListener("pointerdown", e => { e.stopPropagation(); evToco("clics"); });
+  m.onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled) return; w1Cerrar(); W1OP[b.dataset.op](); };
+}
+const W1OP = {
+  nada: () => {},
+  carpeta: () => w1Nuevo(true),
+  doc: () => w1Nuevo(false),
+  abrir: () => { const it = w1Sel(); if (it) w1Abrir(it); },
+  ren: () => { const it = w1Sel(); if (it) w1Nombrar(it); },
+  del: () => { const it = w1Sel(); if (it) w1Eliminar(it); },
+  cortar: () => { const it = w1Sel(); if (it) { EV[1].clip = { nodo: it, cortar: true }; evW1Pintar(); } },
+  copiar: () => { const it = w1Sel(); if (it) { EV[1].clip = { nodo: it, cortar: false }; evW1Pintar(); } },
+  pegar: () => {
+    const s = EV[1], c = s.clip; if (!c) return;
+    const d = evDir(s);
+    if (c.cortar) {
+      const err = evMover(s, c.nodo, d);
+      if (err) return w1Dialogo(err, ["Aceptar"], "⛔", "Error al mover");
+      s.clip = null;
+    } else {
+      const k = JSON.parse(JSON.stringify(c.nodo));
+      if (evHallar(d, k.n)) k.n = evLibre(d, "Copia de " + k.n.replace(/\.txt$/i, ""), c.nodo.d ? "" : ".txt");
+      d.h.push(k);
+    }
+    evW1Pintar(); evActualizar();
+  },
+  arriba: () => { const s = EV[1]; if (s.cwd.length) { s.cwd.pop(); s.sel = null; evW1Pintar(); } },
+};
+function evW1Pintar() {
+  const s = EV[1], d = evDir(s); if (!$("#w1-area")) return;
+  $("#w1-dir").textContent = "📂 " + W1_RAIZ + s.cwd.map(x => "\\" + x.n).join("");
+  $("#w1-tit").textContent = "📂 " + (s.cwd.length ? s.cwd[s.cwd.length - 1].n : "Mis documentos");
+  s.vista = evOrden(d).slice();
+  $("#w1-area").innerHTML = s.vista.map((x, k) => `<div class="w2k-ic${x === s.sel ? " sel" : ""}${s.clip && s.clip.cortar && s.clip.nodo === x ? " cortado" : ""}" data-k="${k}" draggable="true"><span>${evIco(x)}</span><i>${escH(x.n)}</i></div>`).join("");
+  $("#w1-est").textContent = s.vista.length + " objeto(s)" + (s.sel ? " · seleccionado: " + s.sel.n : "") + (s.clip ? " · en el portapapeles: " + s.clip.nodo.n : "");
+  const filas = [], rec = (n, nv) => { filas.push([n, nv]); evOrden(n).filter(x => x.d).forEach(x => rec(x, nv + 1)); };
+  rec(s.fs, 0); s.arbol = filas.map(f => f[0]);
+  $("#w1-arbol").innerHTML = `<div class="t">Carpetas</div>` + filas.map(([n, nv], k) => `<button type="button" data-a="${k}" class="${n === d ? "on" : ""}" style="padding-left:${3 + nv * 11}px">${nv ? "📁 " + escH(n.n) : "📂 Mis documentos"}</button>`).join("");
+}
+function w1Nuevo(carpeta) {
+  const s = EV[1], d = evDir(s);
+  const nodo = carpeta ? { n: evLibre(d, "Nueva carpeta"), d: true, h: [] } : { n: evLibre(d, "Nuevo documento de texto", ".txt"), d: false, t: "" };
+  d.h.push(nodo); s.sel = nodo; evW1Pintar(); w1Nombrar(nodo);
+}
+function w1Nombrar(nodo) {
+  const s = EV[1], k = s.vista.indexOf(nodo), ic = $$("#w1-area .w2k-ic")[k]; if (!ic) return;
+  s.renombrando = true;
+  const inp = document.createElement("input"); inp.value = nodo.n; $("i", ic).replaceWith(inp);
+  ic.draggable = false;
+  const pto = nodo.d ? -1 : nodo.n.lastIndexOf(".");
+  inp.focus(); inp.setSelectionRange(0, pto > 0 ? pto : nodo.n.length);
+  let listo = false;
+  const fin = guardar => {
+    if (listo) return; listo = true; s.renombrando = false;
+    const v = inp.value.trim();
+    if (guardar && v && v !== nodo.n) {
+      const otro = evHallar(evDir(s), v);
+      if (evNombreMalo(v)) w1Dialogo('Un nombre de archivo no puede contener ninguno de los siguientes caracteres:<br>\\ / : * ? " &lt; &gt; |', ["Aceptar"], "⛔", "Cambiar nombre");
+      else if (otro && otro !== nodo) w1Dialogo(`No se puede cambiar el nombre: ya existe «${escH(v)}» en esta carpeta.`, ["Aceptar"], "⛔", "Cambiar nombre");
+      else nodo.n = v;
+    }
+    evW1Pintar(); evActualizar();
+  };
+  inp.addEventListener("keydown", e => {
+    e.stopPropagation();
+    if (e.key.length === 1 || e.key === "Backspace") evToco("teclas");
+    if (e.key === "Enter") { evToco("teclas"); fin(true); } else if (e.key === "Escape") fin(false);
+  });
+  inp.addEventListener("blur", () => fin(true));
+  inp.addEventListener("click", e => e.stopPropagation());
+  inp.addEventListener("dblclick", e => e.stopPropagation());
+}
+function w1Abrir(nodo) {
+  const s = EV[1];
+  if (nodo.d) { s.cwd = evCamino(s.fs, nodo) || []; s.sel = null; evW1Pintar(); return; }
+  if (/\.jpg$/i.test(nodo.n)) return w1Dialogo("🏞️ Una foto de un paseo.<br>(Para verla se necesita otro programa: el Visor de imágenes.)", ["Aceptar"], "🖼️", nodo.n);
+  w1Bloc(nodo);
+}
+function w1Bloc(nodo) {
+  const w = $(".w2k"); $$(".w2k-np", w).forEach(x => x.remove());
+  const np = document.createElement("div"); np.className = "w2k-np";
+  np.innerHTML = `<div class="w2k-tit"><span>📝 ${escH(nodo.n)} - Bloc de notas</span><span class="w2k-bx"><i data-x>×</i></span></div><div class="w2k-menu"><button type="button" data-g>💾 Guardar</button><button type="button" data-x>Cerrar</button></div><textarea spellcheck="false"></textarea>`;
+  w.appendChild(np);
+  const ta = $("textarea", np); ta.value = nodo.t;
+  ta.addEventListener("keydown", e => { e.stopPropagation(); if (e.key.length === 1 || e.key === "Enter" || e.key === "Backspace") evToco("teclas"); });
+  np.onclick = e => {
+    if (e.target.closest("[data-g]")) { nodo.t = ta.value; $(".w2k-tit span", np).textContent = "📝 " + nodo.n + " - Bloc de notas (guardado)"; evActualizar(); }
+    else if (e.target.closest("[data-x]")) {
+      if (ta.value === nodo.t) return np.remove();
+      w1Dialogo(`El texto del archivo «${escH(nodo.n)}» ha cambiado.<br>¿Desea guardar los cambios?`, ["Sí", "No", "Cancelar"], "⚠️", "Bloc de notas").then(r => {
+        if (r === "Cancelar") return; if (r === "Sí") nodo.t = ta.value; np.remove(); evActualizar();
+      });
+    }
+  };
+  setTimeout(() => ta.focus(), 30);
+}
+function w1Dialogo(txt, bts, ico = "⚠️", tit = "Confirmar") {
+  return new Promise(ok => {
+    const w = $(".w2k"); if (!w) return ok(null);
+    const f = document.createElement("div"); f.className = "w2k-fondo";
+    f.innerHTML = `<div class="w2k-dlg"><div class="w2k-tit"><span>${escH(tit)}</span><span class="w2k-bx"><i>×</i></span></div><div class="w2k-dlg-c"><span>${ico}</span><p>${txt}</p></div><div class="w2k-dlg-b">${bts.map(b => `<button type="button">${b}</button>`).join("")}</div></div>`;
+    w.appendChild(f); f.addEventListener("pointerdown", e => { e.stopPropagation(); evToco("clics"); });
+    f.onclick = e => { const b = e.target.closest(".w2k-dlg-b button"); if (b) { f.remove(); ok(b.textContent); } };
+  });
+}
+function w1Eliminar(nodo) {
+  const s = EV[1];
+  const txt = nodo.d ? `¿Está seguro de que desea quitar la carpeta «${escH(nodo.n)}» y mover todo su contenido a la Papelera de reciclaje?` : `¿Está seguro de que desea enviar «${escH(nodo.n)}» a la Papelera de reciclaje?`;
+  w1Dialogo(txt, ["Sí", "No"], "🗑️", "Confirmar eliminación de " + (nodo.d ? "carpeta" : "archivo")).then(r => {
+    if (r !== "Sí") return;
+    const pa = evPadre(s.fs, nodo); if (!pa) return;
+    pa.h.splice(pa.h.indexOf(nodo), 1); s.pap.push(nodo); s.sel = null; if (s.clip && s.clip.nodo === nodo) s.clip = null;
+    evArreglarCwd(s); evW1Pintar(); evActualizar();
+  });
+}
+
+/* ===== hoy: la nube ===== */
+function evN2() {
+  const s = EV[2], p = $("#ev-pant");
+  p.innerHTML = `<div class="nb" data-noswipe>
+    <div class="nb-nav"><span>☁️ Mi unidad</span><span class="off">＋</span></div>
+    <div class="nb-url"><span>←</span><span>→</span><span>⟳</span><div>🔒 tu-nube · Mi unidad</div></div>
+    <div class="nb-app">
+      <div class="nb-lado"><button class="nb-nuevo" id="n2-nuevo" type="button">＋ Nuevo</button><div class="on">🏠 Mi unidad</div><div>🕘 Recientes</div><div>⭐ Destacados</div><div id="n2-pap">🗑️ Papelera</div><div class="esp">☁️ 0,2 GB de 15 GB usados</div></div>
+      <div class="nb-main" id="n2-main"><div class="nb-buscar">🔍 Buscar en tu nube</div><div class="nb-ruta" id="n2-ruta"></div><div id="n2-grid"></div></div>
+    </div>
+  </div>`;
+  const w = $(".nb", p), main = $("#n2-main");
+  w.addEventListener("pointerdown", e => { evToco("clics"); if (!e.target.closest(".nb-menu")) n2Cerrar(); });
+  $("#n2-nuevo").onclick = e => { const [x, y] = evBajo(e.currentTarget, w); n2Menu(x, y - 40, [["📁", "Nueva carpeta", "carpeta"], ["📄", "Nuevo documento", "doc"]]); };
+  $("#n2-ruta").onclick = e => { const b = e.target.closest("button"); if (!b) return; s.cwd = s.cwd.slice(0, +b.dataset.r); s.sel = null; evN2Pintar(); };
+  main.addEventListener("click", e => {
+    const pt = e.target.closest(".pt"), c = e.target.closest(".nb-card");
+    if (pt) { const k = +pt.dataset.k; s.sel = s.vista[k]; evN2Pintar(); const nb = $(`#n2-grid .pt[data-k="${k}"]`), [x, y] = evBajo(nb, w); return n2Menu(x - 150, y, N2_ITEM); }
+    if (e.target.closest(".nb-ruta, .nb-buscar")) return;
+    s.sel = c ? s.vista[+c.dataset.k] : null; evN2Pintar();
+  });
+  main.addEventListener("dblclick", e => { const c = e.target.closest(".nb-card"); if (c && !e.target.closest(".pt")) n2Abrir(s.vista[+c.dataset.k]); });
+  main.addEventListener("contextmenu", e => {
+    e.preventDefault(); const c = e.target.closest(".nb-card"), [x, y] = evPunto(e, w);
+    if (c) { s.sel = s.vista[+c.dataset.k]; evN2Pintar(); n2Menu(x, y, N2_ITEM); }
+    else n2Menu(x, y, [["📁", "Nueva carpeta", "carpeta"], ["📄", "Nuevo documento", "doc"]]);
+  });
+  w.addEventListener("dragstart", e => { const c = e.target.closest(".nb-card"); if (!c) return e.preventDefault(); s.arr = s.vista[+c.dataset.k]; e.dataTransfer.setData("text/plain", s.arr.n); });
+  const destino = e => {
+    const c = e.target.closest(".nb-card, .nb-ruta button"); if (!c) return null;
+    const n = c.matches(".nb-card") ? s.vista[+c.dataset.k] : [s.fs, ...s.cwd][+c.dataset.r];
+    return n && n.d && n !== s.arr ? [c, n] : null;
+  };
+  w.addEventListener("dragover", e => { $$(".drop", w).forEach(x => x.classList.remove("drop")); const r = destino(e); if (r) { e.preventDefault(); r[0].classList.add("drop"); } });
+  w.addEventListener("drop", e => {
+    e.preventDefault(); const r = destino(e); $$(".drop", w).forEach(x => x.classList.remove("drop"));
+    if (!r || !s.arr) return;
+    const nodo = s.arr, err = evMover(s, nodo, r[1]); s.arr = null;
+    n2Toast(err || `Se movió «${escH(nodo.n)}» a «${escH(r[1] === s.fs ? "Mi unidad" : r[1].n)}»`);
+    evN2Pintar(); evActualizar();
+  });
+  w.addEventListener("dragend", () => $$(".drop", w).forEach(x => x.classList.remove("drop")));
+  evN2Pintar();
+}
+const N2_ITEM = [["↗️", "Abrir", "abrir"], ["✏️", "Cambiar nombre", "ren"], ["📂", "Mover a…", "mover"], "-", ["🗑️", "Mover a la papelera", "del"]];
+const n2Cerrar = () => $$(".nb-menu").forEach(x => x.remove());
+function n2Menu(x, y, items) {
+  n2Cerrar();
+  const w = $(".nb"), m = document.createElement("div"); m.className = "nb-menu";
+  m.innerHTML = items.map(it => it === "-" ? "<hr>" : `<button type="button" data-op="${it[2]}"><span>${it[0]}</span>${it[1]}</button>`).join("");
+  w.appendChild(m); evUbicar(m, w, x, y);
+  m.addEventListener("pointerdown", e => { e.stopPropagation(); evToco("clics"); });
+  m.onclick = e => { const b = e.target.closest("button"); if (!b) return; n2Cerrar(); N2OP[b.dataset.op](); };
+}
+const n2Sel = () => { const s = EV[2]; return s.sel && evDir(s).h.includes(s.sel) ? s.sel : null; };
+const N2OP = {
+  carpeta: async () => {
+    const s = EV[2], d = evDir(s), n = await n2Pedir("Nueva carpeta", evLibre(d, "Carpeta sin título"), "Crear"); if (!n) return;
+    if (evHallar(d, n)) return n2Toast(`Ya hay algo llamado «${escH(n)}» aquí`);
+    const nodo = { n, d: true, h: [] }; d.h.push(nodo); s.sel = nodo; evN2Pintar(); evActualizar();
+  },
+  doc: async () => {
+    const s = EV[2], d = evDir(s), n = await n2Pedir("Nuevo documento", evLibre(d, "Documento sin título"), "Crear"); if (!n) return;
+    if (evHallar(d, n)) return n2Toast(`Ya hay algo llamado «${escH(n)}» aquí`);
+    const nodo = { n, d: false, t: "" }; d.h.push(nodo); s.sel = nodo; evN2Pintar(); evActualizar(); n2Doc(nodo);
+  },
+  abrir: () => { const it = n2Sel(); if (it) n2Abrir(it); },
+  ren: async () => {
+    const s = EV[2], it = n2Sel(); if (!it) return;
+    const n = await n2Pedir("Cambiar nombre", it.n, "Aceptar"); if (!n || n === it.n) return;
+    const otro = evHallar(evDir(s), n); if (otro && otro !== it) return n2Toast(`Ya hay algo llamado «${escH(n)}» aquí`);
+    it.n = n; evN2Pintar(); evActualizar();
+  },
+  mover: () => { const it = n2Sel(); if (it) n2MoverA(it); },
+  del: () => {
+    const s = EV[2], it = n2Sel(); if (!it) return;
+    const pa = evPadre(s.fs, it); pa.h.splice(pa.h.indexOf(it), 1); s.pap.push(it); s.sel = null; evArreglarCwd(s); evN2Pintar(); evActualizar();
+    n2Toast(`Se movió «${escH(it.n)}» a la papelera`, () => {
+      if (!evExiste(s, pa) || evHallar(pa, it.n)) return;
+      pa.h.push(it); s.pap.splice(s.pap.indexOf(it), 1); evN2Pintar(); evActualizar();
     });
-    return;
-  }
-  cerrar(v);
+  },
+};
+function evN2Pintar() {
+  const s = EV[2], d = evDir(s); if (!$("#n2-grid")) return;
+  $("#n2-ruta").innerHTML = [s.fs, ...s.cwd].map((x, k) => `${k ? '<span class="sepr">›</span>' : ""}<button type="button" data-r="${k}">${k ? escH(x.n) : "Mi unidad"}</button>`).join("");
+  s.vista = evOrden(d).slice();
+  const card = (x, k) => `<div class="nb-card${x === s.sel ? " sel" : ""}" data-k="${k}" draggable="true"><span class="ic">${evIco(x, true)}</span><b>${escH(x.n)}</b><button class="pt" type="button" data-k="${k}" title="Más acciones">⋮</button></div>`;
+  const car = s.vista.map((x, k) => [x, k]).filter(([x]) => x.d), arc = s.vista.map((x, k) => [x, k]).filter(([x]) => !x.d);
+  $("#n2-grid").innerHTML = !s.vista.length ? `<div class="nb-vacio"><span>📂</span>Esta carpeta está vacía.<br>Usa <b>＋ Nuevo</b> para crear algo aquí.</div>`
+    : (car.length ? `<div class="nb-sub">Carpetas</div><div class="nb-grid">${car.map(([x, k]) => card(x, k)).join("")}</div>` : "")
+    + (arc.length ? `<div class="nb-sub">Archivos</div><div class="nb-grid">${arc.map(([x, k]) => card(x, k)).join("")}</div>` : "");
+  $("#n2-pap").textContent = "🗑️ Papelera" + (s.pap.length ? ` (${s.pap.length})` : "");
 }
-function arrastrable(v) {
-  const bar = $(".barra", v.el); let ini = null;
-  bar.addEventListener("pointerdown", e => {
-    if (e.target.closest("button") || v.el.classList.contains("max") || innerWidth <= 700) return;
-    ini = { x: e.clientX, y: e.clientY, l: v.el.offsetLeft, t: v.el.offsetTop }; bar.setPointerCapture(e.pointerId); bar.style.cursor = "grabbing";
+function n2Abrir(nodo) {
+  const s = EV[2];
+  if (nodo.d) { s.cwd = evCamino(s.fs, nodo) || []; s.sel = null; evN2Pintar(); return; }
+  if (/\.jpg$/i.test(nodo.n)) return n2Toast("🏞️ Vista previa: una foto de un paseo");
+  n2Doc(nodo);
+}
+function n2Fondo(html) {
+  const w = $(".nb"), f = document.createElement("div"); f.className = "nb-fondo"; f.innerHTML = `<div class="nb-dlg">${html}</div>`;
+  w.appendChild(f); f.addEventListener("pointerdown", e => { e.stopPropagation(); evToco("clics"); }); return f;
+}
+function n2Pedir(tit, valor, ok) {
+  return new Promise(res => {
+    const f = n2Fondo(`<h4>${tit}</h4><input value="${escH(valor)}" spellcheck="false"><div class="bts"><button type="button" data-no>Cancelar</button><button type="button" class="pri" data-si>${ok}</button></div>`);
+    const inp = $("input", f), fin = v => { f.remove(); res(v); };
+    const tomar = () => { const v = inp.value.trim(); if (!v) return; if (/[\\/]/.test(v)) { inp.style.borderColor = "#b3261e"; return; } fin(v); };
+    inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key.length === 1 || e.key === "Backspace") evToco("teclas"); if (e.key === "Enter") { evToco("teclas"); tomar(); } if (e.key === "Escape") fin(null); });
+    f.onclick = e => { if (e.target.closest("[data-si]")) tomar(); else if (e.target.closest("[data-no]") || e.target === f) fin(null); };
+    setTimeout(() => { inp.focus(); inp.select(); }, 30);
   });
-  bar.addEventListener("pointermove", e => {
-    if (!ini) return;
-    v.el.style.left = Math.min(innerWidth - 80, Math.max(-v.el.offsetWidth + 80, ini.l + e.clientX - ini.x)) + "px";
-    v.el.style.top = Math.min(innerHeight - 90, Math.max(0, ini.t + e.clientY - ini.y)) + "px";
-  });
-  const fin = () => { ini = null; bar.style.cursor = ""; };
-  bar.addEventListener("pointerup", fin); bar.addEventListener("pointercancel", fin);
 }
-function pintarTareas() {
-  const top = VEN.filter(v => !v.el.classList.contains("min")).sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0];
-  $("#abiertas").innerHTML = VEN.map(v => `<button data-id="${v.id}" class="${v === top ? "act" : ""}" title="${esc(v.titulo)}"><span>${APPS[v.app].e}</span><em>${esc(v.titulo.length > 18 ? v.titulo.slice(0, 17) + "…" : v.titulo)}</em></button>`).join("");
-}
-$("#abiertas").onclick = e => {
-  const b = e.target.closest("button"); if (!b) return; const v = VEN.find(x => x.id === +b.dataset.id);
-  if (b.classList.contains("act")) { v.el.classList.add("min"); pintarTareas(); } else enfocar(v);
-};
-
-/* ---------- menú inicio ---------- */
-let menuEl = null;
-function cerrarMenu() { if (menuEl) { menuEl.remove(); menuEl = null; $("#btn-inicio").classList.remove("on"); } }
-$("#btn-inicio").onclick = e => {
-  e.stopPropagation(); if (menuEl) return cerrarMenu();
-  menuEl = document.createElement("div"); menuEl.className = "menu";
-  menuEl.innerHTML = `<div class="usu"><span class="av">👩‍⚕️</span><div><b>Ana Quispe</b><br><small style="color:var(--mut)">Usuario de AulaOS</small></div></div>
-    <div class="apps">${pintarIconos().map(k => `<button data-app="${k}"><span>${APPS[k].e}</span>${APPS[k].n}</button>`).join("")}</div>
-    <div class="energia"><button data-p="sesion">🔒 Cerrar sesión</button><button data-p="reiniciar">🔄 Reiniciar</button><button data-p="apagar">⏻ Apagar</button></div>`;
-  $("#escritorio").append(menuEl); $("#btn-inicio").classList.add("on");
-  menuEl.onclick = ev => {
-    ev.stopPropagation();
-    const a = ev.target.closest("[data-app]"); if (a) { abrirIcono(a.dataset.app); return; }
-    const p = ev.target.closest("[data-p]"); if (p) { cerrarMenu(); energia(p.dataset.p); }
+function n2MoverA(nodo) {
+  const s = EV[2], filas = [], rec = (n, nv) => { filas.push([n, nv]); evOrden(n).filter(x => x.d).forEach(x => rec(x, nv + 1)); };
+  rec(s.fs, 0);
+  const pa = evPadre(s.fs, nodo);
+  const f = n2Fondo(`<h4>Mover «${escH(nodo.n)}»</h4><div class="nb-dest">${filas.map(([n, nv], k) => `<button type="button" data-k="${k}" style="padding-left:${8 + nv * 16}px"${evContiene(nodo, n) || pa === n ? " disabled" : ""}>${nv ? "📁 " + escH(n.n) : "🏠 Mi unidad"}</button>`).join("")}</div><div class="bts"><button type="button" data-no>Cancelar</button></div>`);
+  f.onclick = e => {
+    const b = e.target.closest(".nb-dest button");
+    if (b && !b.disabled) { const dest = filas[+b.dataset.k][0], err = evMover(s, nodo, dest); f.remove(); n2Toast(err || `Se movió «${escH(nodo.n)}» a «${escH(dest === s.fs ? "Mi unidad" : dest.n)}»`); evN2Pintar(); evActualizar(); }
+    else if (e.target.closest("[data-no]") || e.target === f) f.remove();
   };
-};
-document.addEventListener("click", e => { if (menuEl && !e.target.closest(".menu")) cerrarMenu(); });
-
-/* ---------- apagar bien / desenchufar ---------- */
-function energia(modo) {
-  const sucias = VEN.filter(v => v.sucio);
-  if (sucias.length) {
-    dialogo(`<h3>Hay cambios sin guardar</h3><p>${sucias.map(v => "🗒️ " + esc(v.titulo.replace(/^\* /, ""))).join("<br>")}</p><p>El SO te avisa antes de apagar para que no pierdas tu trabajo.</p><div class="fila"><button class="bt sec" data-r="x">Cancelar</button><button class="bt peligro" data-r="no">Apagar sin guardar</button></div>`, r => { if (r === "no") { sucias.forEach(v => v.sucio = false); energia(modo); } });
-    return;
-  }
-  apagarOrdenado(modo);
 }
-async function apagarOrdenado(modo) {
-  const t = { sesion: "Cerrando sesión…", reiniciar: "Reiniciando…", apagar: "Apagando…" }[modo];
-  ver("apagando"); $("#apg-t").textContent = t; $("#apg-s").textContent = "Cerrando programas y guardando la configuración en el disco…";
-  await espera(1600);
-  VEN.slice().forEach(cerrar); sesion = false; quitarAvisos();
-  if (modo === "sesion") { ver("login"); $("#lg-pass").value = ""; $("#lg-mal").textContent = ""; return; }
-  $("#apg-s").textContent = "Vaciando la RAM…"; await espera(900);
-  if (modo === "reiniciar") return encender();
-  ver("apagado"); $("#ap-msj").innerHTML = "Se apagó correctamente ✔<br>Lo guardado en el disco sigue ahí. Lo que estaba en la RAM se borró.";
+function n2Doc(nodo) {
+  const w = $(".nb"); $$(".nb-doc", w).forEach(x => x.remove());
+  const d = document.createElement("div"); d.className = "nb-doc";
+  d.innerHTML = `<div class="nb-doc-cab"><button type="button" data-x title="Volver">←</button><b>📄 ${escH(nodo.n)}</b><span>☁️ Guardado en la nube</span></div><div class="nb-hoja"><textarea spellcheck="false" placeholder="Escribe aquí…"></textarea></div>`;
+  w.appendChild(d);
+  const ta = $("textarea", d), est = $(".nb-doc-cab span", d); ta.value = nodo.t; let tg = null;
+  ta.addEventListener("keydown", e => { e.stopPropagation(); if (e.key.length === 1 || e.key === "Enter" || e.key === "Backspace") evToco("teclas"); });
+  ta.addEventListener("input", () => { nodo.t = ta.value; est.textContent = "⏳ Guardando…"; clearTimeout(tg); tg = setTimeout(() => { est.textContent = "✓ Guardado en la nube"; evActualizar(); }, 700); });
+  $("[data-x]", d).onclick = () => { d.remove(); evN2Pintar(); evActualizar(); };
+  setTimeout(() => ta.focus(), 30);
 }
-function desenchufar() {
-  const perdidos = VEN.filter(v => v.sucio).length;
-  VEN.slice().forEach(cerrar); sesion = false; quitarAvisos(); cerrarMenu(); $$(".velo").forEach(x => x.remove());
-  apagadoMal = true; tono(90, .5, "square", .3);
-  ver("apagado");
-  $("#ap-msj").innerHTML = "⚡ ¡Se fue la luz!<br>" + (perdidos ? `Se perdió el texto que <b>no estaba guardado</b> (${perdidos} ${perdidos > 1 ? "documentos" : "documento"}): estaba solo en la RAM.` : "Todo lo que estaba en la RAM se borró de golpe.") + "<br>Enciéndela de nuevo para ver qué pasa.";
+function n2Toast(txt, deshacer) {
+  const w = $(".nb"); if (!w) return; $$(".nb-toast", w).forEach(x => x.remove());
+  const t = document.createElement("div"); t.className = "nb-toast"; t.innerHTML = `<span>${txt}</span>${deshacer ? '<button type="button">Deshacer</button>' : ""}`;
+  w.appendChild(t); t.addEventListener("pointerdown", e => e.stopPropagation());
+  if (deshacer) $("button", t).onclick = () => { deshacer(); t.remove(); };
+  setTimeout(() => t.remove(), 5000);
 }
 
-/* ---------- avisos y diálogos ---------- */
-function aviso(e, t, x, ms = 5000) {
-  if (!sesion) return;
-  const a = document.createElement("div"); a.className = "aviso"; a.innerHTML = `<span>${e}</span><div><b>${esc(t)}</b>${x}</div>`;
-  $("#avisos").append(a); tono(760, .08); setTimeout(() => a.remove(), ms);
-}
-function quitarAvisos() { $("#avisos").innerHTML = ""; }
-function dialogo(html, cb, alAbrir) {
-  const v = document.createElement("div"); v.className = "velo"; v.innerHTML = `<div class="dialogo">${html}</div>`;
-  $("#escritorio").append(v);
-  v.addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (b) { const inp = $("input", v); v.remove(); cb(b.dataset.r, inp && inp.value); } });
-  v.addEventListener("keydown", e => { if (e.key === "Enter") { const b = $('[data-r="si"]', v); if (b) b.click(); } });
-  if (alAbrir) alAbrir(v);
-}
+/* teclas de las ventanas (Supr, F2, Enter, Retroceso) */
+addEventListener("keydown", e => {
+  if (!D[i] || D[i].id !== "ev-d" || !evCerca || evE === 0 || e.target.closest("input, textarea")) return;
+  if (evE === 1 && $(".w2k-fondo")) return;
+  if (evE === 2 && $(".nb-fondo, .nb-doc")) return;
+  const op = evE === 1 ? W1OP : N2OP;
+  if (e.key === "Delete") { e.preventDefault(); op.del(); }
+  else if (e.key === "F2") { e.preventDefault(); op.ren(); }
+  else if (e.key === "Enter") { e.preventDefault(); op.abrir(); }
+  else if (e.key === "Backspace" && evE === 1) { e.preventDefault(); W1OP.arriba(); }
+});
 
-/* ---------- APPS ---------- */
-const INI = {};
-
-/* Bloc de notas */
-INI.notas = (v, op) => {
-  v.archivo = op.archivo || null;      // { carpeta, n }
-  const c = $(".cuerpo", v.el);
-  c.innerHTML = `<div class="notas"><div class="herr"><button class="bt" data-a="g">💾 Guardar</button><button class="bt sec" data-a="n">📄 Nuevo</button><span class="estado-g"></span></div><textarea placeholder="Escribe aquí… (esto vive en la RAM hasta que lo guardes en el disco)"></textarea></div>`;
-  const ta = $("textarea", c);
-  if (v.archivo) { const f = buscar(v.archivo.carpeta, v.archivo.n); ta.value = f ? f.t || "" : ""; }
-  const estado = () => { const s = $(".estado-g", c); s.className = "estado-g" + (v.sucio ? " sucio" : ""); s.textContent = v.sucio ? "● Sin guardar (solo en la RAM)" : v.archivo ? "✔ Guardado en el disco" : ""; setTitulo(v, (v.sucio ? "* " : "") + (v.archivo ? v.archivo.n : "Sin título") + " — Bloc de notas"); };
-  v.estado = estado; v.ta = ta;
-  ta.addEventListener("input", () => { if (!v.sucio) { v.sucio = true; estado(); } v.ram = 60 + ta.value.length / 50; });
-  c.onclick = e => { const b = e.target.closest("[data-a]"); if (!b) return; if (b.dataset.a === "g") guardarNota(v); else abrir("notas"); };
-  estado(); setTimeout(() => ta.focus(), 50);
-};
-function guardarNota(v, luego) {
-  const hecho = () => { const f = buscar(v.archivo.carpeta, v.archivo.n); f.t = v.ta.value; v.sucio = false; v.estado(); refrescarExpl(v.archivo); tono(660, .1); aviso("💾", "Guardado", `${esc(v.archivo.n)} se guardó en <b>${esc(v.archivo.carpeta)}</b>.`, 3000); luego && luego(); };
-  if (v.archivo) return hecho();
-  dialogo(`<h3>💾 Guardar como</h3><p>Se guardará en la carpeta <b>Documentos</b> del disco.</p><input value="Mi nota" aria-label="Nombre del archivo"><div class="fila"><button class="bt sec" data-r="x">Cancelar</button><button class="bt" data-r="si">Guardar</button></div>`, (r, nom) => {
-    if (r !== "si") return;
-    nom = (nom || "Mi nota").trim().replace(/[\\/:*?"<>|]/g, "") || "Mi nota"; if (!/\.txt$/i.test(nom)) nom += ".txt";
-    if (buscar("Documentos", nom)) { let k = 2; const base = nom.replace(/\.txt$/i, ""); while (buscar("Documentos", `${base} (${k}).txt`)) k++; nom = `${base} (${k}).txt`; }
-    disco.Documentos.push({ n: nom, t: "", nuevo: true }); v.archivo = { carpeta: "Documentos", n: nom }; hecho();
-  }, d => { const i = $("input", d); i.focus(); i.select(); });
-}
-function buscar(carpeta, n) { return (carpeta === "USB (E:)" ? (usb ? USB_ARCH : []) : disco[carpeta] || []).find(f => f.n === n); }
-
-/* Mis archivos */
-const CARPETAS = ["Documentos", "Imágenes", "Descargas", "Música", "Papelera"];
-INI.archivos = (v, op) => {
-  v.carpeta = op.carpeta || "Documentos"; v.sel = null;
-  const c = $(".cuerpo", v.el);
-  c.innerHTML = `<div class="expl"><div class="lado"></div><div class="der"><div class="ruta"><span class="r"></span><div class="acc"></div></div><div class="lista"></div></div></div>`;
-  v.pintar = () => {
-    const lista = v.carpeta === "USB (E:)" ? USB_ARCH : disco[v.carpeta];
-    const cs = [...CARPETAS, ...(usb ? ["USB (E:)"] : [])];
-    $(".lado", c).innerHTML = cs.map(k => `<button data-c="${k}" class="${k === v.carpeta ? "on" : ""}">${{ Documentos: "📄", "Imágenes": "🖼️", Descargas: "⬇️", "Música": "🎵", Papelera: "🗑️", "USB (E:)": "🔌" }[k]} ${k}</button>`).join("");
-    $(".r", c).textContent = v.carpeta === "USB (E:)" ? "E:\\" : v.carpeta === "Papelera" ? "Papelera de reciclaje" : "C:\\Usuarios\\Ana\\" + v.carpeta;
-    const sel = v.sel && lista.find(f => f.n === v.sel);
-    $(".acc", c).innerHTML = v.carpeta === "Papelera"
-      ? `<button class="bt sec" data-a="rest" ${sel ? "" : "disabled"}>↩ Restaurar</button><button class="bt peligro" data-a="vaciar" ${lista.length ? "" : "disabled"}>Vaciar papelera</button>`
-      : `<button class="bt sec" data-a="abrir" ${sel ? "" : "disabled"}>Abrir</button>${v.carpeta === "USB (E:)" ? `<button class="bt sec" data-a="copiar" ${sel ? "" : "disabled"}>📋 Copiar a Documentos</button><button class="bt sec" data-a="expulsar">⏏ Expulsar</button>` : `<button class="bt sec" data-a="borrar" ${sel ? "" : "disabled"}>🗑️ Eliminar</button>`}`;
-    $(".lista", c).innerHTML = lista.length ? lista.map(f => `<button class="arch ${f.n === v.sel ? "sel" : ""} ${f.nuevo ? "nuevo" : ""}" data-n="${esc(f.n)}"><span>${ICO(f.n)}</span>${esc(f.n)}</button>`).join("") : `<p class="vacio">${v.carpeta === "Papelera" ? "La papelera está vacía." : "Esta carpeta está vacía."}</p>`;
-    lista.forEach(f => delete f.nuevo);
-    setTitulo(v, (v.carpeta === "Papelera" ? "Papelera" : v.carpeta) + " — Mis archivos");
-  };
-  c.addEventListener("click", e => {
-    const cb = e.target.closest("[data-c]"); if (cb) { v.carpeta = cb.dataset.c; v.sel = null; v.pintar(); return; }
-    const f = e.target.closest(".arch"); if (f) { v.sel = f.dataset.n; v.pintar(); if (matchMedia("(pointer: coarse)").matches && v.carpeta !== "Papelera") abrirArchivo(v.carpeta, v.sel); return; }
-    const a = e.target.closest("[data-a]"); if (!a || a.disabled) return;
-    const lista = disco[v.carpeta];
-    if (a.dataset.a === "abrir") abrirArchivo(v.carpeta, v.sel);
-    if (a.dataset.a === "borrar") { const k = lista.findIndex(x => x.n === v.sel); const [x] = lista.splice(k, 1); x.de = v.carpeta; disco.Papelera.push(x); v.sel = null; refrescarExpl(); tono(300, .12); aviso("🗑️", "Enviado a la papelera", "Todavía lo puedes recuperar desde la Papelera.", 3000); }
-    if (a.dataset.a === "rest") { const k = lista.findIndex(x => x.n === v.sel); const [x] = lista.splice(k, 1); (disco[x.de] || disco.Documentos).push(Object.assign(x, { nuevo: true })); v.sel = null; refrescarExpl(); tono(600, .1); aviso("↩", "Restaurado", `${esc(x.n)} volvió a ${esc(x.de)}.`, 3000); }
-    if (a.dataset.a === "vaciar") dialogo(`<h3>¿Vaciar la papelera?</h3><p>Los ${lista.length} archivos se borrarán <b>para siempre</b>.</p><div class="fila"><button class="bt sec" data-r="x">Cancelar</button><button class="bt peligro" data-r="si">Vaciar</button></div>`, r => { if (r === "si") { disco.Papelera = []; refrescarExpl(); tono(200, .3); } });
-    if (a.dataset.a === "copiar") { const f0 = USB_ARCH.find(x => x.n === v.sel); let n = f0.n; if (buscar("Documentos", n)) n = n.replace(/(\.\w+)$/, " (copia)$1"); disco.Documentos.push({ ...f0, n, nuevo: true }); refrescarExpl(); aviso("📋", "Copiado", `${esc(n)} ahora también está en Documentos (disco C:).`, 3000); }
-    if (a.dataset.a === "expulsar") quitarUSB(true);
-  });
-  c.addEventListener("dblclick", e => { const f = e.target.closest(".arch"); if (f && v.carpeta !== "Papelera") abrirArchivo(v.carpeta, f.dataset.n); });
-  v.pintar();
-};
-function refrescarExpl() { VEN.filter(v => v.app === "archivos").forEach(v => v.pintar()); const p = $('.icono[data-app="papelera"] span'); if (p) p.textContent = "🗑️"; }
-function abrirArchivo(carpeta, n) {
-  const f = buscar(carpeta, n), ext = n.split(".").pop().toLowerCase();
-  if (ext === "txt") { const ya = VEN.find(v => v.app === "notas" && v.archivo && v.archivo.n === n && v.archivo.carpeta === carpeta); if (ya) return enfocar(ya); abrir("notas", { archivo: { carpeta, n } }); }
-  else if (ext === "jpg") { const v = abrir("visor", { f }); }
-  else if (ext === "bloqueado") { tono(150, .4, "square"); dialogo(`<h3>🔒 Archivo cifrado</h3><p><b>${esc(n)}</b> fue secuestrado por un ransomware. Su contenido ahora es basura ilegible:</p><p style="font-family:monospace;background:#111;color:#f87171;padding:8px;border-radius:6px">Ã¥#@!x9%&Ð…ÿ¤ß¶</p><div class="fila"><button class="bt" data-r="x">Entendido</button></div>`, () => {}); ev("abrioBloqueado"); }
-  else if (ext === "docx") {
-    if (H.writer) abrir("writer", { archivo: { carpeta, n } });
-    else if (H.crack) abrir("word", { archivo: { carpeta, n } });
-    else dialogo(`<h3>📘 No hay un programa para abrir este archivo</h3><p><b>${esc(n)}</b> es un documento de Word, pero Word está <b>sin licencia</b> en este equipo.</p><div class="fila"><button class="bt sec" data-r="x">Cerrar</button><button class="bt" data-r="si">🌐 Buscar una solución en internet</button></div>`, r => { if (r === "si") navAbrir().ir("inicio"); });
-  }
-  else if (n === CRACK) abrirCrack();
-  else if (n === LIBRE) { const v = abrir("instalador", { tipo: "libre" }); }
-  else if (ext === "exe") dialogo(`<h3>⚠ Control de seguridad</h3><p>¿Quieres permitir que <b>${esc(n)}</b> haga cambios en tu equipo?<br><br>Solo instala programas que vengan de un lugar <b>confiable</b>.</p><div class="fila"><button class="bt" data-r="x">No, gracias</button><button class="bt sec" data-r="si">Sí</button></div>`, r => { if (r === "si") aviso("🛡️", "Instalación bloqueada", "El antivirus detectó que este programa no es confiable."); });
-  else aviso(ICO(n), "Abrir " + n, ext === "pdf" ? "En una PC real se abriría en el lector de PDF." : ext === "mp3" ? "🎵 Reproduciendo… (en una PC real sonaría la canción)." : "No hay un programa para este tipo de archivo.", 3500);
-}
-APPS.visor = { e: "🖼️", n: "Fotos", ram: 150, cpu: 2, w: 480, h: 380 };
-INI.visor = (v, op) => { $(".cuerpo", v.el).innerHTML = `<div class="visor"><div>${op.f.e || "🖼️"}<small>${esc(op.f.n)}</small></div></div>`; v.titulo = op.f.n + " — Fotos"; };
-
-/* Calculadora */
-INI.calc = v => {
-  const c = $(".cuerpo", v.el); let exp = "";
-  c.innerHTML = `<div class="calc"><div class="vis">0</div>${["7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "C", "0", ".", "+"].map(k => `<button class="${"÷×−+".includes(k) ? "op" : ""}">${k}</button>`).join("")}<button class="ig" style="grid-column:1/-1">=</button></div>`;
-  c.onclick = e => {
-    const b = e.target.closest("button"); if (!b) return; const k = b.textContent;
-    if (k === "C") exp = ""; else if (k === "=") { try { const r = Function('"use strict";return (' + exp.replace(/÷/g, "/").replace(/×/g, "*").replace(/−/g, "-") + ")")(); exp = Number.isFinite(r) ? String(+r.toFixed(8)) : "Error"; } catch (_) { exp = "Error"; } }
-    else { if (exp === "Error") exp = ""; exp += k; }
-    $(".vis", c).textContent = exp || "0"; tono(500 + Math.random() * 100, .03);
-  };
-};
-
-
-/* Configuración */
-const FONDOS = ["linear-gradient(135deg,#1e5a46 0%,#2f63e0 100%)", "linear-gradient(135deg,#b3752c,#6b4a8f)", "linear-gradient(160deg,#0d1b2a,#2f6f4f)", "linear-gradient(135deg,#e11d48,#f59e0b)", "#35513f"];
-INI.conf = v => {
-  const c = $(".cuerpo", v.el);
-  c.innerHTML = `<div class="conf"><div><h3>ℹ️ Acerca de este equipo</h3><div class="ficha"><span>Sistema</span><b>AulaOS 2.0</b><span>Procesador</span><b>AulaCore · 4 núcleos · 3.2 GHz</b><span>Memoria RAM</span><b>8 GB</b><span>Almacenamiento</span><b>SSD de 512 GB</b><span>Usuario</span><b>Ana Quispe</b></div><p style="font-size:.82rem;color:var(--mut);margin:6px 0 0">En tu celular lo encuentras en Ajustes → Acerca del teléfono.</p></div><div><h3>🎨 Fondo de pantalla</h3><div class="fondos">${FONDOS.map((f, k) => `<button data-f="${k}" style="background:${f}" aria-label="Fondo ${k + 1}"></button>`).join("")}</div></div><div><h3>🔄 Actualizaciones</h3><button class="bt" data-a="up">Buscar actualizaciones</button> <span class="upm" style="font-size:.85rem"></span></div></div>`;
-  c.onclick = e => {
-    const f = e.target.closest("[data-f]"); if (f) { $("#escritorio").style.setProperty("--fondo", FONDOS[+f.dataset.f]); $$(".fondos button", c).forEach(b => b.classList.toggle("on", b === f)); }
-    if (e.target.closest('[data-a="up"]')) { const m = $(".upm", c); m.textContent = "Buscando…"; setTimeout(() => { m.textContent = "✔ AulaOS está al día."; tono(660, .1); }, 1500); }
-  };
-};
-
-/* Administrador de tareas */
-const SIS = [["⚙️ Núcleo del sistema (kernel)", 900, 2], ["🖥️ Escritorio y ventanas", 350, 2], ["🛡️ Antivirus", 220, 1], ["📶 Servicio de red (Wi-Fi)", 60, .5], ["🔊 Servicio de sonido", 40, .3], ["🖨️ Cola de impresión", 25, .1]];
-INI.admin = v => {
-  const c = $(".cuerpo", v.el); v.selId = null; v.hist = { cpu: [], ram: [] };
-  c.innerHTML = `<div class="admin"><div class="graficos"><div class="graf"><b><span>🧠 Procesador</span><span class="vc"></span></b><canvas class="gc" width="300" height="60"></canvas></div><div class="graf"><b><span>💭 Memoria RAM</span><span class="vr"></span></b><canvas class="gr" width="300" height="60"></canvas></div></div><div class="tabla"><table><thead><tr><th>Proceso</th><th>Procesador</th><th>Memoria</th><th>Estado</th></tr></thead><tbody></tbody></table></div><div class="pie"><span class="info" style="font-size:.78rem;color:var(--mut)">Selecciona un programa para cerrarlo a la fuerza.</span><button class="bt peligro" style="margin-left:auto" disabled>Finalizar tarea</button></div></div>`;
-  const tb = $("tbody", c), btn = $(".pie .bt", c);
-  ev("abrioAdmin");
-  const tick = () => {
-    const filas = SIS.filter(s => !(H.antivirusOff && s[0].includes("Antivirus"))).map(s => ({ n: s[0], ram: s[1], cpu: s[2] * (0.5 + Math.random()), sis: true }))
-      .concat(H.minero ? [{ id: "minero", n: "⛏️ svch0st_miner.exe", ram: 1400, cpu: 78 + Math.random() * 12, cuelga: true }] : [])
-      .concat(VEN.filter(x => x !== v || true).map(x => ({ id: x.id, n: x.nombre || APPS[x.app].e + " " + APPS[x.app].n, ram: x.ram, cpu: x.colgada ? 24 + Math.random() * 8 : x.cpu * (0.4 + Math.random() * 1.2), cuelga: x.colgada })));
-    const cpu = Math.min(100, filas.reduce((a, f) => a + f.cpu, 0)), ram = filas.reduce((a, f) => a + f.ram, 0);
-    v.hist.cpu.push(cpu); v.hist.ram.push(ram / 8192 * 100); if (v.hist.cpu.length > 40) { v.hist.cpu.shift(); v.hist.ram.shift(); }
-    $(".vc", c).textContent = Math.round(cpu) + " %"; $(".vr", c).textContent = (ram / 1024).toFixed(1) + " / 8 GB";
-    dibujar($(".gc", c), v.hist.cpu, "#2f63e0"); dibujar($(".gr", c), v.hist.ram, "#6b4a8f");
-    tb.innerHTML = filas.map(f => `<tr class="${f.sis ? "sis" : ""} ${f.cuelga ? "cuelga" : ""} ${f.id && f.id === v.selId ? "sel" : ""}" data-id="${f.id || ""}"><td>${esc(f.n)}</td><td>${f.cpu.toFixed(1)} %</td><td>${Math.round(f.ram)} MB</td><td>${f.cuelga ? "No responde" : "Activo"}</td></tr>`).join("");
-    if (v.selId === "minero") { btn.disabled = !H.minero; $(".info", c).textContent = H.minero ? "Se cerrará: svch0st_miner.exe (proceso sospechoso)" : "El proceso se cerró… por ahora."; return; }
-    const sel = VEN.find(x => x.id === v.selId);
-    btn.disabled = !sel || sel === v;
-    $(".info", c).textContent = sel ? (sel === v ? "No puedes cerrar el administrador desde aquí 🙂" : "Se cerrará: " + (sel.nombre || APPS[sel.app].n) + (sel.sucio ? " · ⚠ perderás lo no guardado" : "")) : "Toca un programa de la lista para seleccionarlo.";
-  };
-  tb.onclick = e => { const tr = e.target.closest("tr"); if (!tr) return; if (tr.dataset.id === "minero") { v.selId = "minero"; tick(); return; } if (!tr.dataset.id) { aviso("🔒", "Proceso del sistema", "Los procesos del sistema no se deben cerrar: el equipo podría dejar de funcionar.", 3500); return; } v.selId = +tr.dataset.id; tick(); };
-  v.matarMinero = () => { if (!H.minero) return; H.minero = false; v.selId = null; tono(250, .2); aviso("✔", "Tarea finalizada", "Se cerró svch0st_miner.exe.", 3000); tick(); setTimeout(() => { if (H.crack && !H.minero) { H.minero = true; tono(150, .4, "square"); aviso("⛏️", "svch0st_miner.exe se volvió a abrir solo", "El virus se reinicia cada vez que lo cierras.", 6000); ev("mineroVuelve"); } }, 3500); };
-  btn.onclick = () => { if (v.selId === "minero") return v.matarMinero(); const x = VEN.find(y => y.id === v.selId); if (!x) return; cerrar(x); v.selId = null; tono(250, .2); aviso("✔", "Tarea finalizada", "El SO cerró el programa y liberó su memoria RAM.", 3000); tick(); };
-  tick(); v.timer = setInterval(tick, 1000);
-};
-function dibujar(cv, datos, col) {
-  const g = cv.getContext("2d"), W = cv.width, H = cv.height; g.clearRect(0, 0, W, H);
-  g.strokeStyle = "#ece8dc"; g.lineWidth = 1; for (let y = 15; y < H; y += 15) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-  if (datos.length < 2) return;
-  const px = k => W - (datos.length - 1 - k) * (W / 39), py = d => H - 2 - d / 100 * (H - 4);
-  g.beginPath(); datos.forEach((d, k) => k ? g.lineTo(px(k), py(d)) : g.moveTo(px(k), py(d)));
-  g.strokeStyle = col; g.lineWidth = 2; g.stroke();
-  g.lineTo(px(datos.length - 1), H); g.lineTo(px(0), H); g.closePath(); g.fillStyle = col + "22"; g.fill();
-}
-
-/* ---------- experimentos de la guía ---------- */
-function ponerUSB() {
-  if (!sesion) return alert0("Primero enciende la computadora e inicia sesión.");
-  if (usb) return quitarUSB(true);
-  aviso("🔌", "Nuevo dispositivo detectado", "El SO está reconociendo la memoria USB…", 2500);
-  setTimeout(() => { usb = true; $("#usb-ico").hidden = false; $("#d-usb").textContent = "⏏ Expulsar USB"; refrescarExpl(); aviso("✔", "Memoria USB lista", "Ábrela en <b>Mis archivos → USB (E:)</b>.", 5000); }, 2600);
-}
-function quitarUSB(bien) {
-  usb = false; $("#usb-ico").hidden = true; $("#d-usb").textContent = "🔌 Conectar USB";
-  VEN.filter(v => v.app === "archivos" && v.carpeta === "USB (E:)").forEach(v => { v.carpeta = "Documentos"; v.sel = null; });
-  refrescarExpl(); aviso("⏏", bien ? "Ya puedes retirar la USB" : "USB retirada", bien ? "El SO terminó de escribir en ella. Así no se dañan los archivos." : "", 3500);
-}
-function colgar() {
-  if (!sesion) return alert0("Primero enciende la computadora e inicia sesión.");
-  const v = abrir("nav"); setTitulo(v, "Juego pesado"); v.nombre = "🎮 Juego pesado"; v.ram = 2400; v.cpu = 20;
-  setTimeout(() => { v.colgada = true; v.el.classList.add("colgada"); tono(200, .4, "square"); aviso("⏳", "Juego pesado no responde", "Prueba cerrarlo con ✕… luego usa el Administrador de tareas.", 6000); }, 1500);
-}
-function alert0(t) { const a = document.createElement("div"); a.className = "aviso"; a.style.cssText = "position:fixed;right:10px;top:60px;z-index:9999"; a.innerHTML = `<span>ℹ️</span><div>${t}</div>`; document.body.append(a); setTimeout(() => a.remove(), 3000); }
-$("#doc-b").onclick = () => $("#doc-c").hidden = !$("#doc-c").hidden;
-$("#d-usb").onclick = ponerUSB;
-$("#d-cuelga").onclick = colgar;
-$("#d-notif").onclick = () => sesion ? aviso("💬", "WhatsApp · Grupo Enfermería", "¿Ya abrieron el simulador? 😄") : alert0("Primero inicia sesión.");
-$("#d-bat").onclick = () => { if (!sesion) return alert0("Primero inicia sesión."); $("#bat").textContent = "🪫"; aviso("🪫", "Batería baja: 10 %", "Conecta el cargador. El SO activó el ahorro de energía.", 6000); };
-$("#d-corte").onclick = () => { if ($("#apagado").hidden) desenchufar(); else alert0("La computadora ya está apagada."); };
-$("#d-reset").onclick = e => { e.preventDefault(); cerrarHist(); restaurarSistema(true); VEN.slice().forEach(cerrar); disco = DISCO0(); usb = false; apagadoMal = false; sesion = false; $("#bat").textContent = "🔋"; $("#usb-ico").hidden = true; $("#d-usb").textContent = "🔌 Conectar USB"; $("#escritorio").style.removeProperty("--fondo"); $$("#guia input").forEach(i => i.checked = false); ver("apagado"); $("#ap-msj").textContent = "Una computadora de práctica. Presiona el botón para encenderla."; };
-const GUIA = [
-  "Enciende la computadora y observa la revisión inicial: el equipo revisa sus piezas antes de cargar el SO.",
-  "Fíjate en el mensaje «Copiando el sistema del disco a la RAM»: así empieza a trabajar el SO.",
-  "Inicia sesión: prueba primero una contraseña incorrecta.",
-  "Abre 2 o 3 programas: mueve, minimiza y maximiza ventanas.",
-  "Abre el Administrador de tareas: mira cómo sube la RAM al abrir el Navegador.",
-  "«Colgar una app»: intenta cerrarla y luego usa Finalizar tarea.",
-  "Bloc de notas: escribe algo y guárdalo. Míralo en Mis archivos → Documentos.",
-  "Escribe otro texto SIN guardar y pulsa «Desenchufar». Enciende: ¿qué se perdió y qué no?",
-  "Elimina un archivo, recupéralo de la Papelera.",
-  "Conecta la USB, ábrela en Mis archivos, copia un archivo y expúlsala correctamente.",
-  "Configuración → Acerca de este equipo (como en el celular).",
-  "Apaga correctamente desde el menú Inicio.",
+/* guías */
+const EV_GUIA = [
+  `<h3>📖 Guía · la terminal (1980)</h3>
+   <p class="peq">Escribe la orden, deja un <b>espacio</b>, escribe el nombre y pulsa <b>Enter</b>. Escribe los nombres <b>sin espacios ni tildes</b>.</p>
+   <table><tr><th>Orden</th><th>Qué hace</th><th>Ejemplo</th></tr>
+   <tr><td><code>pwd</code></td><td>Muestra en qué carpeta estás (la ruta)</td><td><code>pwd</code></td></tr>
+   <tr><td><code>ls</code></td><td>Muestra lo que hay en la carpeta</td><td><code>ls</code></td></tr>
+   <tr><td><code>mkdir</code></td><td>Crea una carpeta (o varias)</td><td><code>mkdir Enfermeria</code></td></tr>
+   <tr><td><code>cd</code></td><td>Entra a una carpeta</td><td><code>cd Enfermeria</code></td></tr>
+   <tr><td><code>cd ..</code></td><td>Sube a la carpeta de arriba</td><td><code>cd ..</code></td></tr>
+   <tr><td><code>echo … &gt;</code></td><td>Crea un archivo con ese texto adentro</td><td><code>echo Hola &gt; notas.txt</code></td></tr>
+   <tr><td><code>touch</code></td><td>Crea un archivo vacío</td><td><code>touch notas.txt</code></td></tr>
+   <tr><td><code>cat</code></td><td>Muestra lo que dice un archivo</td><td><code>cat notas.txt</code></td></tr>
+   <tr><td><code>mv</code></td><td>Mueve a una carpeta (o cambia el nombre)</td><td><code>mv notas.txt Fotos</code></td></tr>
+   <tr><td><code>cp</code></td><td>Copia un archivo</td><td><code>cp notas.txt copia.txt</code></td></tr>
+   <tr><td><code>rm</code></td><td>Elimina un archivo <b>para siempre</b></td><td><code>rm notas.txt</code></td></tr>
+   <tr><td><code>rmdir</code></td><td>Elimina una carpeta vacía</td><td><code>rmdir Vieja</code></td></tr>
+   <tr><td><code>tree</code></td><td>Dibuja el árbol de carpetas</td><td><code>tree</code></td></tr>
+   <tr><td><code>clear</code></td><td>Limpia la pantalla</td><td><code>clear</code></td></tr></table>
+   <p class="peq" style="margin-top:8px !important">💡 Con <b>↑</b> repites la orden anterior. Con <b>Tab</b> la terminal completa el nombre por ti.</p>`,
+  `<h3>📖 Guía · las ventanas (2000)</h3>
+   <ol>
+     <li><b>Crear una carpeta:</b> menú <b>Archivo ▸ Nueva carpeta</b> (o clic derecho en el espacio en blanco). Escribe el nombre y pulsa <b>Enter</b>.</li>
+     <li><b>Entrar:</b> doble clic en la carpeta. <b>Salir:</b> botón <b>⬆ Arriba</b>, o clic en el árbol de la izquierda.</li>
+     <li><b>Crear un archivo de texto:</b> <b>Archivo ▸ Nuevo documento de texto</b>. Ponle nombre, ábrelo con doble clic, escribe en el <b>Bloc de notas</b> y pulsa <b>💾 Guardar</b>.</li>
+     <li><b>Mover:</b> arrastra el archivo hasta la carpeta. O selecciónalo, <b>✂️ Cortar</b>, entra a la carpeta y <b>📋 Pegar</b>.</li>
+     <li><b>Eliminar:</b> selecciónalo y pulsa <b>❌</b> (o la tecla <b>Supr</b>). Se va a la <b>Papelera de reciclaje</b>.</li>
+   </ol>
+   <p class="peq">💡 Fíjate en la barra <b>Dirección</b>: es la misma ruta que escribías en la terminal, pero con <code>\\</code>.</p>`,
+  `<h3>📖 Guía · la nube (hoy)</h3>
+   <ol>
+     <li><b>Crear una carpeta:</b> botón <b>＋ Nuevo ▸ Nueva carpeta</b>, escribe el nombre y <b>Crear</b>.</li>
+     <li><b>Entrar:</b> doble clic en la carpeta. <b>Salir:</b> toca un nombre de la ruta de arriba (<b>Mi unidad › …</b>).</li>
+     <li><b>Crear el documento:</b> <b>＋ Nuevo ▸ Nuevo documento</b>, ponle nombre y escribe. <b>Se guarda solo</b> en internet.</li>
+     <li><b>Mover:</b> arrastra el documento hasta la carpeta, o usa <b>⋮ ▸ Mover a…</b></li>
+     <li><b>Eliminar:</b> <b>⋮ ▸ Mover a la papelera</b>. Si te equivocas, pulsa <b>Deshacer</b>.</li>
+   </ol>
+   <p class="peq">💡 Así funcionan Google Drive, OneDrive o iCloud: lo que guardas aquí lo abres desde tu celular o desde cualquier computadora.</p>`,
 ];
-$("#guia").innerHTML = GUIA.map((g, k) => `<label><input type="checkbox"> ${k + 1}. ${g}</label>`).join("");
+$("#ev-guia-b").onclick = () => { const g = $("#ev-guia"); g.innerHTML = `<button class="bt sec cerrar-g" type="button" data-cerrar>✕ Cerrar</button>` + EV_GUIA[evE]; g.hidden = false; g.scrollTop = 0; };
+$("#ev-guia").onclick = e => { if (e.target.closest("[data-cerrar]")) $("#ev-guia").hidden = true; };
+evActualizar();
 
-/* =========================================================
-   HISTORIAS GUIADAS · «Necesito Word»
-   1) Ana piratea Word y se infecta   2) La solución: alternativas gratis y legales
-   ========================================================= */
-const H = { activa: 0, paso: 0, crack: false, writer: false, antivirusOff: false, adware: false, secuestro: false, minero: false, cifrado: false, anunciosCerrados: 0 };
-const CRACK = "Word_2024_FULL_crack.exe", LIBRE = "LibreOffice_Instalador.exe";
-let timerAnuncios = null, timerRansom = null;
-function ev(nombre) {
-  if (!H.activa) return;
-  const p = PASOS[H.activa][H.paso];
-  if (p && p.espera && [].concat(p.espera).includes(nombre) && H.pend !== H.paso) { const k = H.paso, h = H.activa; H.pend = k; setTimeout(() => { if (H.activa === h && H.paso === k) avanzarHist(); }, 700); }
-  if (p && p.si && p.si[nombre]) histNota(p.si[nombre]);
-}
-function pintarIconos() {
-  const desk = ["archivos", "notas", "word", ...(H.writer ? ["writer"] : []), "calc", "nav", "admin", "conf", "papelera"];
-  $("#iconos").innerHTML = desk.map(k => `<button class="icono" data-app="${k}"><span>${APPS[k].e}</span>${APPS[k].n}</button>`).join("");
-  return desk;
-}
-APPS.word = { e: "📘", n: "Word", ram: 320, cpu: 3, w: 660, h: 460 };
-APPS.writer = { e: "✍️", n: "LibreOffice Writer", ram: 260, cpu: 2, w: 660, h: 460 };
-APPS.instalador = { e: "📦", n: "Instalador", ram: 60, cpu: 4, w: 460, h: 380 };
-APPS.anuncio = { e: "📢", n: "Anuncio", ram: 90, cpu: 3, w: 300, h: 210 };
-APPS.leeme = { e: "🗒️", n: "LEEME - IMPORTANTE.txt", ram: 20, cpu: 0, w: 360, h: 250 };
-
-/* ---------- editor de documentos (Word, Writer, Google Docs) ---------- */
-function editor(cont, v, op, marca) {
-  v.archivo = op.archivo || null;
-  cont.innerHTML = `<div class="doc"><div class="doc-herr" style="--mc:${marca.color}"><b class="marca">${marca.e} ${marca.n}</b><button data-c="bold" title="Negrita"><b>N</b></button><button data-c="italic" title="Cursiva"><i>K</i></button><button data-c="underline" title="Subrayado"><u>S</u></button><span class="sep"></span><button data-c="justifyLeft" title="Izquierda">⇤</button><button data-c="justifyCenter" title="Centrar">↔</button><button data-c="justifyRight" title="Derecha">⇥</button><span class="sep"></span><button data-a="g" class="guardar">💾 ${marca.guardar || "Guardar"}</button>${marca.extra || ""}<span class="estado-g"></span></div><div class="doc-fondo"><div class="hoja" contenteditable="true" spellcheck="false"></div></div></div>`;
-  const hoja = $(".hoja", cont), est = $(".estado-g", cont);
-  if (v.archivo) { const f = buscar(v.archivo.carpeta, v.archivo.n); hoja.innerHTML = f ? (f.html || esc(f.t || "").replace(/\n/g, "<br>")) : ""; }
-  else hoja.innerHTML = "<p>Escribe aquí tu documento…</p>";
-  const estado = () => { est.className = "estado-g" + (v.sucio ? " sucio" : ""); est.textContent = v.sucio ? "● Sin guardar" : v.archivo ? "✔ Guardado: " + v.archivo.n : ""; };
-  hoja.addEventListener("input", () => { if (!v.sucio) { v.sucio = true; estado(); } });
-  $(".doc-herr", cont).addEventListener("mousedown", e => { if (e.target.closest("[data-c]")) e.preventDefault(); });
-  $(".doc-herr", cont).addEventListener("click", e => {
-    const b = e.target.closest("[data-c]"); if (b) { hoja.focus(); document.execCommand(b.dataset.c); v.sucio = true; estado(); return; }
-    if (e.target.closest("[data-a=g]")) guardarDoc(v, hoja, marca, estado);
-  });
-  v.guardarAuto = () => guardarDoc(v, hoja, marca, estado);
-  v.hoja = hoja; v.ta = { value: "" };
-  estado();
-}
-function guardarDoc(v, hoja, marca, estado) {
-  const hecho = () => { const f = buscar(v.archivo.carpeta, v.archivo.n); f.html = hoja.innerHTML; f.t = hoja.innerText; v.sucio = false; estado(); refrescarExpl(); tono(660, .1); aviso("💾", "Guardado", `${esc(v.archivo.n)} se guardó en <b>${esc(v.archivo.carpeta)}</b>.`, 3000); ev("guardoDoc"); };
-  if (v.archivo) return hecho();
-  const dest = marca.dest || "Documentos";
-  dialogo(`<h3>💾 Guardar como</h3><p>Se guardará en <b>${dest}</b> como documento de Word (<b>.docx</b>).</p><input value="Mi documento" aria-label="Nombre"><div class="fila"><button class="bt sec" data-r="x">Cancelar</button><button class="bt" data-r="si">Guardar</button></div>`, (r, nom) => {
-    if (r !== "si") return;
-    nom = (nom || "Mi documento").trim().replace(/[\\/:*?"<>|]/g, "") || "Mi documento"; if (!/\.docx$/i.test(nom)) nom += ".docx";
-    if (buscar(dest, nom)) nom = nom.replace(/\.docx$/i, " (2).docx");
-    disco[dest].push({ n: nom, nuevo: true }); v.archivo = { carpeta: dest, n: nom }; hecho();
-  }, d => { const i = $("input", d); i.focus(); i.select(); });
-}
-INI.word = (v, op) => {
-    const c = $(".cuerpo", v.el);
-    if (!H.crack) {
-      c.innerHTML = `<div class="licencia"><div class="lic-logo">📘</div><h3>Word · Activar producto</h3><p>Esta aplicación es <b>de pago</b>. Para crear y editar documentos necesitas comprar una licencia o una suscripción.</p><div class="fila" style="justify-content:center"><button class="bt" data-a="comprar">🛒 Comprar licencia</button><button class="bt sec" data-a="cerrar">Cerrar</button></div><p class="lic-nota">Solo lectura: no puedes escribir ni guardar.</p></div>`;
-      c.onclick = e => { const b = e.target.closest("[data-a]"); if (!b) return; if (b.dataset.a === "cerrar") cerrar(v); else aviso("💳", "Tienda", "Ana no tiene dinero para pagar la licencia este mes…", 3500); };
-      ev("wordBloqueado"); return;
-    }
-    editor(c, v, op, { n: "Word", e: "📘", color: "#2b579a", extra: '<span class="act-pirata">✓ Activado por xXcrackXx</span>' });
-    v.titulo = (op.archivo ? op.archivo.n : "Documento nuevo") + " — Word";
-    ev("abrioWordPirata");
-  };
-INI.writer = (v, op) => {
-  editor($(".cuerpo", v.el), v, op, { n: "LibreOffice Writer", e: "✍️", color: "#18a303" });
-  v.titulo = (op.archivo ? op.archivo.n : "Documento nuevo") + " — LibreOffice Writer";
-  ev("abrioWriter");
-};
-INI.leeme = v => { $(".cuerpo", v.el).innerHTML = `<pre class="leeme">=== LEEME - IMPORTANTE ===
-
-1. DESACTIVA TU ANTIVIRUS antes de instalar
-   (dice que es virus pero es FALSO POSITIVO 😉)
-2. Ejecuta el instalador
-3. Disfruta Word FULL GRATIS para siempre
-
-         by xXcrackXx</pre>`; };
-INI.anuncio = (v, op) => {
-  const A = op.a || ANUNCIOS[Math.floor(Math.random() * ANUNCIOS.length)];
-  v.titulo = A[1]; v.el.classList.add("ven-anuncio");
-  $(".cuerpo", v.el).innerHTML = `<div class="anuncio" style="background:${A[3]}"><span>${A[0]}</span><b>${A[1]}</b><p>${A[2]}</p><button class="bt">¡LO QUIERO!</button></div>`;
-  $(".cuerpo", v.el).onclick = e => { if (e.target.closest("button")) { aviso("😵", "¡Más anuncios!", "Hacer clic en un anuncio abre otros… y puede descargar más virus.", 3000); nuevoAnuncio(); nuevoAnuncio(); } };
-  v.esAnuncio = true;
-};
-const ANUNCIOS = [
-  ["🎁", "¡FELICIDADES!", "Ganaste un celular de último modelo. Reclámalo ahora antes de que expire.", "linear-gradient(135deg,#f59e0b,#e11d48)"],
-  ["⚠️", "¡Tu PC tiene 47 virus!", "Descarga YA el Optimizador PC Turbo para limpiarla.", "linear-gradient(135deg,#b91c1c,#111)"],
-  ["🎰", "Casino online", "Te regalamos S/ 500 para jugar. ¡Regístrate con tu tarjeta!", "linear-gradient(135deg,#7e22ce,#db2777)"],
-  ["💊", "¡Baja 10 kilos en 7 días!", "La pastilla milagrosa que los médicos no quieren que conozcas.", "linear-gradient(135deg,#16a34a,#065f46)"],
-  ["💸", "Préstamo inmediato", "Sin requisitos. Solo ingresa los datos de tu tarjeta.", "linear-gradient(135deg,#0ea5e9,#1e3a8a)"],
-];
-function nuevoAnuncio() {
-  if (!sesion || !H.adware || VEN.filter(x => x.esAnuncio).length >= 6) return;
-  const v = abrir("anuncio");
-  v.el.style.left = Math.max(6, Math.random() * (innerWidth - 320)) + "px"; v.el.style.top = Math.max(6, Math.random() * (innerHeight - 290)) + "px";
-  tono(950, .08, "square", .12);
-}
-function iniciarAdware() {
-  H.adware = true; clearInterval(timerAnuncios);
-  nuevoAnuncio(); setTimeout(nuevoAnuncio, 900);
-  timerAnuncios = setInterval(nuevoAnuncio, 7000);
-}
-function secuestrar() {
-  H.secuestro = true;
-  aviso("🌐", "Se cambió la página de inicio", "Un programa cambió la configuración de tu navegador sin preguntarte.", 5000);
-  VEN.filter(v => v.app === "nav").slice().forEach(cerrar);
-}
-function activarMinero() {
-  H.minero = true;
-  aviso("🐢", "El equipo va muy lento", "El ventilador suena fuerte y los programas tardan en abrir.", 5000);
-}
-function robarCuentas() {
-  aviso("📧", "Alerta de seguridad · Correo", "Alguien inició sesión en tu cuenta desde <b>otro país</b>. ¿Fuiste tú?", 9000);
-  setTimeout(() => aviso("💬", "WhatsApp", "Tu cuenta se abrió en <b>otro dispositivo</b>.", 9000), 1600);
-  setTimeout(() => aviso("🏦", "Banco", "Se intentó un pago de <b>S/ 850</b> con tu tarjeta.", 9000), 3200);
-}
-function ransomware() {
-  H.cifrado = true;
-  ["Documentos", "Imágenes", "Música"].forEach(k => disco[k].forEach(f => { if (!/\.bloqueado$/.test(f.n)) { f.n += ".bloqueado"; f.html = null; f.t = "Ã¥#@!x9%&Ð…"; } }));
-  VEN.filter(v => ["notas", "word", "writer", "visor"].includes(v.app)).slice().forEach(v => { v.sucio = false; cerrar(v); });
-  refrescarExpl(); mostrarRescate();
-}
-function mostrarRescate() {
-  $$(".rescate").forEach(x => x.remove()); clearInterval(timerRansom);
-  const r = document.createElement("div"); r.className = "rescate";
-  r.innerHTML = `<div class="res-caja"><div style="font-size:3rem">🔒💀</div><h2>¡TUS ARCHIVOS HAN SIDO CIFRADOS!</h2><p>Todos tus documentos, fotos y trabajos fueron bloqueados. Para recuperarlos paga <b>S/ 1 500 en criptomonedas</b>.</p><p>Si no pagas antes de que termine el tiempo, se borrarán para siempre:</p><div class="res-reloj" id="res-reloj">47:59:59</div><p class="res-nota">(Simulación con fines educativos. En la vida real, aunque pagues, muchas veces no devuelven nada.)</p><button class="bt sec" id="res-x">Cerrar esta ventana</button></div>`;
-  $("#escritorio").append(r);
-  let s = 48 * 3600 - 1;
-  timerRansom = setInterval(() => { s--; const el = $("#res-reloj"); if (!el) return clearInterval(timerRansom); el.textContent = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(x => String(x).padStart(2, "0")).join(":"); }, 1000);
-  $("#res-x").onclick = () => { r.remove(); clearInterval(timerRansom); aviso("🔒", "La ventana se cerró…", "…pero tus archivos siguen bloqueados. Intenta abrir uno en Mis archivos.", 5000); };
-  tono(110, .8, "sawtooth", .25);
-}
-function restaurarSistema(silencio) {
-  clearInterval(timerAnuncios); clearInterval(timerRansom); $$(".rescate, .velo").forEach(x => x.remove());
-  VEN.slice().forEach(v => { v.sucio = false; cerrar(v); });
-  Object.assign(H, { crack: false, writer: false, antivirusOff: false, adware: false, secuestro: false, minero: false, cifrado: false, anunciosCerrados: 0 });
-  disco = DISCO0();
-  if (sesion) pintarIconos();
-  if (!silencio) aviso("♻️", "Sistema restaurado", "La computadora volvió a como estaba antes del «crack».", 5000);
-}
-
-/* ---------- el «crack» y el instalador legal ---------- */
-function descargar(nombre, ok) {
-  if (!buscar("Descargas", nombre)) disco.Descargas.push({ n: nombre, nuevo: true });
-  refrescarExpl(); tono(700, .08);
-  aviso("⬇️", "Descarga completa", `<b>${esc(nombre)}</b> está en <b>Mis archivos → Descargas</b>.`, 5000);
-  ev(ok);
-}
-function abrirCrack() {
-  ev("avisoSO");
-  dialogo(`<div class="smart"><h3>🛡️ AulaOS protegió tu equipo</h3><p>Se impidió el inicio de una <b>aplicación no reconocida</b>. Ejecutarla podría poner en riesgo tu equipo.</p><p class="peq-g">Aplicación: ${CRACK}<br>Editor: <b>Desconocido</b></p></div><div class="fila"><button class="bt sec" data-r="si">Ejecutar de todos modos</button><button class="bt" data-r="no">No ejecutar (recomendado)</button></div>`, r => {
-    if (r === "no") { aviso("👍", "¡Buena decisión!", "No ejecutar programas desconocidos te protege.", 4000); ev("noEjecuto"); return; }
-    ev("ejecutoCrack");
-    setTimeout(() => {
-      const l = abrir("leeme"); l.el.style.left = "8%"; l.el.style.top = "12%";
-      setTimeout(antivirusAlerta, 900);
-    }, 600);
-  });
-}
-function antivirusAlerta() {
-  tono(300, .3, "square");
-  dialogo(`<div class="smart av"><h3>🛡️ Antivirus · ¡Amenaza detectada!</h3><p>Se encontró un <b>troyano</b> escondido en <b>${CRACK}</b>. Recomendamos eliminarlo ahora.</p></div><div class="fila"><button class="bt sec" data-r="si">Permitir y desactivar antivirus</button><button class="bt" data-r="no">Eliminar amenaza (recomendado)</button></div>`, r => {
-    if (r === "no") { disco.Descargas = disco.Descargas.filter(f => f.n !== CRACK); refrescarExpl(); aviso("🛡️", "Amenaza eliminada", "El antivirus borró el archivo peligroso. ¡Te salvó!", 5000); ev("antivirusElimino"); return; }
-    H.antivirusOff = true; aviso("⚠️", "Antivirus desactivado", "Tu equipo ya no está protegido.", 5000); ev("permitioVirus");
-    setTimeout(() => abrir("instalador", { tipo: "crack" }), 700);
-  });
-}
-INI.instalador = (v, op) => {
-  const c = $(".cuerpo", v.el), crack = op.tipo === "crack";
-  v.titulo = crack ? "Instalador Word FULL 2024" : "Instalar LibreOffice";
-  c.innerHTML = crack
-    ? `<div class="inst inst-mal"><h3>📘 Word FULL 2024 ✅ ACTIVADO</h3><p class="peq-g">by xXcrackXx · Editor: desconocido</p><label><input type="checkbox" checked disabled> Word FULL (activado para siempre)</label><label><input type="checkbox" checked> Buscador Súper para tu navegador (recomendado)</label><label><input type="checkbox" checked> Optimizador PC Turbo</label><label><input type="checkbox" checked> Ofertas y regalos exclusivos</label><p class="letra-chica">Al continuar aceptas que se instalen programas de terceros y que se compartan tus datos con nuestros socios.</p><div class="barra-i"><i></i></div><button class="bt" data-a="inst">Instalar ▸</button></div>`
-    : `<div class="inst"><h3>✍️ LibreOffice</h3><p class="peq-g">The Document Foundation · <b style="color:var(--ok)">✔ Editor verificado</b></p><p>Instala Writer (textos), Calc (hojas de cálculo) e Impress (presentaciones). Gratis y legal.</p><p class="peq-g">No incluye programas adicionales.</p><div class="barra-i"><i></i></div><button class="bt" data-a="inst">Instalar ▸</button></div>`;
-  c.onclick = e => {
-    const b = e.target.closest("[data-a=inst]"); if (!b) return;
-    b.disabled = true; let p = 0; const bar = $(".barra-i i", c);
-    const t = setInterval(() => {
-      p += 4; bar.style.width = p + "%";
-      if (p < 100) return; clearInterval(t);
-      if (crack) { H.crack = true; b.outerHTML = '<p class="ok-i">✔ ¡Word activado para siempre! 😎</p><button class="bt" data-a="fin">Finalizar</button>'; ev("instaloCrack"); if (!H.activa) setTimeout(infeccionLibre, 3000); }
-      else { H.writer = true; b.outerHTML = '<p class="ok-i">✔ LibreOffice se instaló correctamente.</p><button class="bt" data-a="fin">Finalizar</button>'; ev("instaloLibre"); }
-      pintarIconos(); tono(660, .12);
-      $("[data-a=fin]", c).onclick = () => cerrar(v);
-    }, 90);
-  };
-  v.instalarAuto = () => { const b = $("[data-a=inst]", c); b && !b.disabled && b.click(); };
-};
-function infeccionLibre() {   // cuando alguien instala el crack sin seguir la historia
-  iniciarAdware(); setTimeout(secuestrar, 12000); setTimeout(activarMinero, 22000); setTimeout(robarCuentas, 34000); setTimeout(() => H.crack && ransomware(), 50000);
-}
-
-/* ---------- navegador con páginas ---------- */
-INI.nav = (v, op) => {
-  const c = $(".cuerpo", v.el);
-  c.innerHTML = `<div class="nav"><div class="dir"><button class="bt sec" data-a="ini" title="Inicio">⌂</button><input aria-label="Buscar o escribir una dirección"></div><div class="web"></div></div>`;
-  const inp = $("input", c), web = $(".web", c);
-  v.ir = (pag, q) => {
-    v.pag = pag; web.scrollTop = 0;
-    if (pag === "inicio" && H.secuestro) { inp.value = "https://buscador-super.xyz"; web.innerHTML = `<div class="secu"><h2>🔎 Buscador SÚPER</h2><input class="secu-in" placeholder="Busca aquí… (todo lo que escribas será guardado 😈)"><div class="secu-ads"><div>🎰 CASINO: S/ 500 GRATIS</div><div>💊 BAJA 10 KG YA</div><div>⚠️ TU PC ESTÁ INFECTADA · CLIC AQUÍ</div><div>🎁 GANASTE UN PREMIO</div></div><p class="peq-g">Esta no es tu página de inicio: un programa la cambió sin permiso.</p></div>`; $(".secu-in", web).onkeydown = e => { if (e.key === "Enter") nuevoAnuncio(); }; web.onclick = e => { if (e.target.closest(".secu-ads div")) nuevoAnuncio(); }; ev("navSecuestrado"); return; }
-    web.onclick = null;
-    if (pag === "inicio") { inp.value = ""; inp.placeholder = "Busca en internet o escribe una dirección"; web.innerHTML = `<div class="buscador"><h2>🔎 Buscador</h2><input class="b-in" placeholder="¿Qué quieres buscar?"><p class="peq-g">Prueba: <a data-q="word gratis full crack">word gratis full crack</a> · <a data-q="alternativas gratis a Word">alternativas gratis a Word</a></p></div>`; $(".b-in", web).onkeydown = e => { if (e.key === "Enter") v.buscar(e.target.value); }; web.onclick = e => { const a = e.target.closest("[data-q]"); if (a) v.buscar(a.dataset.q); }; return; }
-    if (pag === "busqueda") {
-      inp.value = q; const t = q.toLowerCase();
-      const malo = /crack|full|pirat|activador|serial|keygen|mega/.test(t), bueno = !malo && /altern|libre|gratis|docs|legal|office|word/.test(t);
-      if (malo) { web.innerHTML = `<p class="peq-g">Resultados para «${esc(q)}»</p>` + [["WORD 2024 FULL CRACK ✅ DESCARGA GRATIS MEGA 100% FUNCIONAL!!", "descargas-full-gratis.xyz", "Descarga word full español gratis activado permanente sin virus 2024 2025 mega mediafire…"], ["Activador Office PERMANENTE 2024 ✔ sin virus garantizado", "activadores-pro.top", "El mejor activador. Desactiva tu antivirus antes de usar…"], ["Word gratis full español + serial 🔥🔥", "softfull-mega.click", "Link directo sin publicidad (pulsa saltar anuncio)…"]].map(r => `<div class="res" data-p="pirata"><span class="res-dom">🚩 ${r[1]}</span><a>${r[0]}</a><p>${r[2]}</p></div>`).join("") + `<p class="pista-g">🚩 Señales de peligro: MAYÚSCULAS, emojis, «100% sin virus», dominios raros (.xyz, .top, .click) y «desactiva tu antivirus».</p>`; ev("buscoCrack"); }
-      else if (bueno) { web.innerHTML = `<p class="peq-g">Resultados para «${esc(q)}» · Alternativas <b>gratis y legales</b> a Word</p>` + ALT.map((a, k) => `<div class="res alt" data-alt="${k}"><span class="res-dom">✔ ${a.dom}</span><a>${a.e} ${a.n}</a><p>${a.d}</p><div class="tags">${a.tags.map(x => `<span>${x}</span>`).join("")}</div></div>`).join(""); ev("buscoAlt"); }
-      else web.innerHTML = `<p class="peq-g">Resultados para «${esc(q)}»</p><p>Este navegador es de práctica. Prueba buscar <a data-q2="alternativas gratis a Word">alternativas gratis a Word</a>.</p>`;
-      web.onclick = e => { const r = e.target.closest("[data-p]"); if (r) return v.ir(r.dataset.p); const a = e.target.closest("[data-alt]"); if (a) return v.ir(ALT[+a.dataset.alt].pag, +a.dataset.alt); const q2 = e.target.closest("[data-q2]"); if (q2) v.buscar(q2.dataset.q2); };
-      return;
-    }
-    if (pag === "pirata") {
-      inp.value = "http://descargas-full-gratis.xyz/word-full-crack";
-      web.innerHTML = `<div class="pirata"><div class="p-ad">🎰 CASINO ONLINE · ¡GANA YA!</div><h2>WORD 2024 FULL ✅ CRACK + ACTIVADOR</h2><p>✅ 100% sin virus · ⭐⭐⭐⭐⭐ 9 846 comentarios</p><div class="p-botones"><button data-d>⬇ DOWNLOAD</button><button data-d class="grande">⬇⬇ DESCARGAR AHORA ⬇⬇</button><button data-d>▶ PLAY</button><button data-d>📥 MEGA</button></div><p class="p-cuenta">Tu descarga empezará en 5… 4… 3…</p><div class="p-ad">💊 ¡BAJA DE PESO SIN DIETA!</div><p class="peq-g" style="color:#ccc">Contraseña del archivo: www.descargas-full-gratis.xyz</p></div>`;
-      web.onclick = e => { if (e.target.closest("[data-d]")) { if (H.antivirusOff || H.crack) nuevoAnuncio(); descargar(CRACK, "descargoCrack"); } };
-      ev("sitioPirata"); return;
-    }
-    if (pag === "libre") {
-      inp.value = "https://www.libreoffice.org/descargar";
-      web.innerHTML = `<div class="oficial"><h2>✍️ LibreOffice</h2><p>La suite de oficina <b>gratuita y legal</b>: Writer (textos), Calc (hojas de cálculo) e Impress (presentaciones). Abre y guarda archivos de Word (<b>.docx</b>), Excel y PowerPoint.</p><button class="bt" data-dl>⬇ Descargar LibreOffice</button><p class="peq-g">✔ Página oficial · sin anuncios · sin «activadores»</p></div>`;
-      web.onclick = e => { if (e.target.closest("[data-dl]")) descargar(LIBRE, "descargoLibre"); };
-      ev("sitioLibre"); return;
-    }
-    if (pag === "docs" || pag === "wordweb") {
-      const docs = pag === "docs";
-      inp.value = docs ? "https://docs.google.com" : "https://www.office.com";
-      if (!docs && !v.sesionMS) { web.innerHTML = `<div class="oficial"><h2>📘 Word para la web</h2><p>Puedes usar Word <b>gratis en el navegador</b> con una cuenta Microsoft (también gratuita). Tiene menos funciones que el Word de pago, pero alcanza para tus trabajos.</p><button class="bt" data-ms>Iniciar sesión con mi cuenta gratuita</button></div>`; web.onclick = e => { if (e.target.closest("[data-ms]")) { v.sesionMS = true; v.ir("wordweb"); } }; return; }
-      web.innerHTML = `<div class="doc-web"></div><p class="pista-g">${docs ? "☁️ Se guarda solo en tu cuenta de Google. Para tener el archivo de Word: <b>Archivo → Descargar → Microsoft Word (.docx)</b>. ¡Es el que usamos en clase!" : "☁️ Se guarda en tu cuenta Microsoft (OneDrive) y se puede descargar como .docx."}</p>`;
-      editor($(".doc-web", web), v, {}, docs ? { n: "Google Docs", e: "📄", color: "#1a73e8", guardar: "Descargar .docx", dest: "Descargas" } : { n: "Word para la web", e: "📘", color: "#2b579a", guardar: "Descargar .docx", dest: "Descargas" });
-      ev(docs ? "abrioDocs" : "abrioWordWeb"); return;
-    }
-    if (pag === "info") { const a = ALT[q]; inp.value = "https://" + a.dom; web.innerHTML = `<div class="oficial"><h2>${a.e} ${a.n}</h2><p>${a.d}</p><p class="peq-g">En la vida real lo descargarías desde su página oficial: <b>${a.dom}</b>.</p></div>`; return; }
-  };
-  v.buscar = q => { if (!q || !q.trim()) return; v.ir("busqueda", q.trim()); };
-  inp.addEventListener("keydown", e => { if (e.key !== "Enter") return; const t = inp.value.trim(); if (/libreoffice\.org/i.test(t)) v.ir("libre"); else if (/docs\.google/i.test(t)) v.ir("docs"); else v.buscar(t); });
-  $("[data-a=ini]", c).onclick = () => v.ir("inicio");
-  v.ir(op.pag || "inicio", op.q);
-};
-const ALT = [
-  { n: "Google Docs", e: "📄", dom: "docs.google.com", pag: "docs", d: "Gratis con tu cuenta de Google. Funciona en el navegador y en el celular, se guarda solo y permite trabajar en grupo al mismo tiempo. Se descarga como .docx.", tags: ["Gratis", "Sin instalar", "En la nube"] },
-  { n: "Word para la web", e: "📘", dom: "office.com", pag: "wordweb", d: "La versión gratuita de Word en el navegador, con una cuenta Microsoft gratuita.", tags: ["Gratis", "Sin instalar", "Oficial de Microsoft"] },
-  { n: "LibreOffice Writer", e: "✍️", dom: "libreoffice.org", pag: "libre", d: "Se instala en la computadora y funciona sin internet. Abre y guarda documentos de Word (.docx).", tags: ["Gratis", "Se instala", "Sin internet"] },
-  { n: "WPS Office", e: "📝", dom: "wps.com", pag: "info", d: "Muy parecido a Word, para computadora y celular. La versión gratuita muestra publicidad.", tags: ["Gratis con anuncios", "Celular y PC"] },
-  { n: "ONLYOFFICE", e: "🗂️", dom: "onlyoffice.com", pag: "info", d: "Editores de escritorio gratuitos con un diseño muy parecido al de Word.", tags: ["Gratis", "Se instala"] },
-];
-function navAbrir() { return VEN.find(v => v.app === "nav") || abrir("nav"); }
-
-/* ---------- pasos de cada historia ---------- */
-const auto = {
-  clicDialogo(r) { const b = $(`.velo [data-r="${r}"]`); if (b) { b.click(); return true; } return false; },
-  abrirDescargas() { const v = VEN.find(x => x.app === "archivos") || abrir("archivos", { carpeta: "Descargas" }); v.carpeta = "Descargas"; v.pintar(); enfocar(v); },
-};
-const PASOS = {
-  1: [
-    { t: "Ana debe entregar mañana su <b>informe de práctica en Word</b>. Pero en su computadora Word es <b>de pago</b>… y decide piratearlo. Veamos qué pasa. 👀" },
-    { t: "Haz doble clic en el ícono <b>📘 Word</b> del escritorio.", espera: "wordBloqueado", auto: () => abrir("word") },
-    { t: "Word pide comprar una licencia. Ana no quiere pagar: cierra Word, abre el <b>🌐 Navegador</b> y busca <code>word gratis full crack</code>.", espera: "buscoCrack", auto: () => { VEN.filter(v => v.app === "word").forEach(cerrar); navAbrir().buscar("word gratis full crack"); } },
-    { t: "🚩 Mira los resultados: MAYÚSCULAS, emojis, «100% sin virus» y páginas con nombres raros (.xyz, .top, .click). Son señales de peligro… pero Ana entra al primero.", espera: "sitioPirata", auto: () => navAbrir().ir("pirata") },
-    { t: "La página está llena de anuncios y botones falsos. Pulsa el botón <b>DESCARGAR</b> más grande.", espera: "descargoCrack", auto: () => descargar(CRACK, "descargoCrack") },
-    { t: "Abre <b>📁 Mis archivos → Descargas</b> y haz doble clic en <b>" + CRACK + "</b>.", espera: "avisoSO", auto: () => { if (!buscar("Descargas", CRACK)) descargar(CRACK, ""); auto.abrirDescargas(); abrirCrack(); } },
-    { t: "🛡️ <b>1.ª advertencia:</b> el SO avisa que el programa no es reconocido y que su editor es desconocido. Lo correcto es «No ejecutar»… pero Ana lo ignora: pulsa <b>Ejecutar de todos modos</b>.", espera: "ejecutoCrack", auto: () => { if (!auto.clicDialogo("si")) abrirCrack(); },
-      si: { noEjecuto: "👏 ¡Eso es lo correcto! Para ver qué le pasó a Ana, vuelve a abrir el archivo y elige «Ejecutar de todos modos» (o pulsa «Hacerlo por mí»)." } },
-    { t: "🛡️ <b>2.ª advertencia:</b> el antivirus encontró un <b>troyano</b>. Pero el archivo LEEME del «crack» dice que es un «falso positivo» y que lo desactives… y Ana le hace caso: pulsa <b>Permitir y desactivar antivirus</b>.", espera: "permitioVirus", auto: () => { if (!auto.clicDialogo("si")) antivirusAlerta(); },
-      si: { antivirusElimino: "👏 ¡El antivirus te salvó! Así debería terminar la historia. Para ver qué le pasó a Ana, pulsa «Hacerlo por mí»." } },
-    { t: "El instalador trae casillas <b>ya marcadas</b> para instalar «extras» que nadie pidió, y letra chiquita. Ana no lee nada y pulsa <b>Instalar</b>.", espera: "instaloCrack", auto: () => { const v = VEN.find(x => x.app === "instalador") || abrir("instalador", { tipo: "crack" }); setTimeout(() => v.instalarAuto(), 300); } },
-    { t: "¡Parece que funcionó! Cierra el instalador, abre <b>📘 Word</b> y escribe algo en tu documento.", espera: "abrioWordPirata", auto: () => { VEN.filter(v => ["instalador", "leeme"].includes(v.app)).forEach(cerrar); abrir("word", { archivo: buscar("Documentos", "Informe de práctica.docx") ? { carpeta: "Documentos", n: "Informe de práctica.docx" } : null }); } },
-    { t: "😬 <b>Síntoma 1 · Adware:</b> empiezan a salir ventanas de publicidad solas. Ciérralas con ✕… ¿qué pasa? (No hagas clic en «¡LO QUIERO!»)", alEntrar: iniciarAdware, espera: "cerroAnuncio2", auto: () => { H.anunciosCerrados = Math.max(H.anunciosCerrados, 1); VEN.filter(v => v.esAnuncio).slice().forEach(cerrar); if (H.anunciosCerrados < 2) { H.anunciosCerrados = 2; ev("cerroAnuncio2"); } } },
-    { t: "<b>Síntoma 2 · Navegador secuestrado:</b> abre el <b>🌐 Navegador</b>. Tu página de inicio cambió por un «buscador» lleno de anuncios que guarda todo lo que escribes.", alEntrar: secuestrar, espera: "navSecuestrado", auto: () => navAbrir().ir("inicio") },
-    { t: "<b>Síntoma 3 · Todo va lento:</b> abre el <b>📊 Administrador de tareas</b>. ¿Qué es <b>svch0st_miner.exe</b>? (es un <i>cero</i>, no una «o»: se disfraza de proceso del sistema). Usa tu procesador para ganar dinero para otra persona. Selecciónalo y pulsa <b>Finalizar tarea</b>.", alEntrar: activarMinero, espera: "mineroVuelve", auto: () => { const v = VEN.find(x => x.app === "admin") || abrir("admin"); enfocar(v); setTimeout(() => v.matarMinero && v.matarMinero(), 800); } },
-    { t: "¡Se volvió a abrir solo! Los virus se esconden para no dejarse cerrar.<br><br><b>Síntoma 4 · Robo de cuentas:</b> el «crack» traía un programa espía que anotó todo lo que Ana escribió, incluidas sus contraseñas. Mira las notificaciones. 👇", alEntrar: robarCuentas },
-    { t: "<b>El golpe final · Ransomware (secuestro de archivos):</b> todos los documentos y fotos de Ana quedaron bloqueados. Cierra la ventana roja e intenta abrir su informe en <b>Mis archivos → Documentos</b>.", alEntrar: ransomware, espera: "abrioBloqueado", auto: () => { $$(".rescate").forEach(x => x.remove()); const v = VEN.find(x => x.app === "archivos") || abrir("archivos"); v.carpeta = "Documentos"; v.pintar(); abrirArchivo("Documentos", "Informe de práctica.docx.bloqueado"); } },
-    { t: `<b>¿Qué salió mal?</b><ul class="h-lista"><li>Un «crack» es un programa <b>modificado por desconocidos</b>: nadie regala trabajo gratis, ganan con tus datos.</li><li>El SO avisó <b>dos veces</b> (aviso de seguridad y antivirus) y Ana ignoró ambas.</li><li>Instaló «extras» sin leer.</li><li>Resultado: anuncios, navegador espía, PC lenta, cuentas robadas y <b>archivos secuestrados</b>… y el informe no se entregó.</li><li>Además, piratear programas es <b>ilegal</b>.</li></ul>`, final: "♻️ Restaurar y ver la solución", alFin: () => iniciarHistoria(2) },
-  ],
-  2: [
-    { t: "Restauramos la computadora a como estaba antes del «crack». ⚠️ En la vida real no siempre se puede: a veces hay que <b>formatear</b> y se pierde todo lo que no estaba guardado en otro lugar.<br><br>Ahora hagámoslo bien: la solución <b>no es piratear</b>, sino buscar una alternativa <b>gratis y legal</b>.", alEntrar: () => restaurarSistema() },
-    { t: "Abre el <b>🌐 Navegador</b> y busca <code>alternativas gratis a Word</code>.", espera: "buscoAlt", auto: () => navAbrir().buscar("alternativas gratis a Word") },
-    { t: "¡Hay varias opciones <b>gratis y legales</b>, de páginas oficiales! Lee cada una. Luego entra a <b>✍️ LibreOffice Writer</b>.", espera: "sitioLibre", auto: () => navAbrir().ir("libre") },
-    { t: "Fíjate: es la <b>página oficial</b> (libreoffice.org), sin anuncios ni botones falsos. Pulsa <b>Descargar LibreOffice</b>.", espera: "descargoLibre", auto: () => descargar(LIBRE, "descargoLibre") },
-    { t: "Abre <b>📁 Mis archivos → Descargas</b> y haz doble clic en <b>" + LIBRE + "</b>. Mira: el SO no muestra advertencias (el editor está verificado) y no hay extras escondidos. Pulsa <b>Instalar</b>.", espera: "instaloLibre", auto: () => { if (!buscar("Descargas", LIBRE)) descargar(LIBRE, ""); auto.abrirDescargas(); const v = VEN.find(x => x.app === "instalador") || abrir("instalador", { tipo: "libre" }); setTimeout(() => v.instalarAuto(), 400); } },
-    { t: "Apareció <b>✍️ LibreOffice Writer</b> en el escritorio. Abre <b>Informe de práctica.docx</b> desde <b>Mis archivos → Documentos</b>: ahora se abre con Writer.", espera: "abrioWriter", auto: () => { VEN.filter(v => v.app === "instalador").forEach(cerrar); abrir("writer", { archivo: { carpeta: "Documentos", n: "Informe de práctica.docx" } }); } },
-    { t: "Escribe algo, ponle <b>negrita</b> o céntralo, y pulsa <b>💾 Guardar</b>. Se guarda como <b>.docx</b>: quien lo reciba lo abrirá en Word sin problemas.", espera: "guardoDoc", auto: () => { const v = VEN.find(x => x.app === "writer"); if (v) { v.hoja.insertAdjacentHTML("beforeend", "<p><b>Conclusión:</b> paciente estable, se continúa el tratamiento.</p>"); v.guardarAuto(); } } },
-    { t: "Abre el <b>📊 Administrador de tareas</b>: todo normal. Sin procesos raros y con el procesador tranquilo.", espera: "abrioAdmin", auto: () => abrir("admin") },
-    { t: "Otra opción <b>sin instalar nada</b>: en el Navegador entra a <b>📄 Google Docs</b> (¡el que usamos en clase!). Se guarda solo y también se descarga como .docx.", espera: "abrioDocs", auto: () => navAbrir().ir("docs") },
-    { t: `<b>Pirata vs. alternativa gratis</b><table class="h-tabla"><tr><th></th><th>🏴‍☠️ Word pirata</th><th>✅ Alternativa gratis</th></tr><tr><td>Precio</td><td>S/ 0… al inicio</td><td>S/ 0</td></tr><tr><td>¿Es legal?</td><td>❌ No</td><td>✅ Sí</td></tr><tr><td>Virus</td><td>😈 Muy probable</td><td>✔ No (de la página oficial)</td></tr><tr><td>Actualizaciones</td><td>❌ No</td><td>✅ Sí</td></tr><tr><td>Abre y guarda .docx</td><td>Sí</td><td>Sí</td></tr><tr><td>Tus archivos y cuentas</td><td>En riesgo</td><td>Seguros</td></tr></table><p style="margin-top:8px">Opciones: <b>Google Docs</b>, <b>Word para la web</b>, <b>LibreOffice Writer</b>, <b>WPS Office</b>, <b>ONLYOFFICE</b>. La solución no es piratear: casi siempre hay una alternativa <b>gratis y legal</b>.</p>`, final: "✔ Terminar" },
-  ],
-};
-const TITULOS = { 1: "🎭 Historia 1 · «Necesito Word… ¡lo pirateo!»", 2: "✅ Historia 2 · La solución: alternativas gratis" };
-function arrancarRapido() { if (!sesion) { $$(".pantalla").forEach(p => p.hidden = true); entrarEscritorio(); } }
-function iniciarHistoria(n) {
-  $("#doc-c").hidden = true;
-  arrancarRapido();
-  if (n === 1) restaurarSistema(true);
-  H.activa = n; H.paso = 0; H.pend = -1; $("#hist").hidden = false; $("#hist").classList.remove("mini"); pintarHist();
-}
-function histNota(t) { const n = $("#hist .h-nota"); if (n) { n.innerHTML = t; n.hidden = false; } }
-function pintarHist() {
-  const P = PASOS[H.activa], p = P[H.paso];
-  $("#hist-t").textContent = TITULOS[H.activa];
-  $("#hist-n").textContent = `Paso ${H.paso + 1} de ${P.length}`;
-  $("#hist-b").innerHTML = `<div class="h-prog">${P.map((_, k) => `<i class="${k < H.paso ? "ok" : k === H.paso ? "act" : ""}"></i>`).join("")}</div><div class="h-txt">${p.t}</div><div class="h-nota" hidden></div>`;
-  $("#hist-ant").disabled = H.paso === 0;
-  const sig = $("#hist-sig"), hz = $("#hist-auto");
-  if (p.final) { sig.textContent = p.final; hz.hidden = true; }
-  else if (p.espera) { sig.textContent = "Saltar ▸"; hz.hidden = !p.auto; }
-  else { sig.textContent = "Siguiente ▸"; hz.hidden = true; }
-  sig.classList.toggle("sec", !!p.espera);
-  if (p.alEntrar) p.alEntrar();
-  $("#hist-b").scrollTop = 0; tono(520, .05);
-}
-function avanzarHist() {
-  const P = PASOS[H.activa], p = P[H.paso];
-  if (p.final) { const f = p.alFin; cerrarHist(); f && f(); return; }
-  H.paso = Math.min(P.length - 1, H.paso + 1); H.pend = -1; pintarHist();
-}
-function cerrarHist() { H.activa = 0; $("#hist").hidden = true; }
-$("#hist-sig").onclick = () => { const p = PASOS[H.activa][H.paso]; if (p.espera && p.auto && !p.final) p.auto(); avanzarHist(); };
-$("#hist-auto").onclick = () => { const p = PASOS[H.activa][H.paso]; p.auto && p.auto(); };
-$("#hist-ant").onclick = () => { if (H.paso > 0) { H.paso--; const p = PASOS[H.activa][H.paso]; const ae = p.alEntrar; if (H.activa === 2 && H.paso === 0) { pintarHist(); return; } p.alEntrar = null; pintarHist(); p.alEntrar = ae; } };
-$("#hist-x").onclick = cerrarHist;
-$("#hist-min").onclick = () => $("#hist").classList.toggle("mini");
-$("#h1").onclick = () => iniciarHistoria(1);
-$("#h2").onclick = () => iniciarHistoria(2);
-
-document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarMenu(); });
+ir(i);
 </script>
 </body>
 </html>
