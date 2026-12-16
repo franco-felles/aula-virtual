@@ -49,15 +49,15 @@
       "ruta": "clases/u1c4/material/m2c4.html",
       "titulo": "El software y el sistema operativo",
       "tipo": "presentacion",
-      "descripcion": "Presentación interactiva: qué es el software y sus tipos (sistema operativo, aplicaciones, web y utilitarios), el sistema operativo (qué es, cuáles usamos y qué hace) y un laboratorio para crear la misma ruta de carpetas en la terminal, en las ventanas del año 2000 y en la nube.",
+      "descripcion": "Presentación interactiva: qué es el software y sus tipos (sistema operativo, aplicaciones, web y utilitarios), el sistema operativo (qué es, cuáles usamos y qué hace) y la misión de la actividad: crear la misma ruta en la terminal, en las ventanas y en la nube.",
       "orden": 2
     },
     {
       "archivo": "m3c4.html",
       "ruta": "clases/u1c4/material/m3c4.html",
-      "titulo": "Simulador AulaOS",
+      "titulo": "De la terminal a la nube",
       "tipo": "interactivo",
-      "descripcion": "Una computadora de práctica: enciéndela, abre programas, guarda archivos y mira el administrador de tareas. Incluye la historia guiada «Necesito Word»: qué pasa si pirateas un programa y cuál es la solución gratis y legal.",
+      "descripcion": "Laboratorio: crea la misma ruta de carpetas y archivos en tres épocas: escribiendo órdenes en una terminal (1980), con las ventanas y el mouse (2000) y en la nube, desde el navegador (hoy). Al final compara el tiempo, las teclas y los clics.",
       "orden": 3
     }
   ],
