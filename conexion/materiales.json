@@ -45,17 +45,9 @@
   ],
   "u1c4": [
     {
-      "archivo": "m1c4.html",
-      "ruta": "clases/u1c4/material/m1c4.html",
-      "titulo": "Aplicaciones: siempre hay otra opción",
-      "tipo": "presentacion",
-      "descripcion": "Presentación interactiva: qué es una aplicación, alternativas gratis y legales para cada tarea, todo lo que puede abrir y hacer tu navegador web, y por qué piratear o crackear nunca es una opción. Incluye la tarea.",
-      "orden": 1
-    },
-    {
       "archivo": "m2c4.html",
       "ruta": "clases/u1c4/material/m2c4.html",
-      "titulo": "El sistema operativo",
+      "titulo": "El software y el sistema operativo",
       "tipo": "presentacion",
       "descripcion": "Presentación interactiva: qué es el sistema operativo, su historia animada, ventanas vs. comandos, qué hace (memoria, archivos, seguridad) y los SO que usamos. Incluye la tarea.",
       "orden": 2
@@ -97,6 +89,14 @@
       "tipo": "practica",
       "descripcion": "Práctica con tablas: copia el diseño de una boleta ficticia de botica usando combinar celdas, color y grosor de bordes, color de fondo y alineación. Con pasos para marcar, colores exactos y pistas de dónde está cada opción.",
       "orden": 1
+    },
+    {
+      "archivo": "m2c7.html",
+      "ruta": "clases/u1c7/material/m2c7.html",
+      "titulo": "Aplicaciones: siempre hay otra opción",
+      "tipo": "presentacion",
+      "descripcion": "Presentación interactiva: qué es una aplicación, alternativas gratis y legales para cada tarea, todo lo que puede abrir y hacer tu navegador web, y por qué piratear o crackear nunca es una opción. Incluye la tarea.",
+      "orden": 2
     }
   ],
   "u1c9": [
