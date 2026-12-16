@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Hoja de referencia (modelo)</title>
+<style>
+  /* A4 con márgenes de 2,54 cm, Arial: igual que una hoja nueva de Google Docs */
+  @page { size: A4; margin: 0; }
+  html, body { margin: 0; background: #fff; }
+  .hoja { width: 210mm; height: 297mm; box-sizing: border-box; padding: 2.54cm; font: 10.5pt Arial, Helvetica, sans-serif; color: #202124; overflow: hidden; }
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: 5pt 6pt; vertical-align: middle; }
+  .line { border-bottom: 1px solid #202124; }
+  .lbl { white-space: nowrap; font-weight: bold; width: 1%; }
+  .sec { background: #0B6E69; color: #fff; font-weight: bold; font-size: 10pt; letter-spacing: .5pt; }
+  .box { border: 2.25pt solid #0B6E69; }
+  .gap { height: 11pt; }
+  .inst { font-size: 14pt; font-weight: bold; color: #0B6E69; }
+  .small { font-size: 9pt; color: #5f6368; }
+  .tit { font-size: 16pt; font-weight: bold; text-align: center; letter-spacing: 1pt; }
+  .chk { font-size: 11pt; }
+  .fila { height: 15pt; }
+</style></head><body><div class="hoja">
+  <table><tr>
+    <td style="width:62%;padding-left:0"><div class="inst">CENTRO DE SALUD «LOS OLIVOS»</div><div class="small">Establecimiento de primer nivel · documento ficticio</div></td>
+    <td class="box" style="text-align:center"><div class="small">N.° de historia clínica</div><div style="height:18pt"></div></td>
+  </tr></table>
+  <div class="gap"></div>
+  <div class="tit">HOJA DE REFERENCIA</div>
+  <div class="gap"></div>
+
+  <table class="box">
+    <tr><td colspan="4" class="sec">1. DATOS DEL PACIENTE</td></tr>
+    <tr><td class="lbl">Apellidos y nombres:</td><td colspan="3" class="line"></td></tr>
+    <tr><td class="lbl">DNI:</td><td class="line" style="width:34%"></td><td class="lbl">Edad:</td><td class="line"></td></tr>
+    <tr><td class="lbl">Sexo:</td><td colspan="3" class="chk">☐ F &nbsp;&nbsp; ☐ M</td></tr>
+  </table>
+  <div class="gap"></div>
+
+  <table class="box">
+    <tr><td colspan="4" class="sec">2. REFERENCIA</td></tr>
+    <tr><td class="lbl">Establecimiento de destino:</td><td colspan="3" class="line"></td></tr>
+    <tr><td class="lbl">Servicio:</td><td class="line" style="width:34%"></td><td class="lbl">Fecha:</td><td class="line"></td></tr>
+    <tr><td class="lbl">Prioridad:</td><td colspan="3" class="chk">☐ Emergencia &nbsp;&nbsp; ☐ Urgente &nbsp;&nbsp; ☐ Programada</td></tr>
+  </table>
+  <div class="gap"></div>
+
+  <table class="box">
+    <tr><td class="sec">3. RESUMEN CLÍNICO</td></tr>
+    <tr><td class="line fila"></td></tr>
+    <tr><td class="line fila"></td></tr>
+    <tr><td class="line fila"></td></tr>
+    <tr><td class="fila"></td></tr>
+  </table>
+  <div class="gap"></div>
+
+  <table class="box">
+    <tr><td colspan="2" class="sec">4. MOTIVO DE LA REFERENCIA</td></tr>
+    <tr><td class="chk" style="width:50%">☐ Falta de especialista</td><td class="chk">☐ Exámenes de apoyo</td></tr>
+    <tr><td class="chk">☐ Falta de equipo</td><td class="chk">☐ Otro: ________________</td></tr>
+  </table>
+  <div style="height:60pt"></div>
+
+  <table><tr>
+    <td style="width:42%;text-align:center;border-top:1px solid #202124">Firma y sello del responsable</td>
+    <td></td>
+    <td style="width:42%;text-align:center;border-top:1px solid #202124">Recibido por (destino)</td>
+  </tr></table>
+</div></body></html>

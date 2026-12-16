@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- FICHA DEL MATERIAL: clase 5 · Maquetar: modelo que se recrea en vivo con tablas de Google Docs -->
+<meta name="material-titulo" content="Maquetar: la hoja de referencia">
+<meta name="material-tipo" content="practica">
+<meta name="material-descripcion" content="Modelo de una hoja de referencia ficticia para recrearla en Google Docs usando tablas como esqueleto invisible: bordes ocultos, una sola línea para escribir, contornos gruesos, celdas combinadas y fondos de color.">
+<title>Maquetar: la hoja de referencia</title>
+<script src="../../../conexion/aula.js" data-proteger></script>
+<script src="../../../conexion/zoom.js" defer></script>
+<link rel="icon" type="image/png" href="../../../conexion/img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<style>
+  :root { --ink: #10231c; --paper: #f6f4ee; --moss: #35513f; --line: #d8d3c4; --mut: #6f6a57; --teal: #0B6E69; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans", system-ui, sans-serif; line-height: 1.5; }
+  .envase { max-width: 820px; margin: 0 auto; padding: 20px 16px 48px; }
+  .eti { font: 600 .72rem "IBM Plex Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--moss); margin: 0; }
+  h1 { font-size: clamp(1.5rem, 3.4vw, 2.2rem); line-height: 1.1; margin: 4px 0 6px; letter-spacing: -.01em; }
+  .lead { color: #2c3a33; margin: 0 0 18px; max-width: 70ch; }
+  .modelo { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+  .modelo img { width: 100%; display: block; border-radius: 6px; border: 1px solid #eee; }
+  .pista { font-size: .82rem; color: var(--mut); margin: 8px 2px 10px; }
+  .botones { display: flex; gap: 8px; flex-wrap: wrap; }
+  .bt { font: 600 .9rem "IBM Plex Sans", sans-serif; background: var(--moss); color: #fff; border: 0; border-radius: 99px; padding: 8px 15px; text-decoration: none; cursor: pointer; }
+  .bt.sec { background: #fff; color: var(--moss); border: 1.5px solid var(--moss); }
+</style>
+</head>
+<body>
+<div class="envase">
+  <p class="eti">Clase 5 · Google Docs · Maquetar</p>
+  <h1>La hoja de referencia</h1>
+  <p class="lead">Con esta hoja se deriva a un paciente a un establecimiento que puede atenderlo mejor. Vamos a hacerla <b>igual</b> en Google Docs, usando <b>tablas</b> como un esqueleto que después se vuelve invisible.</p>
+
+  <section class="modelo">
+    <div data-zoom><img src="recursos/m2c5/referencia-modelo.png" alt="Hoja de referencia ficticia del Centro de Salud Los Olivos: recuadro de historia clínica, datos del paciente, datos de la referencia, resumen clínico, motivo de la referencia y líneas para firmas"></div>
+    <p class="pista">Documento ficticio, solo para practicar. Toca la imagen para verla más grande.</p>
+    <div class="botones">
+      <a class="bt" href="recursos/m2c5/referencia-modelo.pdf" target="_blank" rel="noopener">Abrir PDF</a>
+      <a class="bt sec" href="recursos/m2c5/referencia-modelo.png" download="Hoja de referencia - modelo.png">Descargar imagen</a>
+    </div>
+  </section>
+</div>
+</body>
+</html>
