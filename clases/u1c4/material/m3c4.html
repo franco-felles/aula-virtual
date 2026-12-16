@@ -11,7 +11,7 @@
 <script src="../../../conexion/aula.js" data-proteger data-sin-barra></script>
 <script src="../../../conexion/zoom.js" defer></script>
 <link rel="icon" type="image/png" href="../../../conexion/img/favicon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;600;700&family=VT323&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;600;700&family=Share+Tech+Mono&display=swap">
 <style>
   :root { --vw: 1vw; }
   body.escalar { --vw: 11.4px; }
@@ -186,7 +186,7 @@
   .ev-pant.e0::before { content: ""; position: absolute; left: 0; right: 0; top: -100px; height: 100px; z-index: 49; pointer-events: none;
                         background: linear-gradient(transparent, rgba(120,255,160,.07), transparent); animation: ev-banda 7s linear infinite; }
   @keyframes ev-banda { to { top: 100%; } }
-  .ev-term { position: absolute; inset: 0; padding: 14px 20px 28px; color: #4dff88; font: 400 21px/1.08 "VT323", "IBM Plex Mono", monospace; letter-spacing: .02em;
+  .ev-term { position: absolute; inset: 0; padding: 14px 20px 28px; color: #4dff88; font: 400 16.5px/1.3 "Share Tech Mono", "IBM Plex Mono", monospace; letter-spacing: .01em;
              text-shadow: 0 0 1px #c8ffd9, 0 0 6px rgba(77,255,136,.75), 0 0 16px rgba(77,255,136,.3); overflow: auto; cursor: text; scrollbar-width: none; animation: ev-flk .09s steps(2) infinite; }
   .ev-term::-webkit-scrollbar { display: none; }
   @keyframes ev-flk { 50% { opacity: .965; } }
@@ -202,7 +202,7 @@
   .ev-term:not(.foco) .ev-cur { background: none; color: inherit; box-shadow: inset 0 0 0 1px #4dff88; animation: none; }
   @keyframes ev-blink { 50% { background: transparent; color: inherit; box-shadow: none; } }
   .ev-in input { position: absolute; inset: 0; width: 100%; opacity: 0; border: 0; padding: 0; font: inherit; }
-  .ev-arranque.bios { font: 400 21px/1.1 "VT323", monospace; text-shadow: 0 0 1px #c8ffd9, 0 0 6px rgba(77,255,136,.75); }
+  .ev-arranque.bios { font: 400 16.5px/1.3 "Share Tech Mono", monospace; text-shadow: 0 0 1px #c8ffd9, 0 0 6px rgba(77,255,136,.75); }
 
   /* época 2000: ventanas */
   .w2k { position: absolute; inset: 0; background: #3a6ea5; font: 12px/1.3 Tahoma, Verdana, "Segoe UI", sans-serif; color: #000; user-select: none; -webkit-user-select: none; }
@@ -238,7 +238,25 @@
   .w2k-est { padding: 2px 6px; border-top: 1px solid #fff; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .w2k-tarea { position: absolute; left: 0; right: 0; bottom: 0; height: 28px; background: #d4d0c8; border-top: 2px outset #fff; display: flex; align-items: center; gap: 4px; padding: 0 3px; }
   .w2k-inicio { font-weight: 700; border: 2px outset #fff; padding: 1px 6px; }
-  .w2k-tb { border: 2px inset #fff; padding: 1px 8px; background: #e8e6e1; }
+  .w2k-tareas { display: flex; gap: 3px; flex: 1; min-width: 0; }
+  .w2k-tb { display: flex; align-items: center; gap: 3px; border: 2px outset #fff; padding: 1px 8px; background: #d4d0c8; max-width: 150px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+  .w2k-tb.on { border-style: inset; font-weight: 700; background: repeating-conic-gradient(#fff 0 25%, #d4d0c8 0 50%) 0 0 / 2px 2px; }
+  button.w2k-inicio { display: flex; align-items: center; gap: 3px; background: #d4d0c8; }
+  button.w2k-inicio.on { border-style: inset; }
+  .w2k-win:not(.activa) > .w2k-tit { background: linear-gradient(90deg, #808080, #c0c0c0); color: #d4d0c8; }
+  .w2k-win > .w2k-tit { touch-action: none; }
+  .w2k-win.max { left: 0 !important; top: 0 !important; width: 100% !important; height: calc(100% - 28px) !important; right: auto !important; bottom: auto !important; }
+  .w2k-bx i:active { border-style: inset; }
+  .w2k-esc > div { padding: 2px; border: 1px dotted transparent; }
+  .w2k-esc span.n { font-size: 10.5px; display: inline; padding: 0 1px; }
+  .w2k-esc > div.sel span.n { background: #0a246a; outline: 1px dotted #fff; }
+  .w2k-drop.inicio { padding-left: 26px; min-width: 190px; }
+  .w2k-drop.inicio::before { content: "Windows 2000"; position: absolute; left: 0; top: 0; bottom: 0; width: 22px; background: linear-gradient(#000080, #1084d0);
+                             color: #fff; font: 700 13px Tahoma, sans-serif; writing-mode: vertical-rl; transform: rotate(180deg); padding: 6px 0; }
+  .w2k-drop.inicio button { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; }
+  .w2k-apagado { position: absolute; inset: 0; z-index: 60; background: #000; color: #ff9a2e; display: grid; place-content: center; text-align: center; gap: 14px; font: 15px Tahoma, sans-serif; }
+  .w2k-apagado small { color: #aaa; font-size: 11px; }
+
   .w2k-reloj { margin-left: auto; border: 1px inset #fff; padding: 1px 8px; }
   .w2k-drop { position: absolute; background: #d4d0c8; border: 2px outset #fff; padding: 2px; min-width: 170px; z-index: 30; box-shadow: 2px 2px 0 rgba(0,0,0,.45); }
   .w2k-drop button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 3px 18px; cursor: inherit; white-space: nowrap; }
@@ -721,6 +739,7 @@ const AYUDA0 = `<b>Órdenes que entiende esta terminal:</b>
   <b>cp</b> origen destino    copiar
   <b>rm</b> archivo.txt       eliminar un archivo (¡para siempre!)
   <b>rmdir</b> Carpeta        eliminar una carpeta vacía
+  <b>rm -r</b> Carpeta        eliminar una carpeta con todo lo que tiene
   <b>tree</b>                 ver el árbol de carpetas
   <b>clear</b>                limpiar la pantalla
 <span class="dim">Teclas: ↑ repite órdenes anteriores · Tab completa nombres</span>`;
@@ -904,8 +923,8 @@ function evOrden0(linea) {
         if (!r.padre) { er(`${cmd}: no puedes borrar tu carpeta personal`); continue; }
         if (esDir) {
           if (!r.nodo.d) { er(`rmdir: «${escH(r.nodo.n)}» es un archivo (usa rm)`); continue; }
-          if (r.nodo.h.length) { er(`rmdir: «${escH(r.nodo.n)}» no está vacía`); continue; }
-        } else if (r.nodo.d && !flags.includes("r")) { er(`rm: «${escH(r.nodo.n)}» es una carpeta (usa rmdir si está vacía, o rm -r)`); continue; }
+          if (r.nodo.h.length) { er(`rmdir: «${escH(r.nodo.n)}» no está vacía. Para borrarla con todo lo que tiene escribe: <b>rm -r ${escH(r.nodo.n)}</b>`); continue; }
+        } else if (r.nodo.d && !flags.includes("r")) { er(`rm: «${escH(r.nodo.n)}» es una carpeta. Para borrarla con todo lo que tiene escribe: <b>rm -r ${escH(r.nodo.n)}</b>`); continue; }
         r.padre.h.splice(r.padre.h.indexOf(r.nodo), 1);
         if (!s.avisoRm) { s.avisoRm = true; ok('<span class="dim">(borrado para siempre: la terminal no tiene Papelera)</span>'); }
       }
@@ -930,27 +949,58 @@ const evIco = (x, hoy, t = 32) => hoy ? (x.d ? FL.carpeta : /\.jpg$/i.test(x.n) 
 function evW1() {
   const s = EV[1], p = $("#ev-pant");
   p.innerHTML = `<div class="w2k" data-noswipe>
-    <div class="w2k-esc"><div>${pxImg("pc")}Mi PC</div><div>${pxImg("carpeta")}Mis documentos</div><div>${pxImg("papelera")}Papelera de reciclaje</div></div>
-    <div class="w2k-ven">
-      <div class="w2k-tit"><span id="w1-tit"></span><span class="w2k-bx"><i>_</i><i>□</i><i>×</i></span></div>
+    <div class="w2k-esc"><div data-esc="mipc">${pxImg("pc")}<span class="n">Mi PC</span></div><div data-esc="docs">${pxImg("carpeta")}<span class="n">Mis documentos</span></div><div data-esc="pap">${pxImg("papelera")}<span class="n">Papelera de reciclaje</span></div></div>
+    <div class="w2k-ven w2k-win activa" id="w1-ven" data-nombre="Mis documentos" style="z-index:12">
+      <div class="w2k-tit"><span id="w1-tit"></span><span class="w2k-bx"><i data-a="min" title="Minimizar">_</i><i data-a="max" title="Maximizar">□</i><i data-a="cerrar" title="Cerrar">×</i></span></div>
       <div class="w2k-menu"><button data-m="archivo" type="button">Archivo</button><button data-m="edicion" type="button">Edición</button><button data-m="ver" type="button">Ver</button><button data-m="ayuda" type="button">Ayuda</button></div>
       <div class="w2k-herr"><button data-op="arriba" type="button">↑ Arriba</button><span class="sep"></span><button data-op="cortar" type="button">Cortar</button><button data-op="copiar" type="button">Copiar</button><button data-op="pegar" type="button">Pegar</button><span class="sep"></span><button data-op="del" type="button">Eliminar</button></div>
       <div class="w2k-dir"><span>Dirección</span><div id="w1-dir"></div></div>
       <div class="w2k-cuerpo"><div class="w2k-arbol" id="w1-arbol"></div><div class="w2k-area" id="w1-area" tabindex="-1"></div></div>
       <div class="w2k-est" id="w1-est"></div>
     </div>
-    <div class="w2k-tarea"><span class="w2k-inicio">${pxImg("pc", 16)}Inicio</span><span class="w2k-tb">${pxImg("carpeta", 16)}Explorador</span><span class="w2k-reloj">10:30 a.m.</span></div>
+    <div class="w2k-tarea"><button type="button" class="w2k-inicio" id="w1-inicio">${pxImg("pc", 16)}Inicio</button><div class="w2k-tareas" id="w1-tareas"></div><span class="w2k-reloj" id="w1-reloj"></span></div>
   </div>`;
   const w = $(".w2k", p), area = $("#w1-area");
   w.style.cursor = `url("${PX_FLECHA}") 0 0, default`;
-  w.addEventListener("pointerdown", e => { evToco("clics"); if (!e.target.closest(".w2k-drop, .w2k-menu")) w1Cerrar(); });
+  $("#w1-reloj").textContent = w1Hora();
+  // enfocar, mover, minimizar, maximizar y cerrar ventanas
+  w.addEventListener("pointerdown", e => { const v = e.target.closest(".w2k-win"); if (v) w1Foco(v); });
+  w.addEventListener("pointerdown", e => {
+    const tit = e.target.closest(".w2k-win > .w2k-tit"); if (!tit || e.target.closest(".w2k-bx")) return;
+    const v = tit.parentElement; if (v.classList.contains("max")) return;
+    const k = w.offsetWidth / w.getBoundingClientRect().width;
+    Object.assign(v.style, { left: v.offsetLeft + "px", top: v.offsetTop + "px", width: v.offsetWidth + "px", height: v.offsetHeight + "px", right: "auto", bottom: "auto" });
+    const x0 = e.clientX, y0 = e.clientY, l0 = v.offsetLeft, t0 = v.offsetTop;
+    try { tit.setPointerCapture(e.pointerId); } catch (_) {}
+    const mv = ev => {
+      v.style.left = Math.max(0, Math.min(w.clientWidth - v.offsetWidth, l0 + (ev.clientX - x0) * k)) + "px";
+      v.style.top = Math.max(0, Math.min(w.clientHeight - 28 - v.offsetHeight, t0 + (ev.clientY - y0) * k)) + "px";
+    };
+    const fin = () => { tit.removeEventListener("pointermove", mv); tit.removeEventListener("pointerup", fin); tit.removeEventListener("pointercancel", fin); };
+    tit.addEventListener("pointermove", mv); tit.addEventListener("pointerup", fin); tit.addEventListener("pointercancel", fin);
+  });
+  w.addEventListener("dblclick", e => { const tit = e.target.closest(".w2k-win > .w2k-tit"); if (tit && !e.target.closest(".w2k-bx")) w1Ventana(tit.parentElement, "max"); });
+  w.addEventListener("click", e => { const b = e.target.closest(".w2k-win .w2k-bx [data-a]"); if (b) w1Ventana(b.closest(".w2k-win"), b.dataset.a); });
+  $("#w1-tareas").onclick = e => {
+    const b = e.target.closest("[data-v]"); if (!b) return; const v = $("#" + b.dataset.v); if (!v) return;
+    if (v.hidden) { v.hidden = false; w1Foco(v); } else if (v.classList.contains("activa")) w1Ventana(v, "min"); else w1Foco(v);
+  };
+  $("#w1-inicio").onclick = e => {
+    e.stopPropagation(); if ($("#w1-menu.inicio")) return w1Cerrar();
+    const m = w1Menu(2, 0, [[pxImg("carpeta", 24) + "Mis documentos", "docs"], [pxImg("pc", 24) + "Mi PC", "mipc"], [pxImg("papelera", 24) + "Papelera de reciclaje", "pap"], "-", ["Acerca de Windows", "acerca"], "-", ["⏻ Apagar el sistema…", "apagar"]]);
+    m.classList.add("inicio"); m.style.top = (w.clientHeight - 28 - m.offsetHeight) + "px"; m.style.left = "2px"; $("#w1-inicio").classList.add("on");
+  };
+  const esc = $(".w2k-esc", w);
+  esc.addEventListener("click", e => { $$("[data-esc]", esc).forEach(x => x.classList.toggle("sel", x === e.target.closest("[data-esc]"))); });
+  esc.addEventListener("dblclick", e => { const d = e.target.closest("[data-esc]"); if (d) W1OP[d.dataset.esc](); });
+  w.addEventListener("pointerdown", e => { evToco("clics"); if (!e.target.closest(".w2k-drop, .w2k-menu, #w1-inicio")) w1Cerrar(); });
   $(".w2k-menu", w).onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
     const [x, y] = evBajo(b, w), hay = !!w1Sel();
     const M = {
       archivo: [["Nueva carpeta", "carpeta"], ["Nuevo documento de texto", "doc"], "-", ["Abrir", "abrir", !hay], ["Cambiar nombre", "ren", !hay], ["Eliminar", "del", !hay]],
       edicion: [["Cortar", "cortar", !hay], ["Copiar", "copiar", !hay], ["Pegar", "pegar", !s.clip]],
-      ver: [["Actualizar", "nada"]], ayuda: [["Acerca de Windows", "nada"]],
+      ver: [["Actualizar", "actualizar"]], ayuda: [["Acerca de Windows", "acerca"]],
     };
     w1Menu(x, y, M[b.dataset.m]); b.classList.add("on");
   };
@@ -983,10 +1033,31 @@ function evW1() {
     evW1Pintar(); evActualizar();
   });
   w.addEventListener("dragend", () => $$(".drop", w).forEach(x => x.classList.remove("drop")));
-  evW1Pintar();
+  evW1Pintar(); w1Barra();
+}
+function w1Hora() { const d = new Date(), h = d.getHours(); return `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")} ${h < 12 ? "a.m." : "p.m."}`; }
+function w1Foco(v) {
+  $$(".w2k-win").forEach(x => { x.classList.toggle("activa", x === v); x.style.zIndex = x === v ? 12 : 10; });
+  w1Barra();
+}
+function w1Barra() {
+  const t = $("#w1-tareas"); if (!t) return;
+  t.innerHTML = $$(".w2k-win").filter(v => !v.dataset.cerrada).map(v => `<button type="button" class="w2k-tb${!v.hidden && v.classList.contains("activa") ? " on" : ""}" data-v="${v.id}">${pxImg(v.id === "w1-np" ? "texto" : "carpeta", 16)}${escH(v.dataset.nombre)}</button>`).join("");
+}
+function w1Ventana(v, a) {
+  if (a === "min") { v.hidden = true; v.classList.remove("activa"); const otra = $$(".w2k-win").find(x => x !== v && !x.hidden); if (otra) w1Foco(otra); else w1Barra(); }
+  else if (a === "max") { v.classList.toggle("max"); w1Foco(v); }
+  else if (a === "cerrar") {
+    if (v.id === "w1-np") return $("[data-x]", v).click();
+    v.hidden = true; v.dataset.cerrada = "1"; v.classList.remove("activa", "max"); w1Barra();
+  }
+}
+function w1Explorador() {
+  const v = $("#w1-ven"); if (!v) return;
+  delete v.dataset.cerrada; v.hidden = false; EV[1].cwd = []; EV[1].sel = null; evW1Pintar(); w1Foco(v);
 }
 const w1Sel = () => { const s = EV[1]; return s.sel && evDir(s).h.includes(s.sel) ? s.sel : null; };
-const w1Cerrar = () => { $$("#w1-menu").forEach(x => x.remove()); $$(".w2k-menu button.on").forEach(x => x.classList.remove("on")); };
+const w1Cerrar = () => { $$("#w1-menu").forEach(x => x.remove()); $$(".w2k-menu button.on, #w1-inicio.on").forEach(x => x.classList.remove("on")); };
 function w1Menu(x, y, items) {
   w1Cerrar();
   const w = $(".w2k"), m = document.createElement("div"); m.className = "w2k-drop"; m.id = "w1-menu";
@@ -994,9 +1065,26 @@ function w1Menu(x, y, items) {
   w.appendChild(m); evUbicar(m, w, x, y);
   m.addEventListener("pointerdown", e => { e.stopPropagation(); evToco("clics"); });
   m.onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled) return; w1Cerrar(); W1OP[b.dataset.op](); };
+  return m;
 }
 const W1OP = {
   nada: () => {},
+  actualizar: () => evW1Pintar(),
+  docs: () => w1Explorador(),
+  mipc: () => w1Explorador(),
+  acerca: () => w1Dialogo("Ventanas del año 2000 (simulación para la clase).<br>Memoria: 128 MB · Disco duro: 10 GB", ["Aceptar"], "🖼️", "Acerca de Windows"),
+  pap: () => {
+    const s = EV[1];
+    const txt = s.pap.length ? "En la Papelera de reciclaje hay:<br>" + s.pap.map(x => "• " + escH(x.n)).join("<br>") : "La Papelera de reciclaje está vacía.";
+    w1Dialogo(txt, s.pap.length ? ["Aceptar", "Vaciar papelera"] : ["Aceptar"], "🗑️", "Papelera de reciclaje").then(r => { if (r === "Vaciar papelera") { s.pap = []; evDisco(4); } });
+  },
+  apagar: () => w1Dialogo("¿Desea apagar el equipo?", ["Sí", "No"], "⚠️", "Apagar Windows").then(r => {
+    if (r !== "Sí") return;
+    const w = $(".w2k"); if (!w) return;
+    const a = document.createElement("div"); a.className = "w2k-apagado";
+    a.innerHTML = "Ahora puede apagar el equipo con seguridad.<small>Haz clic para volver a encenderlo</small>";
+    w.appendChild(a); a.addEventListener("pointerdown", e => e.stopPropagation()); a.onclick = () => evIr(1);
+  }),
   carpeta: () => w1Nuevo(true),
   doc: () => w1Nuevo(false),
   abrir: () => { const it = w1Sel(); if (it) w1Abrir(it); },
@@ -1072,17 +1160,18 @@ function w1Abrir(nodo) {
 }
 function w1Bloc(nodo) {
   const w = $(".w2k"); $$(".w2k-np", w).forEach(x => x.remove());
-  const np = document.createElement("div"); np.className = "w2k-np";
-  np.innerHTML = `<div class="w2k-tit"><span>${pxImg("texto", 16)}${escH(nodo.n)} - Bloc de notas</span><span class="w2k-bx"><i data-x>×</i></span></div><div class="w2k-menu"><button type="button" data-g>Guardar</button><button type="button" data-x>Cerrar</button></div><textarea spellcheck="false"></textarea>`;
-  w.appendChild(np);
+  const np = document.createElement("div"); np.className = "w2k-np w2k-win"; np.id = "w1-np"; np.dataset.nombre = nodo.n + " - Bloc de notas";
+  np.innerHTML = `<div class="w2k-tit"><span>${pxImg("texto", 16)}${escH(nodo.n)} - Bloc de notas</span><span class="w2k-bx"><i data-a="min" title="Minimizar">_</i><i data-a="max" title="Maximizar">□</i><i data-a="cerrar" title="Cerrar">×</i></span></div><div class="w2k-menu"><button type="button" data-g>Guardar</button><button type="button" data-x>Cerrar</button></div><textarea spellcheck="false"></textarea>`;
+  w.appendChild(np); w1Foco(np);
+  const cerrarNp = () => { np.remove(); const v = $("#w1-ven"); if (v && !v.hidden) w1Foco(v); else w1Barra(); };
   const ta = $("textarea", np); ta.value = nodo.t;
   ta.addEventListener("keydown", e => { e.stopPropagation(); if (e.key.length === 1 || e.key === "Enter" || e.key === "Backspace") evToco("teclas"); });
   np.onclick = e => {
     if (e.target.closest("[data-g]")) { nodo.t = ta.value; $(".w2k-tit span", np).innerHTML = pxImg("texto", 16) + escH(nodo.n) + " - Bloc de notas"; evActualizar(); }
     else if (e.target.closest("[data-x]")) {
-      if (ta.value === nodo.t) return np.remove();
+      if (ta.value === nodo.t) return cerrarNp();
       w1Dialogo(`El texto del archivo «${escH(nodo.n)}» ha cambiado.<br>¿Desea guardar los cambios?`, ["Sí", "No", "Cancelar"], "⚠️", "Bloc de notas").then(r => {
-        if (r === "Cancelar") return; if (r === "Sí") nodo.t = ta.value; np.remove(); evActualizar();
+        if (r === "Cancelar") return; if (r === "Sí") nodo.t = ta.value; cerrarNp(); evActualizar();
       });
     }
   };
@@ -1312,6 +1401,7 @@ const EV_GUIA = [
    <tr><td><code>cp</code></td><td>Copia un archivo</td><td><code>cp notas.txt copia.txt</code></td></tr>
    <tr><td><code>rm</code></td><td>Elimina un archivo <b>para siempre</b></td><td><code>rm notas.txt</code></td></tr>
    <tr><td><code>rmdir</code></td><td>Elimina una carpeta vacía</td><td><code>rmdir Vieja</code></td></tr>
+   <tr><td><code>rm -r</code></td><td>Elimina una carpeta con todo lo que tiene <b>para siempre</b></td><td><code>rm -r Fotos</code></td></tr>
    <tr><td><code>tree</code></td><td>Dibuja el árbol de carpetas</td><td><code>tree</code></td></tr>
    <tr><td><code>clear</code></td><td>Limpia la pantalla</td><td><code>clear</code></td></tr></table>
    <p class="peq" style="margin-top:8px !important">💡 Con <b>↑</b> repites la orden anterior. Con <b>Tab</b> la terminal completa el nombre por ti.</p>`,
@@ -1321,7 +1411,8 @@ const EV_GUIA = [
      <li><b>Entrar:</b> doble clic en la carpeta. <b>Salir:</b> botón <b>⬆ Arriba</b>, o clic en el árbol de la izquierda.</li>
      <li><b>Crear un archivo de texto:</b> <b>Archivo ▸ Nuevo documento de texto</b>. Ponle nombre, ábrelo con doble clic, escribe en el <b>Bloc de notas</b> y pulsa <b>💾 Guardar</b>.</li>
      <li><b>Mover:</b> arrastra el archivo hasta la carpeta. O selecciónalo, <b>✂️ Cortar</b>, entra a la carpeta y <b>📋 Pegar</b>.</li>
-     <li><b>Eliminar:</b> selecciónalo y pulsa <b>❌</b> (o la tecla <b>Supr</b>). Se va a la <b>Papelera de reciclaje</b>.</li>
+     <li><b>Eliminar:</b> selecciónalo y pulsa <b>Eliminar</b> (o la tecla <b>Supr</b>). Se va a la <b>Papelera de reciclaje</b>.</li>
+     <li><b>Las ventanas:</b> arrástralas de la barra azul. Con <b>_</b> se minimizan (vuelven desde la barra de abajo), con <b>□</b> se agrandan y con <b>×</b> se cierran. Si cerraste el explorador, ábrelo otra vez con doble clic en <b>Mis documentos</b>.</li>
    </ol>
    <p class="peq">💡 Fíjate en la barra <b>Dirección</b>: es la misma ruta que escribías en la terminal, pero con <code>\\</code>.</p>`,
   `<h3>📖 Guía · la nube (hoy)</h3>
