@@ -11,7 +11,7 @@
 <script src="../../../conexion/aula.js" data-proteger data-sin-barra></script>
 <script src="../../../conexion/zoom.js" defer></script>
 <link rel="icon" type="image/png" href="../../../conexion/img/favicon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;600;700&family=VT323&display=swap">
 <style>
   :root { --vw: 1vw; }
   body.escalar { --vw: 11.4px; }
@@ -128,7 +128,7 @@
   .ev-mon.crt .ev-marco { width: 610px; height: 452px; padding: 26px 28px 48px; border-radius: 24px 24px 30px 30px; background: linear-gradient(#efe9da, #d6ccb3);
                           box-shadow: inset 0 -6px 0 rgba(0,0,0,.12), inset 0 3px 0 rgba(255,255,255,.6), 0 16px 26px rgba(0,0,0,.25); }
   .ev-mon.crt .ev-marco::before { content: ""; position: absolute; left: 14%; right: 14%; top: -24px; height: 40px; background: #cdc3a9; border-radius: 26px 26px 0 0; z-index: -1; }
-  .ev-mon.plano .ev-marco { width: 652px; height: 452px; padding: 10px 10px 14px; border-radius: 12px; background: #1c1f25; box-shadow: 0 16px 26px rgba(0,0,0,.25); }
+  .ev-mon.plano .ev-marco { width: 500px; height: 430px; padding: 10px 10px 14px; border-radius: 12px; background: #1c1f25; box-shadow: 0 16px 26px rgba(0,0,0,.25); }
   .ev-pant { width: 100%; height: 100%; background: #070b08; position: relative; overflow: hidden; }
   .ev-mon.crt .ev-pant { border-radius: 22px / 16px; box-shadow: inset 0 0 0 3px #a99e84; }
   .ev-mon.plano .ev-pant { border-radius: 3px; }
@@ -182,12 +182,27 @@
   .ev-guia ol li { font-size: .92rem !important; }
 
   /* época 1980: terminal */
-  .ev-term { position: absolute; inset: 0; padding: 14px 18px 26px; color: #4dff88; font: 500 13px/1.45 "IBM Plex Mono", monospace; text-shadow: 0 0 6px rgba(77,255,136,.5); overflow: auto; cursor: text; scrollbar-width: none; }
+  .ev-pant.e0 { background: radial-gradient(ellipse at center, #06200f 0%, #020904 75%); }
+  .ev-pant.e0::before { content: ""; position: absolute; left: 0; right: 0; top: -100px; height: 100px; z-index: 49; pointer-events: none;
+                        background: linear-gradient(transparent, rgba(120,255,160,.07), transparent); animation: ev-banda 7s linear infinite; }
+  @keyframes ev-banda { to { top: 100%; } }
+  .ev-term { position: absolute; inset: 0; padding: 14px 20px 28px; color: #4dff88; font: 400 21px/1.08 "VT323", "IBM Plex Mono", monospace; letter-spacing: .02em;
+             text-shadow: 0 0 1px #c8ffd9, 0 0 6px rgba(77,255,136,.75), 0 0 16px rgba(77,255,136,.3); overflow: auto; cursor: text; scrollbar-width: none; animation: ev-flk .09s steps(2) infinite; }
+  .ev-term::-webkit-scrollbar { display: none; }
+  @keyframes ev-flk { 50% { opacity: .965; } }
   .ev-sal { white-space: pre-wrap; word-break: break-word; }
-  .ev-term b { color: #b9ffcf; } .ev-term .er { color: #ff8a7a; } .ev-term .dim { color: #2fae5c; } .ev-term .car { color: #7fd4ff; } .ev-term .pr { color: #f0d77b; }
-  .ev-in { display: flex; }
-  .ev-in span { white-space: pre; color: #f0d77b; }
-  .ev-in input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: inherit; font: inherit; text-shadow: inherit; caret-color: #4dff88; padding: 0; }
+  .ev-sal .nv { animation: ev-fosforo .7s ease-out; }
+  @keyframes ev-fosforo { 0% { color: #f2fff6; text-shadow: 0 0 4px #fff, 0 0 18px #9dffbf; } }
+  .ev-term b { color: #c4ffd6; font-weight: 400; } .ev-term .er { color: #ffb36b; text-shadow: 0 0 6px rgba(255,160,80,.6); } .ev-term .dim { color: #2fae5c; }
+  .ev-term .car { color: #c4ffd6; text-decoration: underline; text-underline-offset: 3px; } .ev-term .pr { color: #4dff88; }
+  .ev-in { position: relative; display: flex; }
+  .ev-pr { white-space: pre; }
+  .ev-esp { flex: 1; min-width: 0; white-space: pre-wrap; word-break: break-all; }
+  .ev-cur { background: #4dff88; color: #031006; text-shadow: none; box-shadow: 0 0 8px rgba(77,255,136,.8); animation: ev-blink 1.06s steps(1) infinite; }
+  .ev-term:not(.foco) .ev-cur { background: none; color: inherit; box-shadow: inset 0 0 0 1px #4dff88; animation: none; }
+  @keyframes ev-blink { 50% { background: transparent; color: inherit; box-shadow: none; } }
+  .ev-in input { position: absolute; inset: 0; width: 100%; opacity: 0; border: 0; padding: 0; font: inherit; }
+  .ev-arranque.bios { font: 400 21px/1.1 "VT323", monospace; text-shadow: 0 0 1px #c8ffd9, 0 0 6px rgba(77,255,136,.75); }
 
   /* época 2000: ventanas */
   .w2k { position: absolute; inset: 0; background: #3a6ea5; font: 12px/1.3 Tahoma, Verdana, "Segoe UI", sans-serif; color: #000; user-select: none; -webkit-user-select: none; }
@@ -198,12 +213,12 @@
   .w2k-esc span { font-size: 24px; display: block; }
   .w2k-ven { position: absolute; left: 66px; top: 6px; right: 6px; bottom: 34px; background: #d4d0c8; border: 2px outset #fff; display: flex; flex-direction: column; }
   .w2k-tit { background: linear-gradient(90deg, #0a246a, #a6caf0); color: #fff; font-weight: 700; padding: 3px 4px 3px 6px; display: flex; justify-content: space-between; align-items: center; white-space: nowrap; overflow: hidden; }
-  .w2k-bx { display: flex; gap: 2px; } .w2k-bx i { font-style: normal; width: 16px; height: 14px; background: #d4d0c8; color: #000; border: 1px outset #fff; display: grid; place-items: center; font-size: 10px; line-height: 1; cursor: default; }
+  .w2k-bx { display: flex; gap: 2px; } .w2k-bx i { font-style: normal; width: 16px; height: 14px; background: #d4d0c8; color: #000; border: 1px outset #fff; display: grid; place-items: center; font-size: 10px; line-height: 1; cursor: inherit; }
   .w2k-menu { display: flex; gap: 2px; padding: 1px 2px; border-bottom: 1px solid #808080; }
-  .w2k-menu button { background: none; border: 1px solid transparent; padding: 1px 7px; cursor: default; }
+  .w2k-menu button { background: none; border: 1px solid transparent; padding: 1px 7px; cursor: inherit; }
   .w2k-menu button:hover, .w2k-menu button.on { border: 1px outset #fff; }
   .w2k-herr { display: flex; gap: 3px; padding: 3px; align-items: center; border-bottom: 1px solid #808080; }
-  .w2k-herr button { background: #d4d0c8; border: 2px outset #fff; padding: 1px 7px; cursor: default; }
+  .w2k-herr button { background: #d4d0c8; border: 2px outset #fff; padding: 1px 7px; cursor: inherit; }
   .w2k-herr button:active { border-style: inset; }
   .w2k-herr .sep { width: 2px; height: 18px; border-left: 1px solid #808080; border-right: 1px solid #fff; margin: 0 3px; }
   .w2k-dir { display: flex; align-items: center; gap: 5px; padding: 2px 4px; }
@@ -211,10 +226,10 @@
   .w2k-cuerpo { flex: 1; display: grid; grid-template-columns: 128px 1fr; min-height: 0; gap: 2px; margin: 0 2px; }
   .w2k-arbol { background: #fff; border: 2px inset #fff; overflow: auto; padding: 2px; font-size: 11px; }
   .w2k-arbol .t { font-weight: 700; padding: 1px 3px 3px; border-bottom: 1px solid #d4d0c8; margin-bottom: 2px; }
-  .w2k-arbol button { display: block; width: 100%; text-align: left; background: none; border: 1px solid transparent; padding: 1px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; cursor: default; }
+  .w2k-arbol button { display: block; width: 100%; text-align: left; background: none; border: 1px solid transparent; padding: 1px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; cursor: inherit; }
   .w2k-arbol button.on { background: #0a246a; color: #fff; } .w2k-arbol button.drop { border: 1px dotted #000; background: #cfe0ff; color: #000; }
   .w2k-area { background: #fff; border: 2px inset #fff; overflow: auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; padding: 6px; outline: none; }
-  .w2k-ic { width: 76px; text-align: center; padding: 2px; border: 1px dotted transparent; cursor: default; }
+  .w2k-ic { width: 76px; text-align: center; padding: 2px; border: 1px dotted transparent; cursor: inherit; }
   .w2k-ic span { font-size: 30px; display: block; line-height: 1.15; }
   .w2k-ic i { font-style: normal; word-break: break-word; display: inline-block; padding: 0 2px; font-size: 11px; }
   .w2k-ic.sel i { background: #0a246a; color: #fff; } .w2k-ic.sel { border-color: #555; }
@@ -226,7 +241,7 @@
   .w2k-tb { border: 2px inset #fff; padding: 1px 8px; background: #e8e6e1; }
   .w2k-reloj { margin-left: auto; border: 1px inset #fff; padding: 1px 8px; }
   .w2k-drop { position: absolute; background: #d4d0c8; border: 2px outset #fff; padding: 2px; min-width: 170px; z-index: 30; box-shadow: 2px 2px 0 rgba(0,0,0,.45); }
-  .w2k-drop button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 3px 18px; cursor: default; white-space: nowrap; }
+  .w2k-drop button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 3px 18px; cursor: inherit; white-space: nowrap; }
   .w2k-drop button:hover:not(:disabled) { background: #0a246a; color: #fff; }
   .w2k-drop button:disabled { color: #808080; text-shadow: 1px 1px #fff; }
   .w2k-drop hr { border: 0; border-top: 1px solid #808080; border-bottom: 1px solid #fff; margin: 2px 1px; }
@@ -237,8 +252,15 @@
   .w2k-dlg-c { display: flex; gap: 12px; align-items: center; padding: 14px 14px 6px; }
   .w2k-dlg-c > span { font-size: 30px; }
   .w2k-dlg-b { display: flex; justify-content: center; gap: 8px; padding: 10px; }
-  .w2k-dlg-b button { min-width: 72px; background: #d4d0c8; border: 2px outset #fff; padding: 3px 10px; cursor: default; }
+  .w2k-dlg-b button { min-width: 72px; background: #d4d0c8; border: 2px outset #fff; padding: 3px 10px; cursor: inherit; }
   .w2k-dlg-b button:first-child { outline: 1px solid #000; }
+
+  .w2k img.px { image-rendering: pixelated; vertical-align: middle; }
+  .w2k-ic img.px { display: block; margin: 0 auto 2px; }
+  .w2k-esc img.px { display: block; margin: 0 auto 2px; }
+  .w2k-tit img.px, .w2k-dir img.px, .w2k-tarea img.px, .w2k-arbol img.px { margin-right: 3px; vertical-align: -3px; }
+  .w2k-dlg-c img.px { flex: none; }
+  .w2k-arbol button { display: flex; align-items: center; }
 
   /* hoy: la nube */
   .nb { position: absolute; inset: 0; background: #fff; font: 13px/1.35 "IBM Plex Sans", system-ui, sans-serif; color: #1f1f1f; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; }
@@ -248,11 +270,11 @@
   .nb-nav span { background: #fff; border-radius: 8px 8px 0 0; padding: 5px 14px; } .nb-nav span.off { background: none; color: #555; }
   .nb-url { display: flex; align-items: center; gap: 10px; padding: 5px 10px; border-bottom: 1px solid #e3e3e3; color: #555; font-size: 12px; }
   .nb-url div { flex: 1; background: #eef1f5; border-radius: 99px; padding: 4px 12px; color: #333; }
-  .nb-app { flex: 1; display: grid; grid-template-columns: 140px 1fr; min-height: 0; background: #f8fafd; }
+  .nb-app { flex: 1; display: grid; grid-template-columns: 116px 1fr; min-height: 0; background: #f8fafd; }
   .nb-lado { padding: 10px 8px; display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
   .nb-nuevo { font-weight: 600 !important; background: #fff; border: 0; border-radius: 14px; padding: 12px 16px; box-shadow: 0 1px 3px rgba(0,0,0,.3); text-align: left; margin-bottom: 8px; }
   .nb-nuevo:hover { background: #edf2fa; }
-  .nb-lado div { padding: 5px 10px; border-radius: 99px; }
+  .nb-lado div { padding: 5px 8px; border-radius: 99px; display: flex; align-items: center; gap: 7px; }
   .nb-lado .on { background: #c2e7ff; font-weight: 600; }
   .nb-lado .esp { margin-top: auto; color: #555; font-size: 11px; }
   .nb-main { background: #fff; border-radius: 14px 0 0 0; padding: 10px 14px; overflow: auto; position: relative; }
@@ -262,7 +284,7 @@
   .nb-ruta button:hover, .nb-ruta button.drop { background: #e8eaed; }
   .nb-ruta .sepr { color: #777; }
   .nb-sub { font-size: 12px; font-weight: 600; color: #444; margin: 6px 0 5px; }
-  .nb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .nb-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .nb-card { background: #f0f4f9; border-radius: 12px; padding: 6px 4px 6px 10px; display: flex; align-items: center; gap: 8px; border: 2px solid transparent; min-width: 0; }
   .nb-card:hover { background: #e1e5ea; }
   .nb-card.sel { background: #c2e7ff; } .nb-card.drop { border-color: #0b57d0; }
@@ -295,6 +317,32 @@
   .nb-hoja { flex: 1; margin: 12px auto; width: 78%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.2); padding: 22px 26px; display: flex; }
   .nb-hoja textarea { flex: 1; border: 0; outline: none; resize: none; font: 14px/1.5 Arial, sans-serif; user-select: text; -webkit-user-select: text; }
   .nb-toast { position: absolute; left: 14px; bottom: 12px; background: #303030; color: #fff; border-radius: 6px; padding: 9px 14px; font-size: 12px; z-index: 45; display: flex; gap: 16px; align-items: center; animation: entra .3s; }
+  .nb svg { flex: none; }
+  .nb-card .ic { display: grid; place-items: center; }
+  .nb-card.sube { position: relative; overflow: hidden; }
+  .nb-card.sube::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; background: #0b57d0; animation: nb-sube 1s ease-out forwards; }
+  @keyframes nb-sube { from { width: 0; } to { width: 100%; } }
+  .nb-sync { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #444; white-space: nowrap; }
+  .nb-sync.gira svg, .tel-sync.gira svg { animation: gira .9s linear infinite; }
+  .nb-buscar, .nb-menu button, .nb-dest button, .nb-doc-cab b { display: flex; align-items: center; gap: 8px; }
+  .nb-menu button svg { color: #444; }
+  .ev-escena { gap: 16px; }
+  .ev-tel { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 20px; z-index: 1; animation: entra .6s ease both; }
+  .ev-tel-eti { font: 600 .72rem "IBM Plex Sans", sans-serif; color: var(--mut); background: #fff; border-radius: 99px; padding: 2px 9px; }
+  .ev-tel-cuerpo { width: 126px; height: 252px; background: #1c1f25; border-radius: 20px; padding: 9px 6px; box-shadow: 0 10px 20px rgba(0,0,0,.3); }
+  .ev-tel-pant { width: 100%; height: 100%; background: #fff; border-radius: 14px; overflow: hidden; font: 10px/1.3 "IBM Plex Sans", sans-serif; color: #1f1f1f; display: flex; flex-direction: column; }
+  .tel-top { display: flex; justify-content: space-between; padding: 4px 9px 2px; font-size: 8.5px; font-weight: 600; }
+  .tel-cab { padding: 4px 8px 2px; font-weight: 700; font-size: 11px; display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; }
+  .tel-cab svg, .tel-it svg, .tel-sync svg { width: 13px; height: 13px; flex: none; }
+  .tel-ruta { padding: 0 8px 4px; color: #666; font-size: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tel-lista { flex: 1; overflow: hidden; padding: 0 6px; }
+  .tel-it { display: flex; align-items: center; gap: 6px; padding: 5px 3px; border-bottom: 1px solid #eee; font-size: 9.5px; white-space: nowrap; overflow: hidden; border-radius: 4px; }
+  .tel-it span { overflow: hidden; text-overflow: ellipsis; }
+  .tel-it.nuevo { animation: tel-nuevo 1.6s ease-out; }
+  @keyframes tel-nuevo { 0%, 50% { background: #c2e7ff; } }
+  .tel-doc { flex: 1; margin: 4px 6px 4px; padding: 6px; background: #f8fafd; border: 1px solid #e3e3e3; border-radius: 6px; font: 9.5px/1.35 Arial, sans-serif; white-space: pre-wrap; word-break: break-word; overflow: hidden; }
+  .tel-vacio { color: #777; text-align: center; padding: 22px 4px; font-size: 9px; }
+  .tel-sync { padding: 4px 8px 6px; font-size: 8.5px; color: #0b57d0; display: flex; gap: 4px; align-items: center; border-top: 1px solid #eee; }
   .nb-toast button { border: 0; background: none; color: #a8c7fa !important; font-weight: 600; }
 </style>
 </head>
@@ -354,6 +402,7 @@
           <div class="ev-marco"><div class="ev-pant" id="ev-pant"></div><span class="ev-marca">PC · 1980</span><span class="ev-led"></span></div>
           <div class="ev-cuello"></div><div class="ev-base"></div>
         </div>
+        <div class="ev-tel" id="ev-tel" hidden><span class="ev-tel-eti">📱 Tu celular</span><div class="ev-tel-cuerpo"><div class="ev-tel-pant" id="ev-tel-pant"></div></div></div>
         <button class="bt amb ev-acercar" id="ev-acercar" type="button">🚶 Acercarse y encender</button>
       </div>
       <div class="ev-mision">
@@ -362,7 +411,7 @@
         <ol class="ev-check" id="ev-check"></ol>
         <div class="ev-cont" id="ev-cont"></div>
         <div class="ev-fin" id="ev-fin" hidden></div>
-        <div class="fila"><button class="bt sec" id="ev-guia-b" type="button">📖 Guía</button><button class="bt sec" id="ev-re" type="button" title="Empezar esta época de nuevo">↺ Reiniciar</button><button class="bt" id="ev-sig" type="button">Siguiente época ▸</button></div>
+        <div class="fila"><button class="bt sec" id="ev-guia-b" type="button">📖 Guía</button><button class="bt sec" id="ev-son" type="button" title="Activar o quitar el sonido">🔊</button><button class="bt sec" id="ev-re" type="button" title="Empezar esta época de nuevo">↺ Reiniciar</button><button class="bt" id="ev-sig" type="button">Siguiente época ▸</button></div>
         <div class="ev-res" id="ev-res"></div>
       </div>
     </div>
@@ -515,6 +564,66 @@ function evPunto(ev, el) { const r = el.getBoundingClientRect(), k = el.offsetWi
 function evBajo(btn, el) { const r = btn.getBoundingClientRect(), w = el.getBoundingClientRect(), k = el.offsetWidth / w.width; return [(r.left - w.left) * k, (r.bottom - w.top) * k]; }
 function evUbicar(m, cont, x, y) { m.style.left = Math.max(2, Math.min(x, cont.clientWidth - m.offsetWidth - 4)) + "px"; m.style.top = Math.max(2, Math.min(y, cont.clientHeight - m.offsetHeight - 4)) + "px"; }
 
+/* sonidos de época */
+let evSonido = true;
+function evRuido(dur, vol, desde = 1500) {
+  if (!evSonido) return;
+  try {
+    const a = audio(), n = Math.max(1, Math.floor(a.sampleRate * dur)), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+    for (let k = 0; k < n; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / n, 3);
+    const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    f.type = "highpass"; f.frequency.value = desde; g.gain.value = vol;
+    src.buffer = b; src.connect(f); f.connect(g); g.connect(a.destination); src.start();
+  } catch (_) {}
+}
+const evClic = () => evRuido(.028, .4, 2600);
+function evDisco(n = 3 + Math.floor(Math.random() * 4)) { if (!evSonido) return; let t = 0; for (let k = 0; k < n; k++) { t += 35 + Math.random() * 60; setTimeout(() => evRuido(.012, .3, 700), t); } }
+function evBip(f = 880, d = .18) { if (evSonido) try { tono(f, d, 0, "square"); } catch (_) {} }
+function evZumbido() {
+  if (!evSonido) return;
+  try { const a = audio(), o = a.createOscillator(), g = a.createGain(); o.type = "sawtooth"; o.frequency.value = 55;
+    g.gain.setValueAtTime(.18, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .6);
+    o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .65); } catch (_) {}
+}
+function evMelodia(notas, paso = 150) { if (evSonido) notas.forEach((f, k) => setTimeout(() => { try { tono(f, .35); } catch (_) {} }, k * paso)); }
+
+/* íconos pixelados (época 2000), dibujados aquí mismo */
+const PX_PAL = { k: "#000", w: "#fff", y: "#ffd75e", Y: "#c99a2e", g: "#c0c0c0", G: "#808080", s: "#e3dcc5", B: "#0a5fa8", c: "#9fd4ff", n: "#3c9a3c", r: "#d40000" };
+function pxSvg(filas, esc = 1) {
+  const h = filas.length, w = filas[0].length; let r = "";
+  filas.forEach((f, y) => { let x = 0; while (x < w) { const c = f[x]; let l = 1; while (x + l < w && f[x + l] === c) l++; if (c !== ".") r += `<rect x="${x}" y="${y}" width="${l}" height="1" fill="${PX_PAL[c]}"/>`; x += l; } });
+  return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w * esc}" height="${h * esc}" shape-rendering="crispEdges">${r}</svg>`);
+}
+const PX = {
+  carpeta: pxSvg(["................", "................", "..kkkkk.........", ".kwyyyyk........", "kwyyyyyykkkkkkk.", "kwwwwwwwwwwwwwwk", "kyyyyyyyyyyyyyYk", "kyyyyyyyyyyyyyYk", "kyyyyyyyyyyyyyYk", "kyyyyyyyyyyyyyYk", "kyyyyyyyyyyyyyYk", "kyyyyyyyyyyyyyYk", "kYYYYYYYYYYYYYYk", ".kkkkkkkkkkkkkk.", "................", "................"]),
+  texto: pxSvg(["..kkkkkkkkk.....", "..kwwwwwwwkk....", "..kwwwwwwwkgk...", "..kwGGGGwwkkkk..", "..kwwwwwwwwwwk..", "..kwGGGGGGGwwk..", "..kwwwwwwwwwwk..", "..kwGGGGGGGGwk..", "..kwwwwwwwwwwk..", "..kwGGGGGGwwwk..", "..kwwwwwwwwwwk..", "..kwGGGGGGGGwk..", "..kwwwwwwwwwwk..", "..kwwwwwwwwwwk..", "..kkkkkkkkkkkk..", "................"]),
+  imagen: pxSvg(["................", "................", ".kkkkkkkkkkkkkk.", ".kcccccccccccck.", ".kcccccccccyyck.", ".kcccccccccyyck.", ".kcccccccccccck.", ".kcccncccccccck.", ".kccnnnccccncck.", ".kcnnnnnccnnnck.", ".knnnnnnnnnnnnk.", ".knnnnnnnnnnnnk.", ".kkkkkkkkkkkkkk.", "................", "................", "................"]),
+  pc: pxSvg(["................", "..kkkkkkkkkkkk..", "..kssssssssssk..", "..kskkkkkkkksk..", "..kskBBBBBBksk..", "..kskBcBBBBksk..", "..kskBBBBBBksk..", "..kskBBBBBBksk..", "..kskkkkkkkksk..", "..kssssssssssk..", "..kkkkkkkkkkkk..", ".....kssssk.....", "...kkkkkkkkkk...", "...kssssssGGk...", "...kkkkkkkkkk...", "................"]),
+  papelera: pxSvg(["................", "....kkkkkkkk....", "...kggggggggk...", "...kkkkkkkkkk...", "....kgwgggwgk...", "....kgwggGwgk...", "....kgwggGwgk...", "....kgwggGwgk...", "....kgwggGwgk...", "....kgwggGwgk...", "....kgwggGwgk...", "....kgwggGwgk...", "....kgwggGwgk...", "....kgggggggk...", ".....kkkkkkk....", "................"]),
+  aviso: pxSvg([".......kk.......", "......kyyk......", "......kyyk......", ".....kyyyyk.....", ".....kykkyk.....", "....kyykkyyk....", "....kyykkyyk....", "...kyyykkyyyk...", "...kyyykkyyyk...", "..kyyyyyyyyyyk..", "..kyyyykkyyyyk..", ".kyyyyykkyyyyyk.", ".kyyyyyyyyyyyyk.", "kkkkkkkkkkkkkkkk", "................", "................"]),
+  error: pxSvg(["................", ".....kkkkkk.....", "...kkrrrrrrkk...", "..krrrrrrrrrrk..", "..krrwrrrrwrrk..", ".krrrwwrrwwrrrk.", ".krrrrwwwwrrrrk.", ".krrrrrwwrrrrrk.", ".krrrrwwwwrrrrk.", ".krrrwwrrwwrrrk.", "..krrwrrrrwrrk..", "..krrrrrrrrrrk..", "...kkrrrrrrkk...", ".....kkkkkk.....", "................", "................"]),
+};
+const PX_FLECHA = pxSvg(["k...........", "kk..........", "kwk.........", "kwwk........", "kwwwk.......", "kwwwwk......", "kwwwwwk.....", "kwwwwwwk....", "kwwwwwwwk...", "kwwwwwwwwk..", "kwwwwwkkkkk.", "kwwkwwk.....", "kwk.kwwk....", "kk..kwwk....", "k....kwwk...", ".....kwwk...", "......kk...."], 1.5);
+const pxImg = (k, t = 32) => `<img class="px" src="${PX[k]}" width="${t}" height="${t}" alt="">`;
+
+/* íconos planos (hoy) */
+const FL = {
+  carpeta: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M2 6.5A2.5 2.5 0 0 1 4.5 4H9l2.2 2.2h8.3A2.5 2.5 0 0 1 22 8.7v8.8a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 17.5z" fill="#5f6368"/></svg>',
+  doc: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 2h8.5L20 7.5V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#3b78e7"/><path d="M14.5 2v5.5H20z" fill="#a8c7fa"/><path d="M8 12h8M8 15h8M8 18h5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  foto: '<svg viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="3" width="18" height="18" rx="2.5" fill="#e8453c"/><circle cx="9" cy="9" r="2" fill="#fff"/><path d="M5 18l4.5-5 3 3.2L15 13l4 5z" fill="#fff"/></svg>',
+  casa: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z" fill="currentColor"/></svg>',
+  reloj: '<svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  estrella: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  papelera: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M4.5 7h15M10 7V4.5h4V7M6.5 7l1 13h9l1-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  nube: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 19a5 5 0 1 1 .9-9.9A6 6 0 0 1 19.4 10.6 4.2 4.2 0 0 1 18 19z" fill="#0b57d0"/></svg>',
+  lupa: '<svg viewBox="0 0 24 24" width="16" height="16"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  abrir: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  lapiz: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  mover: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M2.5 7A2 2 0 0 1 4.5 5H9l2 2h8.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 13h6m-2-2.5 2.5 2.5-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  sync: '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M19 12a7 7 0 0 1-12.2 4.7M5 12a7 7 0 0 1 12.2-4.7M17 3.5v4h-4M7 20.5v-4h4" fill="none" stroke="#0b57d0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="9" fill="#1e8e3e"/><path d="m8 12.5 2.7 2.7L16.5 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+
 /* revisar la misión */
 function evRevisar(fs) {
   const car = (d, n) => d && d.h.find(x => x.d && evNorm(x.n) === n);
@@ -563,11 +672,22 @@ async function evIr(e) {
   else evActualizar();
   mon.classList.add("on");
   const a = document.createElement("div"); a.className = "ev-arranque enc"; p.appendChild(a);
+  $("#ev-tel").hidden = e !== 2;
+  if (e === 2) $("#ev-tel-pant").innerHTML = '<div class="tel-vacio">Abriendo…</div>';
   if (e === 0) {
-    const L = s.booted ? ["Volviendo a la terminal…"] : ["MEMORIA 640 KB ........ OK", "DISCO DURO 20 MB ...... OK", "", "Cargando el sistema operativo…", "", "Bienvenida, ana."];
-    for (const l of L) { a.textContent += l + "\n"; await pausa(s.booted ? 250 : 380); if (t !== evTurno) return; }
+    a.className = "ev-arranque bios enc";
+    if (s.booted) { a.textContent = "Volviendo a la terminal…"; evZumbido(); await pausa(450); if (t !== evTurno) return; }
+    else {
+      evZumbido(); await pausa(500); if (t !== evTurno) return;
+      for (let kb = 0; kb <= 640; kb += 32) { a.textContent = "BIOS de la PC · 1980\n\nMemoria: " + String(kb).padStart(3, " ") + " KB"; await pausa(40); if (t !== evTurno) return; }
+      a.textContent += " OK\n"; evBip(); await pausa(450);
+      for (const l of ["Disco duro 20 MB ...... OK", "", "Cargando el sistema operativo…", "", "Bienvenida, ana."]) {
+        a.textContent += l + "\n"; if (l.startsWith("Cargando")) evDisco(8); await pausa(420); if (t !== evTurno) return;
+      }
+    }
   } else if (e === 1) {
-    a.className = "ev-arranque win enc"; a.innerHTML = "<b>🪟 Iniciando Windows</b><div class='bar'><i></i></div><small>Ventanas · año 2000</small>";
+    a.className = "ev-arranque win enc"; a.innerHTML = "<b>Iniciando Windows…</b><div class='bar'><i></i></div><small>Ventanas · año 2000</small>";
+    if (!s.booted) setTimeout(() => { if (t === evTurno) evMelodia([392, 523, 659, 784], 180); }, 1500);
     if (s.booted) $(".bar i", a).style.animationDuration = ".4s";
     await pausa(s.booted ? 500 : 1800); if (t !== evTurno) return;
   } else {
@@ -580,13 +700,14 @@ async function evIr(e) {
 $("#ev-acercar").onclick = () => evIr(0);
 $("#ev-tabs").onclick = e => { const b = e.target.closest("button"); if (b) evIr(+b.dataset.e); };
 $("#ev-sig").onclick = () => { if (evE < 2) evIr(evE + 1); };
+$("#ev-son").onclick = () => { evSonido = !evSonido; $("#ev-son").textContent = evSonido ? "🔊" : "🔇"; };
 $("#ev-re").onclick = () => { if (!evCerca) return; EV[evE] = evEstado(); EV[evE].booted = true; evIr(evE); };
 alSalir.push(d => { if (d.id === "ev-d") { if (evCerca) evIr(evE); } else { evTurno++; $("#ev-guia").hidden = true; } });
 
 /* ===== 1980: la terminal ===== */
 const evPrompt0 = s => `ana@pc:~${s.cwd.map(x => "/" + x.n).join("")}$ `;
 const evRuta0 = s => "/home/ana" + s.cwd.map(x => "/" + x.n).join("");
-const evSal = h => { const o = EV[0].out; o.push(h + "\n"); if (o.length > 400) o.shift(); };
+const evSal = h => { const o = EV[0].out; o.push(`<span class="nv">${h}\n</span>`); if (o.length > 400) o.shift(); };
 const AYUDA0 = `<b>Órdenes que entiende esta terminal:</b>
   <b>pwd</b>                  ¿en qué carpeta estoy?
   <b>ls</b>                   ver lo que hay aquí
@@ -605,13 +726,20 @@ const AYUDA0 = `<b>Órdenes que entiende esta terminal:</b>
 <span class="dim">Teclas: ↑ repite órdenes anteriores · Tab completa nombres</span>`;
 function evT0() {
   const s = EV[0], p = $("#ev-pant");
-  p.innerHTML = `<div class="ev-term" data-noswipe><div class="ev-sal"></div><div class="ev-in"><span></span><input autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Escribe una orden"></div></div>`;
+  p.innerHTML = `<div class="ev-term" data-noswipe><div class="ev-sal"></div><div class="ev-in"><span class="ev-pr"></span><span class="ev-esp"></span><input autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Escribe una orden"></div></div>`;
   if (!s.out.length) evSal("Estás en tu carpeta personal. Escribe <b>ayuda</b> y pulsa Enter para ver las órdenes.\n");
-  const inp = $(".ev-in input", p);
-  $(".ev-term", p).onclick = () => inp.focus({ preventScroll: true });
+  const inp = $(".ev-in input", p), term = $(".ev-term", p);
+  term.onclick = () => inp.focus({ preventScroll: true });
+  inp.addEventListener("focus", () => { term.classList.add("foco"); evEspejo(); });
+  inp.addEventListener("blur", () => term.classList.remove("foco"));
+  inp.addEventListener("input", evEspejo);
+  inp.addEventListener("keyup", evEspejo);
   inp.onkeydown = e => {
     e.stopPropagation();
     if (e.key.length === 1 || e.key === "Enter" || e.key === "Backspace") evToco("teclas");
+    if (e.key.length === 1 || e.key === "Backspace") evClic();
+    if (e.key === "Enter") { evClic(); if (inp.value.trim()) evDisco(); }
+    setTimeout(evEspejo, 0);
     if (e.key === "Enter") {
       const v = inp.value; inp.value = "";
       evSal(`<span class="pr">${escH(evPrompt0(s))}</span>${escH(v)}`);
@@ -626,8 +754,14 @@ function evT0() {
 }
 function evT0Pintar() {
   const s = EV[0], p = $("#ev-pant"); if (!$(".ev-term", p)) return;
-  $(".ev-sal", p).innerHTML = s.out.join(""); $(".ev-in span", p).textContent = evPrompt0(s);
-  $(".ev-term", p).scrollTop = 1e6;
+  $(".ev-sal", p).innerHTML = s.out.join(""); $(".ev-pr", p).textContent = evPrompt0(s);
+  s.out = s.out.map(x => x.replace('<span class="nv">', "<span>"));
+  evEspejo(); $(".ev-term", p).scrollTop = 1e6;
+}
+function evEspejo() {
+  const inp = $(".ev-in input"), e = $(".ev-esp"); if (!inp || !e) return;
+  const v = inp.value, k = inp.selectionStart == null ? v.length : inp.selectionStart;
+  e.innerHTML = escH(v.slice(0, k)) + `<span class="ev-cur">${v[k] ? escH(v[k]) : " "}</span>` + escH(v.slice(k + 1));
 }
 function evCompletar(v) {
   const m = v.match(/^(.*?)(\S*)$/), pre = m[1], tok = m[2];
@@ -792,28 +926,29 @@ function evOrden0(linea) {
 
 /* ===== 2000: las ventanas ===== */
 const W1_RAIZ = "C:\\Documents and Settings\\Ana\\Mis documentos";
-const evIco = (x, hoy) => x.d ? "📁" : /\.jpg$/i.test(x.n) ? "🖼️" : hoy ? "📄" : "📝";
+const evIco = (x, hoy, t = 32) => hoy ? (x.d ? FL.carpeta : /\.jpg$/i.test(x.n) ? FL.foto : FL.doc) : pxImg(x.d ? "carpeta" : /\.jpg$/i.test(x.n) ? "imagen" : "texto", t);
 function evW1() {
   const s = EV[1], p = $("#ev-pant");
   p.innerHTML = `<div class="w2k" data-noswipe>
-    <div class="w2k-esc"><div><span>🖥️</span>Mi PC</div><div><span>📂</span>Mis documentos</div><div><span>🗑️</span>Papelera de reciclaje</div></div>
+    <div class="w2k-esc"><div>${pxImg("pc")}Mi PC</div><div>${pxImg("carpeta")}Mis documentos</div><div>${pxImg("papelera")}Papelera de reciclaje</div></div>
     <div class="w2k-ven">
       <div class="w2k-tit"><span id="w1-tit"></span><span class="w2k-bx"><i>_</i><i>□</i><i>×</i></span></div>
       <div class="w2k-menu"><button data-m="archivo" type="button">Archivo</button><button data-m="edicion" type="button">Edición</button><button data-m="ver" type="button">Ver</button><button data-m="ayuda" type="button">Ayuda</button></div>
-      <div class="w2k-herr"><button data-op="arriba" type="button">⬆ Arriba</button><span class="sep"></span><button data-op="cortar" type="button">✂️ Cortar</button><button data-op="copiar" type="button">📄 Copiar</button><button data-op="pegar" type="button">📋 Pegar</button><button data-op="del" type="button" title="Eliminar">❌</button></div>
+      <div class="w2k-herr"><button data-op="arriba" type="button">↑ Arriba</button><span class="sep"></span><button data-op="cortar" type="button">Cortar</button><button data-op="copiar" type="button">Copiar</button><button data-op="pegar" type="button">Pegar</button><span class="sep"></span><button data-op="del" type="button">Eliminar</button></div>
       <div class="w2k-dir"><span>Dirección</span><div id="w1-dir"></div></div>
       <div class="w2k-cuerpo"><div class="w2k-arbol" id="w1-arbol"></div><div class="w2k-area" id="w1-area" tabindex="-1"></div></div>
       <div class="w2k-est" id="w1-est"></div>
     </div>
-    <div class="w2k-tarea"><span class="w2k-inicio">🪟 Inicio</span><span class="w2k-tb">📂 Explorador</span><span class="w2k-reloj">10:30 a.m.</span></div>
+    <div class="w2k-tarea"><span class="w2k-inicio">${pxImg("pc", 16)}Inicio</span><span class="w2k-tb">${pxImg("carpeta", 16)}Explorador</span><span class="w2k-reloj">10:30 a.m.</span></div>
   </div>`;
   const w = $(".w2k", p), area = $("#w1-area");
+  w.style.cursor = `url("${PX_FLECHA}") 0 0, default`;
   w.addEventListener("pointerdown", e => { evToco("clics"); if (!e.target.closest(".w2k-drop, .w2k-menu")) w1Cerrar(); });
   $(".w2k-menu", w).onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
     const [x, y] = evBajo(b, w), hay = !!w1Sel();
     const M = {
-      archivo: [["📁 Nueva carpeta", "carpeta"], ["📝 Nuevo documento de texto", "doc"], "-", ["Abrir", "abrir", !hay], ["Cambiar nombre", "ren", !hay], ["Eliminar", "del", !hay]],
+      archivo: [["Nueva carpeta", "carpeta"], ["Nuevo documento de texto", "doc"], "-", ["Abrir", "abrir", !hay], ["Cambiar nombre", "ren", !hay], ["Eliminar", "del", !hay]],
       edicion: [["Cortar", "cortar", !hay], ["Copiar", "copiar", !hay], ["Pegar", "pegar", !s.clip]],
       ver: [["Actualizar", "nada"]], ayuda: [["Acerca de Windows", "nada"]],
     };
@@ -829,7 +964,7 @@ function evW1() {
     s.sel = b ? s.vista[+b.dataset.k] : null; evW1Pintar();
     const [x, y] = evPunto(e, w);
     w1Menu(x, y, b ? [["<b>Abrir</b>", "abrir"], "-", ["Cortar", "cortar"], ["Copiar", "copiar"], "-", ["Eliminar", "del"], ["Cambiar nombre", "ren"]]
-                   : [["📁 Nueva carpeta", "carpeta"], ["📝 Nuevo documento de texto", "doc"], "-", ["Pegar", "pegar", !s.clip]]);
+                   : [["Nueva carpeta", "carpeta"], ["Nuevo documento de texto", "doc"], "-", ["Pegar", "pegar", !s.clip]]);
   };
   area.addEventListener("contextmenu", e => { e.preventDefault(); if (!s.renombrando) ctx(e, e.target.closest(".w2k-ic")); });
   let lp = null;
@@ -887,14 +1022,14 @@ const W1OP = {
 };
 function evW1Pintar() {
   const s = EV[1], d = evDir(s); if (!$("#w1-area")) return;
-  $("#w1-dir").textContent = "📂 " + W1_RAIZ + s.cwd.map(x => "\\" + x.n).join("");
-  $("#w1-tit").textContent = "📂 " + (s.cwd.length ? s.cwd[s.cwd.length - 1].n : "Mis documentos");
+  $("#w1-dir").innerHTML = pxImg("carpeta", 16) + escH(W1_RAIZ + s.cwd.map(x => "\\" + x.n).join(""));
+  $("#w1-tit").innerHTML = pxImg("carpeta", 16) + escH(s.cwd.length ? s.cwd[s.cwd.length - 1].n : "Mis documentos");
   s.vista = evOrden(d).slice();
   $("#w1-area").innerHTML = s.vista.map((x, k) => `<div class="w2k-ic${x === s.sel ? " sel" : ""}${s.clip && s.clip.cortar && s.clip.nodo === x ? " cortado" : ""}" data-k="${k}" draggable="true"><span>${evIco(x)}</span><i>${escH(x.n)}</i></div>`).join("");
   $("#w1-est").textContent = s.vista.length + " objeto(s)" + (s.sel ? " · seleccionado: " + s.sel.n : "") + (s.clip ? " · en el portapapeles: " + s.clip.nodo.n : "");
   const filas = [], rec = (n, nv) => { filas.push([n, nv]); evOrden(n).filter(x => x.d).forEach(x => rec(x, nv + 1)); };
   rec(s.fs, 0); s.arbol = filas.map(f => f[0]);
-  $("#w1-arbol").innerHTML = `<div class="t">Carpetas</div>` + filas.map(([n, nv], k) => `<button type="button" data-a="${k}" class="${n === d ? "on" : ""}" style="padding-left:${3 + nv * 11}px">${nv ? "📁 " + escH(n.n) : "📂 Mis documentos"}</button>`).join("");
+  $("#w1-arbol").innerHTML = `<div class="t">Carpetas</div>` + filas.map(([n, nv], k) => `<button type="button" data-a="${k}" class="${n === d ? "on" : ""}" style="padding-left:${3 + nv * 11}px">${pxImg("carpeta", 16)}${nv ? escH(n.n) : "Mis documentos"}</button>`).join("");
 }
 function w1Nuevo(carpeta) {
   const s = EV[1], d = evDir(s);
@@ -938,12 +1073,12 @@ function w1Abrir(nodo) {
 function w1Bloc(nodo) {
   const w = $(".w2k"); $$(".w2k-np", w).forEach(x => x.remove());
   const np = document.createElement("div"); np.className = "w2k-np";
-  np.innerHTML = `<div class="w2k-tit"><span>📝 ${escH(nodo.n)} - Bloc de notas</span><span class="w2k-bx"><i data-x>×</i></span></div><div class="w2k-menu"><button type="button" data-g>💾 Guardar</button><button type="button" data-x>Cerrar</button></div><textarea spellcheck="false"></textarea>`;
+  np.innerHTML = `<div class="w2k-tit"><span>${pxImg("texto", 16)}${escH(nodo.n)} - Bloc de notas</span><span class="w2k-bx"><i data-x>×</i></span></div><div class="w2k-menu"><button type="button" data-g>Guardar</button><button type="button" data-x>Cerrar</button></div><textarea spellcheck="false"></textarea>`;
   w.appendChild(np);
   const ta = $("textarea", np); ta.value = nodo.t;
   ta.addEventListener("keydown", e => { e.stopPropagation(); if (e.key.length === 1 || e.key === "Enter" || e.key === "Backspace") evToco("teclas"); });
   np.onclick = e => {
-    if (e.target.closest("[data-g]")) { nodo.t = ta.value; $(".w2k-tit span", np).textContent = "📝 " + nodo.n + " - Bloc de notas (guardado)"; evActualizar(); }
+    if (e.target.closest("[data-g]")) { nodo.t = ta.value; $(".w2k-tit span", np).innerHTML = pxImg("texto", 16) + escH(nodo.n) + " - Bloc de notas"; evActualizar(); }
     else if (e.target.closest("[data-x]")) {
       if (ta.value === nodo.t) return np.remove();
       w1Dialogo(`El texto del archivo «${escH(nodo.n)}» ha cambiado.<br>¿Desea guardar los cambios?`, ["Sí", "No", "Cancelar"], "⚠️", "Bloc de notas").then(r => {
@@ -957,7 +1092,9 @@ function w1Dialogo(txt, bts, ico = "⚠️", tit = "Confirmar") {
   return new Promise(ok => {
     const w = $(".w2k"); if (!w) return ok(null);
     const f = document.createElement("div"); f.className = "w2k-fondo";
-    f.innerHTML = `<div class="w2k-dlg"><div class="w2k-tit"><span>${escH(tit)}</span><span class="w2k-bx"><i>×</i></span></div><div class="w2k-dlg-c"><span>${ico}</span><p>${txt}</p></div><div class="w2k-dlg-b">${bts.map(b => `<button type="button">${b}</button>`).join("")}</div></div>`;
+    const pk = { "⚠️": "aviso", "⛔": "error", "🗑️": "papelera", "🖼️": "imagen" }[ico]; if (pk) ico = pxImg(pk); else ico = `<span>${ico}</span>`;
+    if (pk === "error") evBip(440, .25);
+    f.innerHTML = `<div class="w2k-dlg"><div class="w2k-tit"><span>${escH(tit)}</span><span class="w2k-bx"><i>×</i></span></div><div class="w2k-dlg-c">${ico}<p>${txt}</p></div><div class="w2k-dlg-b">${bts.map(b => `<button type="button">${b}</button>`).join("")}</div></div>`;
     w.appendChild(f); f.addEventListener("pointerdown", e => { e.stopPropagation(); evToco("clics"); });
     f.onclick = e => { const b = e.target.closest(".w2k-dlg-b button"); if (b) { f.remove(); ok(b.textContent); } };
   });
@@ -975,18 +1112,18 @@ function w1Eliminar(nodo) {
 
 /* ===== hoy: la nube ===== */
 function evN2() {
-  const s = EV[2], p = $("#ev-pant");
+  const s = EV[2], p = $("#ev-pant"); telDir = null; s.docAbierto = null;
   p.innerHTML = `<div class="nb" data-noswipe>
-    <div class="nb-nav"><span>☁️ Mi unidad</span><span class="off">＋</span></div>
-    <div class="nb-url"><span>←</span><span>→</span><span>⟳</span><div>🔒 tu-nube · Mi unidad</div></div>
+    <div class="nb-nav"><span style="display:flex;gap:5px;align-items:center">${FL.nube} Mi unidad</span><span class="off">＋</span></div>
+    <div class="nb-url"><span>←</span><span>→</span><span>⟳</span><div>🔒 tu-nube · Mi unidad</div><span class="nb-sync" id="n2-sync">${FL.ok} Guardado</span></div>
     <div class="nb-app">
-      <div class="nb-lado"><button class="nb-nuevo" id="n2-nuevo" type="button">＋ Nuevo</button><div class="on">🏠 Mi unidad</div><div>🕘 Recientes</div><div>⭐ Destacados</div><div id="n2-pap">🗑️ Papelera</div><div class="esp">☁️ 0,2 GB de 15 GB usados</div></div>
-      <div class="nb-main" id="n2-main"><div class="nb-buscar">🔍 Buscar en tu nube</div><div class="nb-ruta" id="n2-ruta"></div><div id="n2-grid"></div></div>
+      <div class="nb-lado"><button class="nb-nuevo" id="n2-nuevo" type="button">＋ Nuevo</button><div class="on">${FL.casa} Mi unidad</div><div>${FL.reloj} Recientes</div><div>${FL.estrella} Destacados</div><div id="n2-pap">${FL.papelera} Papelera</div><div class="esp">0,2 GB de 15 GB usados</div></div>
+      <div class="nb-main" id="n2-main"><div class="nb-buscar">${FL.lupa} Buscar en tu nube</div><div class="nb-ruta" id="n2-ruta"></div><div id="n2-grid"></div></div>
     </div>
   </div>`;
   const w = $(".nb", p), main = $("#n2-main");
   w.addEventListener("pointerdown", e => { evToco("clics"); if (!e.target.closest(".nb-menu")) n2Cerrar(); });
-  $("#n2-nuevo").onclick = e => { const [x, y] = evBajo(e.currentTarget, w); n2Menu(x, y - 40, [["📁", "Nueva carpeta", "carpeta"], ["📄", "Nuevo documento", "doc"]]); };
+  $("#n2-nuevo").onclick = e => { const [x, y] = evBajo(e.currentTarget, w); n2Menu(x, y - 40, N2_NUEVO); };
   $("#n2-ruta").onclick = e => { const b = e.target.closest("button"); if (!b) return; s.cwd = s.cwd.slice(0, +b.dataset.r); s.sel = null; evN2Pintar(); };
   main.addEventListener("click", e => {
     const pt = e.target.closest(".pt"), c = e.target.closest(".nb-card");
@@ -998,7 +1135,7 @@ function evN2() {
   main.addEventListener("contextmenu", e => {
     e.preventDefault(); const c = e.target.closest(".nb-card"), [x, y] = evPunto(e, w);
     if (c) { s.sel = s.vista[+c.dataset.k]; evN2Pintar(); n2Menu(x, y, N2_ITEM); }
-    else n2Menu(x, y, [["📁", "Nueva carpeta", "carpeta"], ["📄", "Nuevo documento", "doc"]]);
+    else n2Menu(x, y, N2_NUEVO);
   });
   w.addEventListener("dragstart", e => { const c = e.target.closest(".nb-card"); if (!c) return e.preventDefault(); s.arr = s.vista[+c.dataset.k]; e.dataTransfer.setData("text/plain", s.arr.n); });
   const destino = e => {
@@ -1012,12 +1149,39 @@ function evN2() {
     if (!r || !s.arr) return;
     const nodo = s.arr, err = evMover(s, nodo, r[1]); s.arr = null;
     n2Toast(err || `Se movió «${escH(nodo.n)}» a «${escH(r[1] === s.fs ? "Mi unidad" : r[1].n)}»`);
-    evN2Pintar(); evActualizar();
+    evN2Pintar(); n2Sync(); evActualizar();
   });
   w.addEventListener("dragend", () => $$(".drop", w).forEach(x => x.classList.remove("drop")));
   evN2Pintar();
 }
-const N2_ITEM = [["↗️", "Abrir", "abrir"], ["✏️", "Cambiar nombre", "ren"], ["📂", "Mover a…", "mover"], "-", ["🗑️", "Mover a la papelera", "del"]];
+const N2_ITEM = [[FL.abrir, "Abrir", "abrir"], [FL.lapiz, "Cambiar nombre", "ren"], [FL.mover, "Mover a…", "mover"], "-", [FL.papelera, "Mover a la papelera", "del"]];
+const N2_NUEVO = [[FL.carpeta, "Nueva carpeta", "carpeta"], [FL.doc, "Nuevo documento", "doc"]];
+/* el celular muestra la misma nube */
+let telDir = null, telPrev = new Set(), telT = null;
+function evTel() {
+  const pant = $("#ev-tel-pant"); if (!pant || evE !== 2 || !$(".nb")) return;
+  const s = EV[2], d = evDir(s), doc = s.docAbierto;
+  let cuerpo;
+  if (doc) cuerpo = `<div class="tel-cab">${FL.doc}<span>${escH(doc.n)}</span></div><div class="tel-doc">${doc.t ? escH(doc.t) : '<span style="color:#999">(vacío)</span>'}</div>`;
+  else {
+    const h = evOrden(d).slice(), mismo = telDir === d;
+    cuerpo = `<div class="tel-cab">${FL.nube}<span>${escH(s.cwd.length ? s.cwd[s.cwd.length - 1].n : "Mi unidad")}</span></div><div class="tel-ruta">${["Mi unidad", ...s.cwd.map(x => escH(x.n))].join(" › ")}</div>`
+      + `<div class="tel-lista">${h.length ? h.map(x => `<div class="tel-it${mismo && !telPrev.has(x) ? " nuevo" : ""}">${evIco(x, true)}<span>${escH(x.n)}</span></div>`).join("") : '<div class="tel-vacio">Carpeta vacía</div>'}</div>`;
+    telDir = d; telPrev = new Set(h);
+  }
+  pant.innerHTML = `<div class="tel-top"><span>10:30</span><span>▂▄▆ ▮</span></div>${cuerpo}<div class="tel-sync" id="tel-sync">${FL.ok} Al día</div>`;
+}
+function n2Sync() {
+  const m = $("#n2-sync"), t = $("#tel-sync");
+  if (m) { m.innerHTML = `${FL.sync} Guardando…`; m.classList.add("gira"); }
+  if (t) { t.innerHTML = `${FL.sync} Recibiendo cambios…`; t.classList.add("gira"); }
+  clearTimeout(telT);
+  telT = setTimeout(() => { const m2 = $("#n2-sync"); if (m2) { m2.innerHTML = `${FL.ok} Guardado`; m2.classList.remove("gira"); } evTel(); }, 900);
+}
+function n2Subir(nodo) {
+  const s = EV[2]; s.subiendo = nodo; evN2Pintar(); n2Sync();
+  setTimeout(() => { if (s.subiendo === nodo) { s.subiendo = null; evN2Pintar(); } }, 1100);
+}
 const n2Cerrar = () => $$(".nb-menu").forEach(x => x.remove());
 function n2Menu(x, y, items) {
   n2Cerrar();
@@ -1032,27 +1196,27 @@ const N2OP = {
   carpeta: async () => {
     const s = EV[2], d = evDir(s), n = await n2Pedir("Nueva carpeta", evLibre(d, "Carpeta sin título"), "Crear"); if (!n) return;
     if (evHallar(d, n)) return n2Toast(`Ya hay algo llamado «${escH(n)}» aquí`);
-    const nodo = { n, d: true, h: [] }; d.h.push(nodo); s.sel = nodo; evN2Pintar(); evActualizar();
+    const nodo = { n, d: true, h: [] }; d.h.push(nodo); s.sel = nodo; n2Subir(nodo); evActualizar();
   },
   doc: async () => {
     const s = EV[2], d = evDir(s), n = await n2Pedir("Nuevo documento", evLibre(d, "Documento sin título"), "Crear"); if (!n) return;
     if (evHallar(d, n)) return n2Toast(`Ya hay algo llamado «${escH(n)}» aquí`);
-    const nodo = { n, d: false, t: "" }; d.h.push(nodo); s.sel = nodo; evN2Pintar(); evActualizar(); n2Doc(nodo);
+    const nodo = { n, d: false, t: "" }; d.h.push(nodo); s.sel = nodo; n2Subir(nodo); evActualizar(); n2Doc(nodo);
   },
   abrir: () => { const it = n2Sel(); if (it) n2Abrir(it); },
   ren: async () => {
     const s = EV[2], it = n2Sel(); if (!it) return;
     const n = await n2Pedir("Cambiar nombre", it.n, "Aceptar"); if (!n || n === it.n) return;
     const otro = evHallar(evDir(s), n); if (otro && otro !== it) return n2Toast(`Ya hay algo llamado «${escH(n)}» aquí`);
-    it.n = n; evN2Pintar(); evActualizar();
+    it.n = n; evN2Pintar(); n2Sync(); evActualizar();
   },
   mover: () => { const it = n2Sel(); if (it) n2MoverA(it); },
   del: () => {
     const s = EV[2], it = n2Sel(); if (!it) return;
-    const pa = evPadre(s.fs, it); pa.h.splice(pa.h.indexOf(it), 1); s.pap.push(it); s.sel = null; evArreglarCwd(s); evN2Pintar(); evActualizar();
+    const pa = evPadre(s.fs, it); pa.h.splice(pa.h.indexOf(it), 1); s.pap.push(it); s.sel = null; evArreglarCwd(s); evN2Pintar(); n2Sync(); evActualizar();
     n2Toast(`Se movió «${escH(it.n)}» a la papelera`, () => {
       if (!evExiste(s, pa) || evHallar(pa, it.n)) return;
-      pa.h.push(it); s.pap.splice(s.pap.indexOf(it), 1); evN2Pintar(); evActualizar();
+      pa.h.push(it); s.pap.splice(s.pap.indexOf(it), 1); evN2Pintar(); n2Sync(); evActualizar();
     });
   },
 };
@@ -1060,12 +1224,13 @@ function evN2Pintar() {
   const s = EV[2], d = evDir(s); if (!$("#n2-grid")) return;
   $("#n2-ruta").innerHTML = [s.fs, ...s.cwd].map((x, k) => `${k ? '<span class="sepr">›</span>' : ""}<button type="button" data-r="${k}">${k ? escH(x.n) : "Mi unidad"}</button>`).join("");
   s.vista = evOrden(d).slice();
-  const card = (x, k) => `<div class="nb-card${x === s.sel ? " sel" : ""}" data-k="${k}" draggable="true"><span class="ic">${evIco(x, true)}</span><b>${escH(x.n)}</b><button class="pt" type="button" data-k="${k}" title="Más acciones">⋮</button></div>`;
+  const card = (x, k) => `<div class="nb-card${x === s.sel ? " sel" : ""}${x === s.subiendo ? " sube" : ""}" data-k="${k}" draggable="true"><span class="ic">${evIco(x, true)}</span><b>${escH(x.n)}</b><button class="pt" type="button" data-k="${k}" title="Más acciones">⋮</button></div>`;
   const car = s.vista.map((x, k) => [x, k]).filter(([x]) => x.d), arc = s.vista.map((x, k) => [x, k]).filter(([x]) => !x.d);
   $("#n2-grid").innerHTML = !s.vista.length ? `<div class="nb-vacio"><span>📂</span>Esta carpeta está vacía.<br>Usa <b>＋ Nuevo</b> para crear algo aquí.</div>`
     : (car.length ? `<div class="nb-sub">Carpetas</div><div class="nb-grid">${car.map(([x, k]) => card(x, k)).join("")}</div>` : "")
     + (arc.length ? `<div class="nb-sub">Archivos</div><div class="nb-grid">${arc.map(([x, k]) => card(x, k)).join("")}</div>` : "");
-  $("#n2-pap").textContent = "🗑️ Papelera" + (s.pap.length ? ` (${s.pap.length})` : "");
+  $("#n2-pap").innerHTML = FL.papelera + " Papelera" + (s.pap.length ? ` (${s.pap.length})` : "");
+  if (telDir !== d && !s.docAbierto) evTel();
 }
 function n2Abrir(nodo) {
   const s = EV[2];
@@ -1091,22 +1256,23 @@ function n2MoverA(nodo) {
   const s = EV[2], filas = [], rec = (n, nv) => { filas.push([n, nv]); evOrden(n).filter(x => x.d).forEach(x => rec(x, nv + 1)); };
   rec(s.fs, 0);
   const pa = evPadre(s.fs, nodo);
-  const f = n2Fondo(`<h4>Mover «${escH(nodo.n)}»</h4><div class="nb-dest">${filas.map(([n, nv], k) => `<button type="button" data-k="${k}" style="padding-left:${8 + nv * 16}px"${evContiene(nodo, n) || pa === n ? " disabled" : ""}>${nv ? "📁 " + escH(n.n) : "🏠 Mi unidad"}</button>`).join("")}</div><div class="bts"><button type="button" data-no>Cancelar</button></div>`);
+  const f = n2Fondo(`<h4>Mover «${escH(nodo.n)}»</h4><div class="nb-dest">${filas.map(([n, nv], k) => `<button type="button" data-k="${k}" style="padding-left:${8 + nv * 16}px"${evContiene(nodo, n) || pa === n ? " disabled" : ""}>${nv ? FL.carpeta + escH(n.n) : FL.casa + "Mi unidad"}</button>`).join("")}</div><div class="bts"><button type="button" data-no>Cancelar</button></div>`);
   f.onclick = e => {
     const b = e.target.closest(".nb-dest button");
-    if (b && !b.disabled) { const dest = filas[+b.dataset.k][0], err = evMover(s, nodo, dest); f.remove(); n2Toast(err || `Se movió «${escH(nodo.n)}» a «${escH(dest === s.fs ? "Mi unidad" : dest.n)}»`); evN2Pintar(); evActualizar(); }
+    if (b && !b.disabled) { const dest = filas[+b.dataset.k][0], err = evMover(s, nodo, dest); f.remove(); n2Toast(err || `Se movió «${escH(nodo.n)}» a «${escH(dest === s.fs ? "Mi unidad" : dest.n)}»`); evN2Pintar(); n2Sync(); evActualizar(); }
     else if (e.target.closest("[data-no]") || e.target === f) f.remove();
   };
 }
 function n2Doc(nodo) {
   const w = $(".nb"); $$(".nb-doc", w).forEach(x => x.remove());
   const d = document.createElement("div"); d.className = "nb-doc";
-  d.innerHTML = `<div class="nb-doc-cab"><button type="button" data-x title="Volver">←</button><b>📄 ${escH(nodo.n)}</b><span>☁️ Guardado en la nube</span></div><div class="nb-hoja"><textarea spellcheck="false" placeholder="Escribe aquí…"></textarea></div>`;
+  d.innerHTML = `<div class="nb-doc-cab"><button type="button" data-x title="Volver">←</button><b>${FL.doc} ${escH(nodo.n)}</b><span>☁️ Guardado en la nube</span></div><div class="nb-hoja"><textarea spellcheck="false" placeholder="Escribe aquí…"></textarea></div>`;
   w.appendChild(d);
   const ta = $("textarea", d), est = $(".nb-doc-cab span", d); ta.value = nodo.t; let tg = null;
   ta.addEventListener("keydown", e => { e.stopPropagation(); if (e.key.length === 1 || e.key === "Enter" || e.key === "Backspace") evToco("teclas"); });
-  ta.addEventListener("input", () => { nodo.t = ta.value; est.textContent = "⏳ Guardando…"; clearTimeout(tg); tg = setTimeout(() => { est.textContent = "✓ Guardado en la nube"; evActualizar(); }, 700); });
-  $("[data-x]", d).onclick = () => { d.remove(); evN2Pintar(); evActualizar(); };
+  EV[2].docAbierto = nodo; evTel();
+  ta.addEventListener("input", () => { nodo.t = ta.value; est.textContent = "⏳ Guardando…"; n2Sync(); clearTimeout(tg); tg = setTimeout(() => { est.textContent = "✓ Guardado en la nube"; evActualizar(); }, 700); });
+  $("[data-x]", d).onclick = () => { d.remove(); EV[2].docAbierto = null; telDir = null; evN2Pintar(); evActualizar(); };
   setTimeout(() => ta.focus(), 30);
 }
 function n2Toast(txt, deshacer) {
