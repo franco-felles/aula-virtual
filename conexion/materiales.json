@@ -89,6 +89,14 @@
       "tipo": "practica",
       "descripcion": "Teoría y práctica por partes (el docente las va abriendo): qué es un párrafo, interlineado, espacio entre párrafos, alineación, posiciones en la hoja (dedicatoria y epígrafe) y sangría, arreglando textos clásicos mal formateados; cierra con el Juramento de Florence Nightingale.",
       "orden": 1
+    },
+    {
+      "archivo": "m2c9.html",
+      "ruta": "clases/u1c9/material/m2c9.html",
+      "titulo": "Poner una imagen en mi documento",
+      "tipo": "interactivo",
+      "descripcion": "Elige una de las fotos sugeridas para el CV, sube una de tu PC, pega una copiada de internet o usa el banco de salud, y se coloca en tu documento de Google Docs donde escribiste [imagen].",
+      "orden": 2
     }
   ],
   "u2c1": [
