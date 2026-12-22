@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- FICHA DEL MATERIAL: herramienta para insertar imágenes en la copia del alumno (clase 9, CV); sugiere dos fotos tipo carné -->
+<meta name="material-titulo" content="Poner una imagen en mi documento">
+<meta name="material-tipo" content="interactivo">
+<meta name="material-descripcion" content="Elige una de las fotos sugeridas para el CV, sube una de tu PC, pega una copiada de internet o usa el banco de salud, y se coloca en tu documento de Google Docs donde escribiste [imagen].">
+<title>Poner una imagen en mi documento</title>
+<script src="../../../conexion/aula.js" data-proteger></script>
+<link rel="icon" type="image/png" href="../../../conexion/img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<style>
+  :root { --ink: #10231c; --paper: #f6f4ee; --moss: #35513f; --amber: #b3752c; --line: #d8d3c4; --mut: #6f6a57; --ok: #2f7d4a; --teal: #0B6E69; --rojo: #a8432f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans", system-ui, sans-serif; line-height: 1.5; }
+  .envase { max-width: 900px; margin: 0 auto; padding: 20px 16px 80px; }
+  .eti { font: 600 .72rem "IBM Plex Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--moss); margin: 0; }
+  h1 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); line-height: 1.1; margin: 4px 0 8px; }
+  h2 { font-size: 1.1rem; margin: 0 0 8px; display: flex; align-items: center; gap: 10px; }
+  .n { flex: none; width: 30px; height: 30px; border-radius: 9px; background: var(--teal); color: #fff; font: 700 1rem "IBM Plex Mono", monospace; display: grid; place-items: center; }
+  .lead { color: #2c3a33; margin: 0 0 16px; max-width: 70ch; }
+  .caja { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+  .bt { font: 600 .92rem "IBM Plex Sans", sans-serif; background: var(--moss); color: #fff; border: 0; border-radius: 99px; padding: 9px 18px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+  .bt.sec { background: #fff; color: var(--moss); border: 1.5px solid var(--moss); }
+  .bt.grande { font-size: 1.02rem; padding: 12px 24px; }
+  .bt:disabled { opacity: .45; cursor: default; }
+  .bt svg { width: 18px; height: 18px; }
+  .marca { font: 700 1rem "IBM Plex Mono", monospace; background: #fff6d6; border: 1.5px dashed var(--amber); border-radius: 8px; padding: 2px 10px; }
+  .paso1 { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+  .paso1 .demo-doc { flex: 1; min-width: 260px; background: #fff; border: 1px solid #dadce0; box-shadow: 0 1px 3px rgba(60,64,67,.25); padding: 14px 18px; font: 11pt Arial, sans-serif; color: #000; }
+  .paso1 .demo-doc p { margin: 0 0 6px; }
+  .paso1 ul { flex: 1; min-width: 240px; margin: 0; padding-left: 20px; font-size: .94rem; }
+  .quien { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .quien label { border: 1.5px solid var(--line); border-radius: 10px; padding: 6px 12px; cursor: pointer; display: flex; gap: 8px; align-items: center; font-size: .94rem; }
+  .quien input { accent-color: var(--teal); }
+  .quien label:has(input:checked) { border-color: var(--teal); background: #e3f1ef; }
+  select { font: .95rem "IBM Plex Sans", sans-serif; padding: 6px 10px; border-radius: 9px; border: 1.5px solid var(--line); background: #fff; max-width: 100%; }
+
+  .pestanas { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .pestanas button { font: 600 .9rem "IBM Plex Sans", sans-serif; border: 1.5px solid var(--line); background: #fbfaf6; border-radius: 10px; padding: 8px 14px; cursor: pointer; color: var(--ink); display: inline-flex; gap: 8px; align-items: center; }
+  .pestanas button svg { width: 18px; height: 18px; }
+  .pestanas button.on { border-color: var(--teal); background: #e3f1ef; color: var(--teal); }
+  .zona { border: 2px dashed var(--line); border-radius: 14px; padding: 26px 16px; text-align: center; color: var(--mut); background: #fbfaf6; transition: .15s; }
+  .zona.encima { border-color: var(--teal); background: #e3f1ef; color: var(--teal); }
+  .zona b { color: var(--ink); }
+  .zona svg { width: 40px; height: 40px; color: var(--teal); display: block; margin: 0 auto 8px; }
+  .zona p { margin: 6px 0; }
+  .pasos-pegar { text-align: left; max-width: 520px; margin: 0 auto; padding-left: 20px; color: var(--ink); font-size: .95rem; }
+  .banco { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+  .banco button { border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 8px; cursor: pointer; font: .82rem "IBM Plex Sans", sans-serif; color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .banco button:hover { border-color: var(--teal); }
+  .banco button.on { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(11,110,105,.2); }
+  .banco img { width: 84px; height: 84px; }
+  .sugeridas { display: flex; gap: 14px; flex-wrap: wrap; }
+  .sugeridas button { border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 10px; cursor: pointer; font: 600 .9rem "IBM Plex Sans", sans-serif; color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .sugeridas button:hover { border-color: var(--teal); }
+  .sugeridas button.on { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(11,110,105,.2); }
+  .sugeridas img { width: 120px; height: 160px; object-fit: cover; border-radius: 6px; }
+  [hidden] { display: none !important; }
+
+  .vista { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; align-items: start; }
+  @media (max-width: 640px) { .vista { grid-template-columns: 1fr; } }
+  .hoja { background: #fff; border: 1px solid #dadce0; box-shadow: 0 1px 3px rgba(60,64,67,.25); padding: 22px 26px; font: 10pt Arial, sans-serif; color: #000; min-height: 220px; }
+  .hoja p { margin: 0 0 6px; }
+  .hoja img { display: block; max-width: 100%; margin: 6px 0; }
+  .tamanos { display: flex; flex-direction: column; gap: 6px; }
+  .tamanos label { border: 1.5px solid var(--line); border-radius: 10px; padding: 6px 10px; cursor: pointer; font-size: .92rem; display: flex; gap: 8px; align-items: center; }
+  .tamanos label small { color: var(--mut); margin-left: auto; }
+  .tamanos input { accent-color: var(--teal); }
+  .tamanos label:has(input:checked) { border-color: var(--teal); background: #e3f1ef; }
+  .sin-img { color: var(--mut); font-size: .92rem; }
+  .estado { margin-top: 12px; border-radius: 12px; padding: 10px 14px; font-size: .95rem; display: none; }
+  .estado.on { display: block; }
+  .estado.bien { background: #e9f2ea; border: 1px solid #b9dbc2; }
+  .estado.mal { background: #f9e6e1; border: 1px solid #e6b9ad; }
+  .estado.esp { background: #f2efe6; border: 1px solid var(--line); }
+  details { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: #fbfaf6; margin-top: 12px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p, details ul { font-size: .92rem; margin: 8px 0 4px; }
+  .girar { width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: gira .8s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="envase">
+  <p class="eti">Herramienta · Google Docs</p>
+  <h1>Poner una imagen en mi documento</h1>
+  <p class="lead">Como abres tu documento sin iniciar sesión en Google, Docs no te deja insertar imágenes. Esta página lo hace por ti: eliges la imagen aquí y aparece sola en tu documento.</p>
+
+  <!-- 1 · la marca -->
+  <div class="caja">
+    <h2><span class="n">1</span>En tu documento, escribe <span class="marca">[imagen]</span> donde la quieres</h2>
+    <div class="paso1">
+      <div class="demo-doc">
+        <p><span class="marca" style="font-size:.85rem">[imagen]</span></p>
+        <p style="font-size:14pt"><b>Lucía Fernanda Mamani Quispe</b></p>
+        <p>Técnica en Enfermería</p>
+        <p>San Juan de Lurigancho · 912 345 678</p>
+      </div>
+      <ul>
+        <li>Escríbelo así: entre <b>corchetes</b> y sin espacios. Se reemplaza por la imagen.</li>
+        <li>Si no lo escribes, la imagen va al <b>final</b> del documento.</li>
+        <li>Para varias imágenes, haz una a la vez: escribe <span class="marca" style="font-size:.85rem">[imagen]</span>, envía y repite.</li>
+        <li><button class="bt sec" type="button" id="copiarMarca" style="padding:4px 12px;font-size:.84rem">Copiar [imagen]</button> y pégalo con <b>Ctrl+V</b>.</li>
+      </ul>
+    </div>
+    <div id="quienCaja" hidden>
+      <p style="margin:14px 0 0;font-weight:600" id="quienTit">¿De quién es el documento?</p>
+      <div class="quien" id="quien"></div>
+    </div>
+  </div>
+
+  <!-- 2 · elegir -->
+  <div class="caja">
+    <h2><span class="n">2</span>Elige la imagen</h2>
+    <div class="pestanas" role="tablist">
+      <button type="button" class="on" data-p="sugeridas"><i data-i="persona"></i>Sugeridas</button>
+      <button type="button" data-p="pegar"><i data-i="pegar"></i>Pegar de internet</button>
+      <button type="button" data-p="subir"><i data-i="subir"></i>Subir de la PC</button>
+      <button type="button" data-p="banco"><i data-i="banco"></i>Banco de salud</button>
+    </div>
+
+    <div data-panel="sugeridas">
+      <div class="sugeridas" id="sugeridas">
+        <button type="button" data-src="recursos/m2c9/foto-lucia.png" data-n="Foto de Lucía"><img src="recursos/m2c9/foto-lucia.png" alt="Foto de Lucía"><span>Foto de Lucía</span></button>
+        <button type="button" data-src="recursos/m2c9/foto-martin.png" data-n="Foto de Martín"><img src="recursos/m2c9/foto-martin.png" alt="Foto de Martín"><span>Foto de Martín</span></button>
+      </div>
+      <p class="sin-img" style="margin:8px 0 0">Fotos tipo carné para el CV: de frente, con ropa formal y fondo claro. Al elegir una se marca el tamaño <b>Pequeña</b>.</p>
+    </div>
+    <div data-panel="pegar" hidden>
+      <div class="zona" id="zonaPegar" tabindex="0">
+        <i data-i="pegar"></i>
+        <ol class="pasos-pegar">
+          <li>Abre <b>Google Imágenes</b> en otra pestaña y busca lo que necesitas.</li>
+          <li>Haz clic en la imagen para verla grande, luego <b>clic derecho</b> sobre ella → <b>Copiar imagen</b>. No uses «Copiar dirección de la imagen».</li>
+          <li>Vuelve aquí, haz clic en este recuadro y presiona <b>Ctrl+V</b>.</li>
+        </ol>
+        <p style="margin-top:12px"><a class="bt sec" href="https://www.google.com/imghp?hl=es" target="_blank" rel="noopener">Abrir Google Imágenes</a></p>
+      </div>
+    </div>
+    <div data-panel="subir" hidden>
+      <label class="zona" id="zonaSubir" style="display:block;cursor:pointer">
+        <i data-i="subir"></i>
+        <p><b>Haz clic para elegir una imagen</b> de la PC (JPG o PNG)</p>
+        <p>o arrástrala hasta aquí.</p>
+        <input type="file" id="archivo" accept="image/*" hidden>
+      </label>
+    </div>
+    <div data-panel="banco" hidden>
+      <div class="banco" id="banco"></div>
+      <p class="sin-img" style="margin:8px 0 0">Ilustraciones hechas para la clase: puedes usarlas libremente.</p>
+    </div>
+  </div>
+
+  <!-- 3 · enviar -->
+  <div class="caja">
+    <h2><span class="n">3</span>Elige el tamaño y envíala</h2>
+    <div class="vista">
+      <div class="hoja" id="hoja"><p class="sin-img">Aquí verás cómo queda la imagen en la hoja.</p></div>
+      <div>
+        <div class="tamanos" id="tamanos">
+          <label><input type="radio" name="tam" value="pequena">Pequeña <small>5 cm</small></label>
+          <label><input type="radio" name="tam" value="mediana" checked>Mediana <small>8 cm</small></label>
+          <label><input type="radio" name="tam" value="grande">Grande <small>todo el ancho</small></label>
+        </div>
+        <p style="margin:14px 0 0"><button class="bt grande" type="button" id="enviar" disabled><i data-i="enviar"></i><span>Enviar a mi documento</span></button></p>
+      </div>
+    </div>
+    <div class="estado" id="estado"></div>
+    <details>
+      <summary>Ya la envié, pero no la veo en mi documento</summary>
+      <ul>
+        <li>Espera unos segundos: aparece sola, sin recargar. Si no, recarga la pestaña de tu documento.</li>
+        <li>Busca donde escribiste <b>[imagen]</b>. Si lo escribiste con espacios o sin corchetes, la imagen quedó al <b>final</b> del documento.</li>
+        <li>¿Quedó mal? Selecciónala en tu documento y bórrala con la tecla <b>Suprimir</b>, luego vuelve a intentarlo.</li>
+      </ul>
+    </details>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const P = d => `<svg viewBox="0 0 24 24" fill="currentColor"><path d="${d}"/></svg>`;
+  const ICON = {
+    pegar: P("M19 2h-4.18C14.4.84 13.3 0 12 0S9.6.84 9.18 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z"),
+    subir: P("M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"),
+    banco: P("M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4l2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z"),
+    enviar: P("M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"),
+    persona: P("M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z")
+  };
+  document.querySelectorAll("i[data-i]").forEach(i => { i.innerHTML = ICON[i.dataset.i]; i.style.display = "inline-flex"; });
+
+  /* ---------- banco de ilustraciones (SVG propios, se convierten a PNG al elegir) ---------- */
+  const S = (cuerpo) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="600" height="600">${cuerpo}</svg>`;
+  const BANCO = [
+    ["Lavado de manos", S(`<circle cx="100" cy="100" r="92" fill="#e3f2fd"/><path d="M62 150V92c0-7 10-7 10 0v-30c0-7 11-7 11 0v-8c0-7 11-7 11 0v6c0-7 11-7 11 0v32c3-9 16-6 13 3l-8 32c-3 13-10 23-22 23H75c-8 0-13-6-13-14z" fill="#f2c7a5" stroke="#c98f65" stroke-width="3" stroke-linejoin="round"/><g fill="#fff" stroke="#64b5f6" stroke-width="3"><circle cx="138" cy="70" r="12"/><circle cx="152" cy="98" r="8"/><circle cx="46" cy="76" r="9"/><circle cx="130" cy="130" r="6"/></g><g fill="#42a5f5"><path d="M100 18c6 9 9 14 9 19a9 9 0 0 1-18 0c0-5 3-10 9-19z"/><path d="M126 30c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z"/></g>`)],
+    ["Jabón", S(`<circle cx="100" cy="100" r="92" fill="#fce4ec"/><rect x="40" y="95" width="120" height="58" rx="22" fill="#f48fb1" stroke="#c2185b" stroke-width="4"/><path d="M58 112h50" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/><g fill="#fff" stroke="#ec407a" stroke-width="3"><circle cx="70" cy="72" r="16"/><circle cx="104" cy="58" r="12"/><circle cx="132" cy="76" r="18"/><circle cx="150" cy="44" r="8"/></g>`)],
+    ["Termómetro", S(`<circle cx="100" cy="100" r="92" fill="#fff3e0"/><rect x="84" y="28" width="32" height="112" rx="16" fill="#fff" stroke="#8d6e63" stroke-width="4"/><circle cx="100" cy="148" r="24" fill="#e53935" stroke="#8d6e63" stroke-width="4"/><rect x="93" y="70" width="14" height="80" rx="7" fill="#e53935"/><g stroke="#8d6e63" stroke-width="3"><path d="M118 50h10M118 66h10M118 82h10M118 98h10M118 114h10"/></g>`)],
+    ["Corazón y pulso", S(`<circle cx="100" cy="100" r="92" fill="#ffebee"/><path d="M100 160S36 120 36 78c0-20 15-34 33-34 14 0 25 8 31 19 6-11 17-19 31-19 18 0 33 14 33 34 0 42-64 82-64 82z" fill="#e53935"/><path d="M30 104h44l10-22 16 44 12-30 8 8h50" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>`)],
+    ["Estetoscopio", S(`<circle cx="100" cy="100" r="92" fill="#e0f2f1"/><path d="M62 34v46c0 22 16 38 38 38s38-16 38-38V34" fill="none" stroke="#00695c" stroke-width="9" stroke-linecap="round"/><path d="M100 118v18c0 16 14 26 30 26s28-10 28-26v-16" fill="none" stroke="#00695c" stroke-width="9" stroke-linecap="round"/><circle cx="158" cy="110" r="18" fill="#b0bec5" stroke="#455a64" stroke-width="5"/><circle cx="158" cy="110" r="7" fill="#455a64"/><circle cx="62" cy="32" r="7" fill="#455a64"/><circle cx="138" cy="32" r="7" fill="#455a64"/>`)],
+    ["Mascarilla", S(`<circle cx="100" cy="100" r="92" fill="#e3f2fd"/><path d="M50 78q50-22 100 0v42q-50 34-100 0z" fill="#90caf9" stroke="#1e88e5" stroke-width="4" stroke-linejoin="round"/><path d="M56 92q44-14 88 0M56 106q44-12 88 0" fill="none" stroke="#1e88e5" stroke-width="3"/><path d="M50 84q-26-4-24 18t24 14M150 84q26-4 24 18t-24 14" fill="none" stroke="#1e88e5" stroke-width="4"/>`)],
+    ["Botiquín", S(`<circle cx="100" cy="100" r="92" fill="#e8f5e9"/><rect x="78" y="42" width="44" height="24" rx="8" fill="none" stroke="#2e7d32" stroke-width="7"/><rect x="36" y="60" width="128" height="94" rx="14" fill="#fff" stroke="#2e7d32" stroke-width="5"/><path d="M90 82h20v18h18v20h-18v18H90v-18H72v-20h18z" fill="#e53935"/>`)],
+    ["Agua y hidratación", S(`<circle cx="100" cy="100" r="92" fill="#e1f5fe"/><path d="M64 46h72l-10 110H74z" fill="#fff" stroke="#0288d1" stroke-width="5" stroke-linejoin="round"/><path d="M70 90h60l-6 62H76z" fill="#4fc3f7"/><path d="M150 40c10 14 14 21 14 28a14 14 0 0 1-28 0c0-7 4-14 14-28z" fill="#0288d1"/>`)],
+    ["Medicamentos", S(`<circle cx="100" cy="100" r="92" fill="#f3e5f5"/><g transform="rotate(-35 90 100)"><rect x="40" y="80" width="100" height="40" rx="20" fill="#fff" stroke="#6a1b9a" stroke-width="4"/><path d="M90 80h30a20 20 0 0 1 0 40H90z" fill="#ab47bc" stroke="#6a1b9a" stroke-width="4"/></g><circle cx="140" cy="140" r="22" fill="#fff" stroke="#6a1b9a" stroke-width="4"/><path d="M124 140h32" stroke="#6a1b9a" stroke-width="4"/>`)],
+    ["Reloj (horario)", S(`<circle cx="100" cy="100" r="92" fill="#fffde7"/><circle cx="100" cy="104" r="58" fill="#fff" stroke="#f9a825" stroke-width="8"/><path d="M100 70v36l24 14" fill="none" stroke="#5d4037" stroke-width="7" stroke-linecap="round"/><g fill="#5d4037"><circle cx="100" cy="56" r="4"/><circle cx="148" cy="104" r="4"/><circle cx="100" cy="152" r="4"/><circle cx="52" cy="104" r="4"/></g><path d="M58 40l-18 16M142 40l18 16" stroke="#f9a825" stroke-width="8" stroke-linecap="round"/>`)],
+    ["Presión arterial", S(`<circle cx="100" cy="100" r="92" fill="#ede7f6"/><rect x="30" y="70" width="80" height="50" rx="12" fill="#7e57c2" stroke="#4527a0" stroke-width="4"/><path d="M110 95c20 0 22 30 42 30" fill="none" stroke="#4527a0" stroke-width="5"/><circle cx="152" cy="80" r="26" fill="#fff" stroke="#4527a0" stroke-width="4"/><path d="M152 80l12-12" stroke="#e53935" stroke-width="4" stroke-linecap="round"/><ellipse cx="160" cy="138" rx="14" ry="18" fill="#9575cd" stroke="#4527a0" stroke-width="4"/>`)],
+    ["Enfermera", S(`<circle cx="100" cy="100" r="92" fill="#e0f7fa"/><path d="M40 182c4-40 28-58 60-58s56 18 60 58z" fill="#fff" stroke="#00838f" stroke-width="4"/><path d="M86 126l14 22 14-22" fill="none" stroke="#00838f" stroke-width="4"/><circle cx="100" cy="86" r="34" fill="#f2c7a5"/><path d="M66 84c0-24 16-36 34-36s34 12 34 36c-8-10-20-16-34-16s-26 6-34 16z" fill="#4e342e"/><path d="M74 54q26-18 52 0l-4 12H78z" fill="#fff" stroke="#00838f" stroke-width="3"/><path d="M96 56h8v4h4v6h-4v4h-8v-4h-4v-6h4z" fill="#e53935"/><circle cx="88" cy="90" r="3.5" fill="#3e2723"/><circle cx="112" cy="90" r="3.5" fill="#3e2723"/><path d="M90 104q10 8 20 0" fill="none" stroke="#3e2723" stroke-width="3" stroke-linecap="round"/>`)]
+  ];
+  const svgUrl = svg => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  $("banco").innerHTML = BANCO.map(([n, svg], i) => `<button type="button" data-b="${i}"><img src="${svgUrl(svg)}" alt="${n}"><span>${n}</span></button>`).join("");
+
+  /* ---------- estado de la imagen elegida ---------- */
+  let imagen = null;   // { dataUrl, nombre }
+  const cargarImg = src => new Promise((ok, mal) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => mal(new Error("No se pudo leer la imagen.")); im.src = src; });
+  async function preparar(src, nombre, png) {
+    const im = await cargarImg(src);
+    const MAX = 1400, k = Math.min(1, MAX / Math.max(im.naturalWidth || im.width, im.naturalHeight || im.height));
+    const w = Math.max(1, Math.round((im.naturalWidth || im.width) * k)), h = Math.max(1, Math.round((im.naturalHeight || im.height) * k));
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    const cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, w, h); cx.drawImage(im, 0, 0, w, h);
+    imagen = { dataUrl: png ? cv.toDataURL("image/png") : cv.toDataURL("image/jpeg", 0.88), nombre: nombre || "imagen" };
+    vista();
+  }
+  function vista() {
+    const tam = document.querySelector('input[name="tam"]:checked').value;
+    const pct = { pequena: 32, mediana: 50, grande: 100 }[tam];
+    $("hoja").innerHTML = imagen
+      ? `<img src="${imagen.dataUrl}" alt="" style="width:${pct}%"><p style="font-size:13pt"><b>Lucía Fernanda Mamani Quispe</b></p><p>Técnica en Enfermería</p><p>San Juan de Lurigancho · 912 345 678</p>`
+      : '<p class="sin-img">Aquí verás cómo queda la imagen en la hoja.</p>';
+    $("enviar").disabled = !imagen || !codigo;
+    if (imagen) mostrar("esp", "Imagen lista. Revisa el tamaño y presiona <b>Enviar a mi documento</b>.");
+  }
+  document.querySelectorAll('input[name="tam"]').forEach(r => r.onchange = vista);
+  const error = e => mostrar("mal", e.message || String(e));
+
+  // pestañas
+  document.querySelectorAll(".pestanas button").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".pestanas button").forEach(x => x.classList.toggle("on", x === b));
+    document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== b.dataset.p);
+  });
+
+  // banco
+  $("banco").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    $("banco").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    const [n, svg] = BANCO[+b.dataset.b];
+    preparar(svgUrl(svg), n, true).catch(error);
+  };
+
+  // sugeridas (fotos para el CV): se marca el tamaño pequeño
+  $("sugeridas").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    $("sugeridas").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    document.querySelector('input[name="tam"][value="pequena"]').checked = true;
+    preparar(b.dataset.src, b.dataset.n, false).catch(error);
+  };
+
+  // subir
+  $("archivo").onchange = () => { const f = $("archivo").files[0]; if (f) desdeArchivo(f); $("archivo").value = ""; };
+  function desdeArchivo(f) {
+    if (!/^image\//.test(f.type)) { mostrar("mal", "Ese archivo no es una imagen. Elige un JPG o PNG."); return; }
+    const url = URL.createObjectURL(f);
+    preparar(url, f.name.replace(/\.[^.]+$/, ""), false).catch(error).finally(() => setTimeout(() => URL.revokeObjectURL(url), 2000));
+  }
+  const zs = $("zonaSubir");
+  ["dragenter", "dragover"].forEach(ev => zs.addEventListener(ev, e => { e.preventDefault(); zs.classList.add("encima"); }));
+  ["dragleave", "drop"].forEach(ev => zs.addEventListener(ev, () => zs.classList.remove("encima")));
+  zs.addEventListener("drop", e => {
+    e.preventDefault();
+    const f = [...(e.dataTransfer.files || [])].find(x => /^image\//.test(x.type));
+    if (f) desdeArchivo(f); else mostrar("mal", "Arrastra un archivo de imagen de la PC. Para imágenes de internet usa la pestaña «Pegar de internet».");
+  });
+
+  // pegar (en cualquier parte de la página)
+  document.addEventListener("paste", e => {
+    const items = [...(e.clipboardData ? e.clipboardData.items : [])];
+    const it = items.find(x => x.kind === "file" && /^image\//.test(x.type));
+    if (it) {
+      e.preventDefault();
+      const f = it.getAsFile(), url = URL.createObjectURL(f);
+      preparar(url, "imagen pegada", false).catch(error).finally(() => setTimeout(() => URL.revokeObjectURL(url), 2000));
+      $("zonaPegar").classList.add("encima"); setTimeout(() => $("zonaPegar").classList.remove("encima"), 600);
+      return;
+    }
+    if (items.length) mostrar("mal", "Lo que copiaste no es una imagen. En Google Imágenes haz <b>clic derecho sobre la imagen → Copiar imagen</b> (no «Copiar dirección») y vuelve a pegar.");
+  });
+  $("zonaPegar").onclick = () => $("zonaPegar").focus();
+
+  // copiar la marca
+  $("copiarMarca").onclick = async () => {
+    try { await navigator.clipboard.writeText("[imagen]"); $("copiarMarca").textContent = "Copiado"; }
+    catch (e) { $("copiarMarca").textContent = "Escríbelo a mano"; }
+    setTimeout(() => $("copiarMarca").textContent = "Copiar [imagen]", 1800);
+  };
+
+  /* ---------- mensajes ---------- */
+  function mostrar(tipo, html) { const e = $("estado"); e.className = "estado on " + tipo; e.innerHTML = html; }
+
+  /* ---------- quién (alumnos que comparten PC, o docente probando) ---------- */
+  let codigo = null, urlDoc = null;
+  const docsDe = d => (d.archivos || []).filter(a => a.url && (!a.tipo || a.tipo === "documento"));
+  Aula.listo.then(async () => {
+    try {
+      const docs = (await Aula.miDocumento()) || [];
+      const conDoc = docs.filter(d => docsDe(d).length);
+      if (Aula.esDocente()) {
+        $("quienCaja").hidden = false;
+        $("quienTit").textContent = "Vista del docente: elige en qué documento probar";
+        $("quien").innerHTML = `<select id="selAlumno"><option value="">— Elige un alumno —</option>${conDoc.map(d => `<option value="${d.codigo}">${d.grupo || ""}-${String(d.n || "").padStart(2, "0")} · ${d.nombre}</option>`).join("")}</select>`;
+        $("selAlumno").onchange = () => { codigo = $("selAlumno").value || null; const d = conDoc.find(x => x.codigo === codigo); urlDoc = d ? docsDe(d)[0].url : null; vista(); };
+        if (!conDoc.length) mostrar("mal", "Esta clase aún no tiene copias de alumnos: crea la SEMILLA y usa Aula → Generar copias.");
+        return;
+      }
+      if (!conDoc.length) { mostrar("mal", "Aún no tienes documento en esta clase. Avísale a tu docente."); return; }
+      if (conDoc.length === 1) { codigo = conDoc[0].codigo; urlDoc = docsDe(conDoc[0])[0].url; vista(); return; }
+      $("quienCaja").hidden = false;
+      $("quien").innerHTML = conDoc.map((d, i) => `<label><input type="radio" name="quien" value="${d.codigo}" ${i ? "" : "checked"}>${Aula.nombreBonito ? Aula.nombreBonito(d.nombre) : d.nombre}</label>`).join("");
+      const elegir = () => { codigo = document.querySelector('input[name="quien"]:checked').value; urlDoc = docsDe(conDoc.find(x => x.codigo === codigo))[0].url; vista(); };
+      $("quien").onchange = elegir; elegir();
+    } catch (e) { error(e); }
+  });
+
+  /* ---------- enviar ---------- */
+  $("enviar").onclick = async () => {
+    if (!imagen || !codigo) return;
+    const b = $("enviar"), lab = b.querySelector("span"), ico = b.querySelector("i");
+    b.disabled = true; lab.textContent = "Enviando…"; ico.innerHTML = '<span class="girar"></span>';
+    mostrar("esp", "Poniendo la imagen en tu documento… puede tardar unos segundos.");
+    try {
+      const r = await Aula.api("docImagen", {
+        id: Aula.claseActual(), codigo, imagen: imagen.dataUrl, nombre: imagen.nombre, descripcion: imagen.nombre,
+        tamano: document.querySelector('input[name="tam"]:checked').value
+      });
+      const url = r.url || urlDoc;
+      mostrar("bien", (r.donde === "marca" ? "<b>¡Listo!</b> La imagen está donde escribiste <b>[imagen]</b>." : "<b>¡Listo!</b> No encontré <b>[imagen]</b> en tu documento, así que la puse al <b>final</b>.") +
+        ` Vuelve a la pestaña de tu documento: aparece en unos segundos.` + (url ? ` <a class="bt sec" style="padding:3px 12px;font-size:.84rem;margin-left:6px" href="${url}" target="_blank" rel="noopener">Abrir mi documento</a>` : ""));
+    } catch (e) {
+      const m = String(e.message || e);
+      mostrar("mal", /desconocida/i.test(m) ? "El Panel todavía no tiene esta función. Avísale a tu docente (debe actualizar el Panel)." : m);
+    }
+    b.disabled = false; lab.textContent = "Enviar a mi documento"; ico.innerHTML = ICON.enviar;
+  };
+})();
+</script>
+</body>
+</html>
