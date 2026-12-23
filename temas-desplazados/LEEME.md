@@ -11,3 +11,4 @@ muévelo de nuevo a `clases/<clase>/material/` (con el número libre que toque).
 |---|---|---|
 | u1c7/material/m1c7.html | clases/u1c7 | Reto: recrea esta boleta en Google Docs (tablas) |
 | u1c7/material/m2c7.html | clases/u1c7 | Aplicaciones: siempre hay otra opción |
+| u1c6/material/m1c6.html | clases/u1c6 | Internet: entiéndelo y busca como profesional (no se dictó: no hubo luz) |
