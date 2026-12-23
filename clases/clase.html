@@ -282,7 +282,7 @@ function pintarClase(r, man, docente) {
   };
   if (r.quizzes.length) cont.appendChild(carpeta("quiz", esEC ? "Evaluación virtual" : "Quiz de la clase", grid(r.quizzes.map(q => ({
     titulo: q.titulo + estadoQuiz(q), tipo: "quiz", url: "eecc/quiz.html?id=" + q.id, interna: true,
-    descripcion: q.npreg + " preguntas" + (q.repetir ? " · puedes repetirlo" : "")
+    descripcion: q.npreg + " preguntas" + (q.repetir ? " · puedes repetirlo" + (q.maxIntentos ? ` (${q.maxIntentos} veces en total)` : "") : "")
   }))), r.quizzes.length));
 
   if (!cont.children.length) cont.appendChild(el("p", "vacio", docente

@@ -129,6 +129,7 @@
 
   /* ---------- ventana de confirmación ---------- */
   .opc.sub { padding-left: 22px; }
+  select.veces { font: inherit; font-size: .9rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--ink); }
   .opc.apagada { opacity: .5; }
   dialog.conf { border: 0; border-radius: 16px; padding: 24px; max-width: 440px; width: calc(100vw - 32px); box-shadow: 0 24px 60px rgba(16,35,28,.3); background: var(--panel); color: var(--ink); }
   dialog.conf::backdrop { background: rgba(16,35,28,.45); }
@@ -158,10 +159,10 @@ const ICO = {
 };
 const boton = (texto, cls, ico) => { const b = el("button", "btn " + (cls || "")); b.type = "button"; if (ico) b.innerHTML = ICO[ico]; b.append(texto); return b; };
 let clases = [], sucio = false, versionPanel = null;
-/* El Panel (api.gs) informa su versión. Con la anterior a la 2, los mensajes 💬 y «Ve por qué se equivocó» no se guardan. */
-const VERSION_WEB = 2;
+/* El Panel (api.gs) informa su versión. Con la anterior a la 9, no hay límite de veces ni se puede retomar un quiz cerrado. */
+const VERSION_WEB = 9;
 const panelViejo = () => versionPanel !== null && versionPanel < VERSION_WEB;
-const avisoPanel = () => el("div", "panel-viejo", "⚠ El Panel tiene el código anterior: los mensajes 💬 y «Ve por qué se equivocó» NO se guardan. En Apps Script pega el api.gs nuevo y luego Implementar → Gestionar implementaciones → ✏ → Versión: Nueva versión → Implementar.");
+const avisoPanel = () => el("div", "panel-viejo", "⚠ El Panel tiene el código anterior: NO se guarda cuántas veces pueden rendirlo, y si un alumno cierra el quiz pierde su avance. En Apps Script pega el api.gs nuevo y luego Implementar → Gestionar implementaciones → ✏ → Versión: Nueva versión → Implementar.");
 window.addEventListener("beforeunload", e => { if (sucio) { e.preventDefault(); e.returnValue = ""; } });
 const olvidar = () => Aula.olvidar("quizLista", "portal", "clase");   // tras cambiar algo, que el inicio y las clases lo vean ya
 
@@ -268,10 +269,10 @@ function filaQuiz(q) {
   const info = el("div", "info"), chips = el("div", "chips");
   chips.append(el("span", "chip dest", d.texto), el("span", "chip", `${q.npreg} preg.` + (q.mostrar ? ` · ${q.mostrar} al azar` : "")),
     el("span", "chip", q.rindieron + " rindieron"));
-  if (q.repetir) chips.append(el("span", "chip", "↻ repetible"));
+  if (q.repetir) chips.append(el("span", "chip", "↻ " + (q.maxIntentos ? "hasta " + q.maxIntentos + " veces" : "sin límite de veces")));
   chips.append(el("span", "chip", q.puntaje ? "ve su nota" : "no ve su nota"));
   if (q.errores) chips.append(el("span", "chip", q.retro ? "ve sus errores y el porqué" : "ve sus errores"));
-  if (q.penalizar !== false) chips.append(el("span", "chip", "−1 por salir"));
+  if (q.penalizar !== false) chips.append(el("span", "chip", "−1 por salir o cerrar"));
   if (d.aviso && !q.oculto) chips.append(el("span", "chip warn", "⚠ " + d.aviso));
   info.append(el("span", "tit", q.titulo), chips);
 
@@ -434,7 +435,7 @@ const fmt = x => String(Math.round(x * 100) / 100).replace(".", ",");
 
 async function vistaEditor(id) {
   app.replaceChildren(el("p", "vacio", "Cargando…"));
-  let quiz = { id: null, titulo: "", clase: "", mostrar: 10, abierto: false, oculto: true, repetir: false, puntaje: true, errores: false, retro: false, penalizar: true, preguntas: [vacia()] };
+  let quiz = { id: null, titulo: "", clase: "", mostrar: 10, abierto: false, oculto: true, repetir: false, maxIntentos: 2, puntaje: true, errores: false, retro: false, penalizar: true, preguntas: [vacia()] };
   history.replaceState(null, "", "?editar=" + (id || "nuevo"));
   try {
     if (id) { const d = await Aula.api("quizVer", { id }); quiz = Object.assign(d.quiz, { rindieron: d.resultados.length }); versionPanel = d.version || 1; }
@@ -528,13 +529,22 @@ async function vistaEditor(id) {
     tx.append(el("b", "", titulo), el("small", "", desc)); l.append(tx, c); opciones.appendChild(l); return c;
   };
   const oRep = opcion("Puede volver a rendirlo", "Si lo rinde otra vez, se queda con su nota más alta.", quiz.repetir);
+  // cuántas veces en total (0 = sin límite)
+  const lVec = el("label", "opc sub"), tVec = el("span", "txt"), sVec = el("select", "veces");
+  tVec.append(el("b", "", "¿Cuántas veces en total?"), el("small", "", "Contando la primera. Por ejemplo, 2 = la primera y una más."));
+  const maxIni = quiz.repetir ? Number(quiz.maxIntentos) || 0 : 2, nVeces = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+  if (maxIni > 10) nVeces.push(maxIni);
+  [...nVeces, 0].forEach(n => { const o = el("option", "", n ? n + " veces" : "Sin límite"); o.value = n; sVec.appendChild(o); });
+  sVec.value = String(maxIni); sVec.onchange = marcar; lVec.append(tVec, sVec); opciones.appendChild(lVec);
+  const syncVec = () => { sVec.disabled = !oRep.checked; lVec.classList.toggle("apagada", !oRep.checked); };
+  oRep.addEventListener("change", syncVec); syncVec();
   const oPun = opcion("Ve su puntaje al terminar", "Si lo apagas, solo ve «Respuestas enviadas».", quiz.puntaje !== false);
   const oErr = opcion("Ve sus errores al terminar", "Qué respondió mal y cuál era la correcta.", quiz.errores);
   const oRet = opcion("Ve por qué se equivocó", "En la revisión aparece el mensaje que escribiste en cada alternativa (botón 💬 junto a ella).", quiz.retro && quiz.errores);
   const lRet = oRet.closest(".opc"); lRet.classList.add("sub");
   const syncRet = () => { oRet.disabled = !oErr.checked; if (!oErr.checked) oRet.checked = false; lRet.classList.toggle("apagada", !oErr.checked); };
   oErr.addEventListener("change", syncRet); syncRet();
-  const oPen = opcion("Descontar 1 punto por cada salida", "Si cambia de pestaña o minimiza, pierde 1 punto. Se le advierte al empezar y se le avisa cada vez.", quiz.penalizar !== false);
+  const oPen = opcion("Descontar 1 punto por cada salida o cierre", "Si cambia de pestaña, minimiza o cierra el quiz sin terminar, pierde 1 punto. Si lo cerró, al volver continúa donde se quedó.", quiz.penalizar !== false);
   cOpc.append(seg, descEstado, opciones);
 
   /* --- importar (.txt) --- */
@@ -697,11 +707,11 @@ async function vistaEditor(id) {
     guardar.disabled = true; estadoTxt.textContent = "Guardando…";
     try {
       const datosQuiz = { id: quiz.id, titulo, clase: claseActual(), mostrar: Number(iMos.value) || 0,
-        oculto: estado === "oculto", abierto: estado === "abierto", repetir: oRep.checked, puntaje: oPun.checked, errores: oErr.checked, retro: oRet.checked, penalizar: oPen.checked, preguntas };
+        oculto: estado === "oculto", abierto: estado === "abierto", repetir: oRep.checked, maxIntentos: oRep.checked ? Number(sVec.value) : 0, puntaje: oPun.checked, errores: oErr.checked, retro: oRet.checked, penalizar: oPen.checked, preguntas };
       const r = await Aula.api("quizGuardar", { quiz: datosQuiz });
       const nuevo = !quiz.id;
       versionPanel = r.version || 1;
-      if (panelViejo()) { if (!app.querySelector(".panel-viejo")) app.insertBefore(avisoPanel(), cTipo); Aula.toast("Guardado a medias", "El Panel no está actualizado: los mensajes y «Ve por qué se equivocó» no se guardaron.", "warn"); }
+      if (panelViejo()) { if (!app.querySelector(".panel-viejo")) app.insertBefore(avisoPanel(), cTipo); Aula.toast("Guardado a medias", "El Panel no está actualizado: no se guardó cuántas veces pueden rendirlo.", "warn"); }
       Object.assign(quiz, datosQuiz, { id: r.id }); iTit.value = titulo; sucio = false; olvidar();
       history.replaceState(null, "", "?editar=" + r.id);
       if (nuevo) barra.insertBefore(borrar, guardar);

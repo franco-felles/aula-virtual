@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quiz · Aula Virtual</title>
 <!-- ÚNICA página de quiz: quiz.html?id=<id>
-     alumno  -> rinde (preguntas al azar, sin respuestas en el navegador: corrige el Panel), anti-cambio de pestaña
+     alumno  -> rinde (preguntas al azar, sin respuestas en el navegador: corrige el Panel), anti-cambio de pestaña,
+                pantalla completa; el avance se guarda en el Panel: si cierra, pierde 1 punto y continúa donde se quedó
      docente -> resultados por grupo, detalle, corrección de nota y reinicio -->
 <script src="../conexion/aula.js" data-proteger data-sin-barra></script>
 <link rel="icon" type="image/png" href="../conexion/img/favicon.png">
@@ -127,6 +128,46 @@
   .tarjeta .btn.ghost { margin-top: 10px; }
   .alerta { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 120; display: none; max-width: 90vw; background: #7d211b; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: .85rem; box-shadow: 0 12px 30px rgba(16,35,28,.3); }
   .alerta.on { display: block; animation: sube .3s ease both; }
+  .err-ini { color: var(--err) !important; font-size: .85rem !important; min-height: 1.2em; margin-top: 8px !important; }
+  body.rindiendo .topbar { display: none; }
+  .tapa { background: rgba(16,35,28,.93); text-align: center; }
+  .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* ---------- animación de advertencia: una ventanita y un cursor que hace lo que NO se debe ---------- */
+  .demo { margin: 16px 0 0; }
+  .demo-marco { position: relative; height: 172px; border-radius: 12px; overflow: hidden; background: #dfe6e1; border: 1px solid var(--line); }
+  .demo .v { position: absolute; left: 50%; top: 14px; width: 250px; height: 122px; margin-left: -125px; border-radius: 8px; overflow: hidden; background: #fff; box-shadow: 0 6px 16px rgba(16,35,28,.2); transform-origin: 50% 118%; }
+  .demo .v-top { display: flex; align-items: flex-end; gap: 3px; height: 24px; padding: 0 6px; background: #c9d3cd; font-size: .62rem; font-weight: 600; color: #33453c; }
+  .demo .v-top > span:not(.bts) { padding: 4px 9px; border-radius: 6px 6px 0 0; background: #dde4e0; }
+  .demo .p1 { background: #fff !important; }
+  .demo .bts { margin-left: auto; display: flex; align-self: center; gap: 2px; }
+  .demo .bts i { width: 17px; height: 16px; display: grid; place-items: center; font-style: normal; font-size: .6rem; border-radius: 3px; }
+  .demo .v-cuerpo { position: relative; height: 98px; padding: 12px 16px; }
+  .demo .v-cuerpo b, .demo .v-cuerpo u { display: block; border-radius: 4px; }
+  .demo .v-cuerpo b { height: 9px; width: 72%; background: #8f86c9; margin-bottom: 10px; }
+  .demo .v-cuerpo u { height: 13px; background: #efecfa; border: 1px solid #d5cff0; margin-bottom: 6px; }
+  .demo .v-otra { position: absolute; inset: 0; display: grid; place-items: end center; padding-bottom: 14px; background: #f5d9d6; color: #7d211b; font-size: .8rem; font-weight: 600; opacity: 0; }
+  .demo .d-barra { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; background: #33453c; display: grid; place-items: center; }
+  .demo .d-barra i { width: 34px; height: 8px; border-radius: 3px; background: #8f86c9; }
+  .demo .cur { position: absolute; width: 24px; height: 24px; left: 50%; top: 96px; z-index: 3; }
+  .demo .no { position: absolute; left: 50%; top: 66px; z-index: 2; transform: translate(-50%,-50%) scale(0); background: #c62828; color: #fff; font-weight: 700; font-size: 1.05rem; border-radius: 10px; padding: 8px 16px; white-space: nowrap; box-shadow: 0 8px 20px rgba(125,33,27,.35); animation: demo-no 3.6s both; }
+  .demo .pestana .cur { animation: demo-c1 3.6s both; }  .demo .minimiza .cur { animation: demo-c2 3.6s both; }  .demo .cierra .cur { animation: demo-c3 3.6s both; }
+  .demo .pestana .v-otra { animation: demo-ver 3.6s both; }
+  .demo .pestana .p2 { animation: demo-tab 3.6s both; }
+  .demo .minimiza .v { animation: demo-min 3.6s both; }  .demo .minimiza .mi { animation: demo-btn 3.6s both; }
+  .demo .cierra .v { animation: demo-cer 3.6s both; }    .demo .cierra .ce { animation: demo-btn 3.6s both; }
+  .demo-pie { margin-top: 9px; font-weight: 700; font-size: .92rem; color: var(--err); }
+  .demo-puntos { display: flex; justify-content: center; gap: 6px; margin-top: 7px; }
+  .demo-puntos i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }  .demo-puntos i.on { background: var(--err); }
+  @keyframes demo-c1 { 0%,8% { transform: none; } 32%,100% { transform: translate(-46px,-70px); } }
+  @keyframes demo-c2 { 0%,8% { transform: none; } 32%,100% { transform: translate(64px,-70px); } }
+  @keyframes demo-c3 { 0%,8% { transform: none; } 32%,100% { transform: translate(102px,-70px); } }
+  @keyframes demo-ver { 0%,38% { opacity: 0; } 42%,100% { opacity: 1; } }
+  @keyframes demo-tab { 0%,38% { background: #dde4e0; } 42%,100% { background: #f5d9d6; } }
+  @keyframes demo-btn { 0%,30% { background: transparent; } 34%,100% { background: #c62828; color: #fff; } }
+  @keyframes demo-min { 0%,38% { transform: none; opacity: 1; } 52%,100% { transform: scale(.08); opacity: 0; } }
+  @keyframes demo-cer { 0%,38% { transform: none; opacity: 1; } 46%,100% { transform: scale(.94); opacity: 0; } }
+  @keyframes demo-no { 0%,50% { transform: translate(-50%,-50%) scale(0); } 58% { transform: translate(-50%,-50%) scale(1.15); } 63%,100% { transform: translate(-50%,-50%) scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .demo * { animation-duration: .01s !important; } }
 </style>
 </head>
 <body>
@@ -164,52 +205,188 @@ function elegirAlumno(alumnos) {
   c.appendChild(t); app.replaceChildren(c);
 }
 
+/* ---------- pantalla completa ----------
+   Solo se puede pedir desde un clic del alumno (regla de los navegadores): por eso va en el botón de comenzar.
+   Donde no existe (iPhone), el quiz funciona igual, sin ella. */
+const PC = {
+  hay: !!(document.fullscreenEnabled || document.webkitFullscreenEnabled),
+  activa: () => !!(document.fullscreenElement || document.webkitFullscreenElement),
+  async entrar() {
+    if (!PC.hay || PC.activa()) return;
+    const d = document.documentElement;
+    try { await (d.requestFullscreen ? d.requestFullscreen({ navigationUI: "hide" }) : d.webkitRequestFullscreen()); } catch {}
+  },
+  async salir() {
+    if (!PC.activa()) return;
+    try { await (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen()); } catch {}
+  }
+};
+
+/* ---------- animación: lo que NO debe hacer ---------- */
+const ESCENAS = [
+  ["pestana", "No cambies de pestaña"],
+  ["minimiza", "No minimices ni abras otro programa"],
+  ["cierra", "No cierres ni recargues la página"]
+];
+function animacion(penalizar) {
+  const box = el("div", "demo"), marco = el("div", "demo-marco"), pie = el("div", "demo-pie"), puntos = el("div", "demo-puntos");
+  marco.setAttribute("aria-hidden", "true");
+  ESCENAS.forEach(() => puntos.appendChild(el("i")));
+  box.append(marco, pie, puntos);
+  let k = -1;
+  const pasar = () => {
+    if (k >= 0 && !box.isConnected) return clearInterval(reloj);
+    k = (k + 1) % ESCENAS.length;
+    const [tipo, texto] = ESCENAS[k];
+    marco.className = "demo-marco " + tipo;
+    marco.innerHTML = `<div class="v"><div class="v-top"><span class="p1">Quiz</span><span class="p2">Otra página</span><span class="bts"><i class="mi">–</i><i>▢</i><i class="ce">✕</i></span></div>
+      <div class="v-cuerpo"><b></b><u></u><u></u><u></u><div class="v-otra">Otra página</div></div></div>
+      <div class="d-barra"><i></i></div>
+      <svg class="cur" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.6L10 19z" fill="#10231c" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <div class="no">${penalizar ? "−1 punto" : "Queda registrado"}</div>`;
+    pie.textContent = "✗ " + texto;
+    [...puntos.children].forEach((p, i) => p.classList.toggle("on", i === k));
+  };
+  const reloj = setInterval(pasar, 3600); pasar();
+  const lista = el("p", "solo-lector", ESCENAS.map(e => e[1]).join(". ") + "."); box.appendChild(lista);
+  return box;
+}
+
+/* ---------- copia del avance en esta PC, por si se cierra antes de que llegue al Panel ---------- */
+const copia = codigo => {
+  const k = `quiz-avance-${quizId}-${codigo}`;
+  return {
+    leer: () => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+    guardar: x => { try { localStorage.setItem(k, JSON.stringify(x)); } catch {} },
+    borrar: () => { try { localStorage.removeItem(k); } catch {} }
+  };
+};
+const puntosTxt = n => n === 1 ? "1 punto" : n + " puntos";
+
 async function abrir(alumno) {
-  app.replaceChildren(el("p", "vacio", "Preparando tus preguntas…"));
+  app.replaceChildren(el("p", "vacio", "Abriendo el quiz…"));
   let r;
   try { r = await Aula.api("quizRendir", { id: quizId, codigo: alumno.codigo }); }
   catch (ex) { return aviso("No se puede abrir", ex.message); }
-  if (r.yaRendido) return mostrarNota(alumno, r.titulo, r.yaRendido, true);
+  if (r.yaRendido) return mostrarNota(alumno, r.titulo, Object.assign({ maxIntentos: r.repetir ? r.maxIntentos : 0 }, r.yaRendido), true);
+  r.sello = Math.random().toString(36).slice(2) + Date.now().toString(36);   // identifica esta ventana y este intento
+  r.viejo = !!r.preguntas;                                                    // Panel sin actualizar: no guarda el avance
+  if (r.viejo) r.total = r.preguntas.length;
   inicio(alumno, r);
 }
 
 function inicio(alumno, r) {
   const c = el("div", "centrado anim"), t = el("div", "tarjeta");
-  const b = el("button", "btn block", "Comenzar"); b.type = "button";
-  t.append(el("p", "eyebrow", Aula.nombreBonito(alumno.nombre)), el("h1", "", r.titulo),
-    el("p", "", `Tendrás ${r.preguntas.length} preguntas. No se puede volver atrás.`));
-  if (r.previo) t.append(el("div", "otra-vez", "Ya lo rendiste" + (r.previo.puntaje ? ` (nota ${r.previo.nota})` : "") +
-    ` · este es tu intento ${r.previo.intentos + 1}. Se queda tu nota más alta.`));
-  if (r.previo && r.previo.revision && r.previo.revision.length) {
+  const x = r.enCurso, falta = x && x.hechas < x.total;
+  const accion = x ? (falta ? "Continuar" : "Enviar mis respuestas") : "Comenzar";
+  const b = el("button", "btn block", accion + (PC.hay && (!x || falta) ? " en pantalla completa" : "")); b.type = "button";
+  t.append(el("p", "eyebrow", Aula.nombreBonito(alumno.nombre)), el("h1", "", r.titulo));
+  if (falta) {
+    const caja = el("div", "advertencia" + (r.penalizar ? " fuerte" : ""));
+    caja.textContent = r.penalizar
+      ? `Cerraste la evaluación sin terminar: −1 punto (en total llevas −${x.descuento + 1}).`
+      : "Cerraste la evaluación sin terminar. Quedó registrado y tu docente lo verá.";
+    t.append(el("p", "", `Tu avance está guardado: continúas en la pregunta ${x.hechas + 1} de ${x.total}.`), caja);
+  } else if (x) t.append(el("p", "", "Ya respondiste todas las preguntas. Solo falta enviarlas."));
+  else t.append(el("p", "", `Tendrás ${r.total} preguntas. No se puede volver atrás.`));
+  if (r.previo && !x) {
+    const n = r.previo.intentos + 1;
+    t.append(el("div", "otra-vez", "Ya lo rendiste" + (r.previo.puntaje ? ` (nota ${r.previo.nota})` : "") +
+      ` · este es tu intento ${n}${r.maxIntentos ? " de " + r.maxIntentos : ""}. Se queda tu nota más alta.`));
+  }
+  if (r.previo && r.previo.revision && r.previo.revision.length && !x) {
     const v = el("button", "btn block ghost", r.previo.intentos > 1 ? "Ver mis respuestas (intento con mi mejor nota)" : "Ver mis respuestas anteriores");
     v.type = "button"; v.onclick = () => revision(alumno, r.titulo, r.previo, () => inicio(alumno, r)); t.append(v);
   }
-  t.append(
+  if (!x || falta) t.append(animacion(r.penalizar),
     r.penalizar
-      ? el("div", "advertencia fuerte", "⚠️ Cada vez que cambies de pestaña, abras otro programa o minimices la ventana se te descontará 1 PUNTO. Quédate en esta pantalla hasta terminar.")
-      : el("div", "advertencia", "⚠️ El quiz detecta si cambias de pestaña o minimizas la ventana. Esos eventos quedan registrados y se informan a tu docente."), b);
-  b.onclick = () => rendir(alumno, r);
+      ? el("div", "advertencia fuerte", "⚠️ Cada vez que hagas algo de esto se te descontará 1 PUNTO. Quédate en esta pantalla hasta terminar.")
+      : el("div", "advertencia", "⚠️ El quiz detecta si haces algo de esto. Queda registrado y se informa a tu docente."));
+  const err = el("p", "err-ini"); t.append(b, err);
+  b.onclick = async () => {
+    b.disabled = true; err.textContent = "";
+    if (!x || falta) { await PC.entrar(); r.pc = PC.activa(); }                     // primero, mientras dura el permiso del clic
+    if (!r.viejo) {
+      b.textContent = "Preparando tus preguntas…";
+      try { Object.assign(r, await Aula.api("quizIniciar", { id: quizId, codigo: alumno.codigo, sello: r.sello, local: copia(alumno.codigo).leer() })); }
+      catch (ex) { await PC.salir(); b.disabled = false; b.textContent = "Reintentar"; err.textContent = ex.message; return; }
+    }
+    rendir(alumno, r);
+  };
   c.appendChild(t); app.replaceChildren(c);
 }
 
 function rendir(alumno, r) {
-  const preguntas = r.preguntas, respuestas = [];
-  let idx = 0, incidentes = 0, ult = 0, terminado = false;
-  const alerta = el("div", "alerta"); document.body.appendChild(alerta);
+  const preguntas = r.preguntas, elegidas = (r.respuestas || []).slice(), cierres = r.cierres || 0, local = copia(alumno.codigo);
+  let salidas = r.salidas || 0, ult = 0, terminado = false, pausa = Date.now() + 1500;   // al entrar a pantalla completa la ventana puede "parpadear"
+  const alerta = el("div", "alerta"), tapa = el("div", "ov tapa");
+  document.body.append(alerta, tapa);
+  document.body.classList.add("rindiendo");
+
+  /* --- guardar el avance: un envío a la vez y siempre lo último --- */
+  let enviando = null, pendiente = false;
+  function guardarAvance() {
+    if (r.viejo || terminado) return;
+    local.guardar({ sello: r.sello, respuestas: elegidas });
+    pendiente = true;
+    if (!enviando) enviando = (async () => {
+      while (pendiente && !terminado) {
+        pendiente = false;
+        try {
+          const x = await Aula.api("quizAvance", { id: quizId, codigo: alumno.codigo, sello: r.sello, respuestas: elegidas, salidas });
+          if (x.otraVentana || x.sinIntento) { cerrar(); aviso(x.otraVentana ? "Se abrió en otra ventana" : "Este intento ya no está abierto",
+            x.otraVentana ? "Esta evaluación continúa en la otra ventana. Cierra esta." : "Vuelve al inicio y entra de nuevo al quiz."); }
+        } catch { if (!terminado) { pendiente = true; await new Promise(z => setTimeout(z, 4000)); } }   // sin internet: insiste
+      }
+      enviando = null;
+    })();
+  }
+
+  /* --- vigilancia --- */
   function incidente() {
     if (terminado) return;
-    const now = Date.now(); if (now - ult < 600) return; ult = now;
-    incidentes++;
+    const now = Date.now(); if (now < pausa || now - ult < 600) return; ult = now;
+    salidas++;
     alerta.textContent = r.penalizar
-      ? `⚠️ Saliste del quiz: −1 punto (llevas −${incidentes}).`
-      : `⚠️ Incidente ${incidentes}: saliste de la pestaña o minimizaste (${fmtHora(new Date())}).`;
+      ? `⚠️ Saliste del quiz: −1 punto (llevas −${salidas + cierres}).`
+      : `⚠️ Incidente ${salidas + cierres}: saliste de la pestaña o minimizaste (${fmtHora(new Date())}).`;
     alerta.classList.add("on"); clearTimeout(incidente.t); incidente.t = setTimeout(() => alerta.classList.remove("on"), 5000);
+    setTimeout(guardarAvance, 1500);        // si en realidad está cerrando la página, esto no llega a correr: así no se descuenta dos veces
   }
-  document.addEventListener("visibilitychange", () => { if (document.hidden) incidente(); });
+  const alOcultar = () => { if (document.hidden) incidente(); };
+  const alCambiarPC = () => { pausa = Date.now() + 800; cubrir(); };
+  document.addEventListener("visibilitychange", alOcultar);
   window.addEventListener("blur", incidente);
-  window.onbeforeunload = () => terminado ? undefined : "¿Salir del quiz?";
+  document.addEventListener("fullscreenchange", alCambiarPC); document.addEventListener("webkitfullscreenchange", alCambiarPC);
+  window.onbeforeunload = () => {
+    if (terminado) return undefined;
+    pausa = Infinity; setTimeout(() => { pausa = Date.now() + 800; }, 0);   // la pregunta «¿Salir?» del navegador no cuenta como salida
+    return "¿Salir del quiz?";
+  };
+  function cerrar() {
+    terminado = true; window.onbeforeunload = null;
+    document.removeEventListener("visibilitychange", alOcultar); window.removeEventListener("blur", incidente);
+    document.removeEventListener("fullscreenchange", alCambiarPC); document.removeEventListener("webkitfullscreenchange", alCambiarPC);
+    alerta.remove(); tapa.remove(); document.body.classList.remove("rindiendo");
+    PC.salir();
+  }
+
+  /* --- si sale de pantalla completa (Esc), la pregunta se tapa hasta que vuelva: no descuenta --- */
+  function cubrir() {
+    const falta = PC.hay && !PC.activa() && !terminado;
+    tapa.classList.toggle("on", falta);
+    if (!falta) return;
+    const m = el("div", "modal"), b = el("button", "btn block", "Volver a pantalla completa"), e = el("p", "err"); b.type = "button";
+    b.onclick = async () => {
+      await PC.entrar();
+      if (!PC.activa()) { e.textContent = "Tu navegador no lo permitió. Puedes continuar así."; setTimeout(() => tapa.classList.remove("on"), 1800); }
+    };
+    m.append(el("h2", "", "Saliste de la pantalla completa"), el("p", "", "Tu evaluación sigue abierta. Vuelve para continuar."), b, e);
+    tapa.replaceChildren(m); b.focus();
+  }
 
   function pintar() {
+    const idx = elegidas.length;
     if (idx >= preguntas.length) return enviar();
     const q = preguntas[idx];
     const quiz = el("div", "quiz");
@@ -217,33 +394,37 @@ function rendir(alumno, r) {
     const ops = el("div", "opciones");
     q.opciones.forEach(o => {
       const b = el("button", "opcion", o.texto); b.type = "button";
-      b.onclick = () => { respuestas.push({ id: q.id, elegida: o.i, orden: q.opciones.map(x => x.i) }); idx++; pintar(); };
+      b.onclick = () => { if (elegidas.length !== idx) return; elegidas.push(o.i); guardarAvance(); pintar(); };
       ops.appendChild(b);
     });
     const vale = q.puntos ? ` · vale ${String(q.puntos).replace(".", ",")} pt${q.puntos === 1 ? "" : "s"}` : "";
     const cont = el("div", "contador", `${idx + 1} / ${preguntas.length}${q.tema ? " · " + q.tema : ""}${vale}`);
-    if (r.penalizar && incidentes) cont.appendChild(el("span", "descuento", ` · −${incidentes} por salir`));
+    if (r.penalizar && salidas + cierres) cont.appendChild(el("span", "descuento", ` · −${salidas + cierres} por salir`));
     quiz.append(bar, cont, el("h1", "pregunta", q.texto), ops);
     app.replaceChildren(quiz);
   }
   async function enviar() {
-    terminado = true; window.onbeforeunload = null;
+    cerrar();
     app.replaceChildren(el("p", "vacio", "Enviando respuestas…"));
+    if (enviando) await Promise.race([enviando, new Promise(z => setTimeout(z, 8000))]);   // que no se cruce con el último guardado
+    const datos = { id: quizId, codigo: alumno.codigo, sello: r.sello, respuestas: elegidas, salidas };
+    if (r.viejo) Object.assign(datos, { incidentes: salidas, respuestas: elegidas.map((e, k) => ({ id: preguntas[k].id, elegida: e, orden: preguntas[k].opciones.map(x => x.i) })) });
     for (let intento = 1; intento <= 3; intento++) {
       try {
-        const res = await Aula.api("quizEnviar", { id: quizId, codigo: alumno.codigo, respuestas, incidentes });
+        const res = await Aula.api("quizEnviar", datos);
+        local.borrar();
         return mostrarNota(alumno, r.titulo, res, false);
       } catch (ex) {
-        if (intento === 3) {
-          const c = el("div", "centrado"), t = el("div", "tarjeta");
-          const b = el("button", "btn block", "Reintentar envío"); b.type = "button"; b.onclick = enviar;
-          t.append(el("h1", "", "No se pudo enviar"), el("p", "", ex.message + " Tus respuestas siguen aquí: no cierres esta pestaña."), b);
-          c.appendChild(t); app.replaceChildren(c);
-        }
+        if (intento < 3) { await new Promise(z => setTimeout(z, 1200)); continue; }
+        const c = el("div", "centrado"), t = el("div", "tarjeta");
+        const b = el("button", "btn block", "Reintentar envío"); b.type = "button"; b.onclick = enviar;
+        t.append(el("h1", "", "No se pudo enviar"), el("p", "", ex.message + " Tus respuestas siguen aquí: no cierres esta pestaña."), b);
+        c.appendChild(t); app.replaceChildren(c);
       }
     }
   }
   pintar();
+  if (!terminado && r.pc) cubrir();       // por si salió con Esc mientras cargaba
 }
 
 /** r: { puntaje, errores, nota?, aciertos?, total?, mejor?, intentos, revision?, repetir? }
@@ -258,14 +439,14 @@ function mostrarNota(alumno, titulo, r, previa) {
     t.append(big, el("p", "", `Acertaste ${r.aciertos} de ${r.total} preguntas.`));
     if (r.mejor != null) t.append(el("p", "", `Tu nota más alta sigue siendo ${r.mejor}.`));
   } else t.append(el("p", "", "Tu docente revisará tu nota."));
-  if (r.descuento) t.append(el("div", "incid", (r.descuento > 1 ? `Se te descontaron ${r.descuento} puntos` : "Se te descontó 1 punto") + " por salir del quiz."));
-  if (r.intentos > 1) t.append(el("p", "mut", `Intentos: ${r.intentos}`));
+  if (r.descuento) t.append(el("div", "incid", (r.descuento > 1 ? `Se te descontaron ${r.descuento} puntos` : "Se te descontó 1 punto") + " por salir o cerrar el quiz."));
+  if (r.intentos > 1) t.append(el("p", "mut", `Intentos: ${r.intentos}${r.maxIntentos ? " de " + r.maxIntentos : ""}`));
   if (r.revision && r.revision.length) {
     const v = el("button", "btn block ghost", "Ver mis respuestas"); v.type = "button";
     v.onclick = () => revision(alumno, titulo, r, () => mostrarNota(alumno, titulo, r, previa)); t.appendChild(v);
   }
   if (r.repetir) {
-    const o = el("button", "btn block ghost", "Intentar de nuevo"); o.type = "button"; o.onclick = () => abrir(alumno); t.appendChild(o);
+    const o = el("button", "btn block ghost", "Intentar de nuevo" + (r.maxIntentos ? ` (te queda${r.maxIntentos - r.intentos === 1 ? "" : "n"} ${r.maxIntentos - r.intentos})` : "")); o.type = "button"; o.onclick = () => abrir(alumno); t.appendChild(o);
   }
   const s = Aula.sesion();
   const b = el("button", "btn block", (s.alumnos || []).length > 1 ? "Volver (que rinda el otro)" : "Finalizar"); b.type = "button";
@@ -322,6 +503,7 @@ async function vistaDocente() {
   catch (ex) { return aviso("No se pudo cargar", ex.message); }
   const { quiz, alumnos } = d;
   const res = {}; d.resultados.forEach(r => res[r.codigo] = r);
+  const curso = {}; (d.enCurso || []).forEach(x => curso[x.codigo] = x);      // lo tienen a medias
   const porId = {}; quiz.preguntas.forEach(p => porId[p.id] = p);
   const grupos = [...new Set(alumnos.map(a => a.grupo))].sort();
   let sel = null, filtro = "";
@@ -354,14 +536,15 @@ async function vistaDocente() {
       const hits = alumnos.filter(a => a.grupo === g && (!pal.length || pal.every(w => Aula.norm(a.nombre + " " + a.codigo).includes(w))));
       if (!hits.length) return;
       const row = el("div", "grupo-row"), rb = el("button", "btn sm ghost", "Reiniciar grupo"); rb.type = "button";
-      rb.onclick = () => reiniciar(alumnos.filter(a => a.grupo === g && res[a.codigo]).map(a => a.codigo), "todo el grupo " + g);
+      rb.onclick = () => reiniciar(alumnos.filter(a => a.grupo === g && (res[a.codigo] || curso[a.codigo])).map(a => a.codigo), "todo el grupo " + g);
       row.append(el("h2", "grupo", "Grupo " + g), rb); cont.appendChild(row);
       const grid = el("div", "alumnos");
       hits.sort((a, b) => (a.n || 0) - (b.n || 0)).forEach(a => {
         const r = res[a.codigo];
         const b = el("button", "alumno" + (r ? "" : " sin")); b.type = "button";
         const t = el("span", "t"); t.append(el("span", "nom", Aula.nombreBonito(a.nombre)), el("span", "cod", a.codigo));
-        b.append(t, el("span", "g" + (r ? (r.correccion != null ? " cor" : " ok") : ""), r ? String(nota(r)) : "—"));
+        b.append(t, el("span", "g" + (r ? (r.correccion != null ? " cor" : " ok") : ""), r ? String(nota(r)) : curso[a.codigo] ? `${curso[a.codigo].hechas}/${curso[a.codigo].total}…` : "—"));
+        if (curso[a.codigo]) b.title = "Lo tiene a medias";
         b.onclick = () => { sel = a.codigo; ficha(); };
         grid.appendChild(b);
       });
@@ -372,7 +555,15 @@ async function vistaDocente() {
   function ficha() {
     det.replaceChildren();
     const a = alumnos.find(x => x.codigo === sel), r = res[sel];
-    if (!r) { det.appendChild(el("p", "vacio", Aula.nombreBonito(a.nombre) + " aún no rinde este quiz.")); return; }
+    const x = curso[sel];
+    if (x) {
+      const av = el("div", "advertencia", `${Aula.nombreBonito(a.nombre)} tiene un intento a medias: respondió ${x.hechas} de ${x.total}` +
+        ` · ${x.salidas} salida(s) · ${x.cierres} cierre(s). Al volver a entrar continúa donde se quedó.`);
+      av.style.margin = "0 0 14px";
+      det.appendChild(av);
+      if (!r) { const re = el("button", "btn sm ghost", "Borrar ese intento (empieza de cero)"); re.type = "button"; re.style.marginBottom = "18px"; re.onclick = () => reiniciar([sel], Aula.nombreBonito(a.nombre)); det.appendChild(re); det.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    }
+    if (!r) { if (!x) det.appendChild(el("p", "vacio", Aula.nombreBonito(a.nombre) + " aún no rinde este quiz.")); return; }
     const card = el("div", "ficha");
     const top = el("div", "ficha-top"); top.append(el("b", "", Aula.nombreBonito(a.nombre)), el("span", "mono", a.codigo + " · " + a.grupo));
     const meta = el("div", "ficha-meta"); meta.append(el("span", "", "Nota:"));
@@ -380,7 +571,7 @@ async function vistaDocente() {
     else { const n = el("span", "nota", String(r.nota)); n.appendChild(el("small", "", "sobre 20")); meta.append(n); }
     meta.append(el("span", "aciertos", `${r.aciertos}/${r.total} correctas`), el("span", "hora", "🕒 " + fmtHora(r.hora)));
     if (r.intentos > 1) meta.append(el("span", "aciertos", `↻ ${r.intentos} intentos (nota más alta)`));
-    if (r.incidentes) meta.append(el("span", "incid", "⚠️ " + r.incidentes + " salida(s) de la pestaña" + (r.descuento ? ` · −${r.descuento} pts` : "")));
+    if (r.incidentes) meta.append(el("span", "incid", "⚠️ " + (r.incidentes - (r.cierres || 0)) + " salida(s)" + (r.cierres ? ` y ${r.cierres} cierre(s)` : "") + (r.descuento ? ` · −${r.descuento} pts` : "")));
     card.append(top, meta);
     (r.detalle || []).forEach((resp, i) => {
       const p = porId[resp.id];
@@ -418,11 +609,11 @@ async function vistaDocente() {
   /** CSV con ; y BOM: Excel en español lo abre directo, con tildes y columnas bien separadas. */
   function descargarCSV() {
     const esc = v => { v = v == null ? "" : String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    const filas = [["GRUPO", "N", "CODIGO", "ALUMNO", "NOTA", "NOTA ORIGINAL", "ACIERTOS", "TOTAL", "INTENTOS", "SALIDAS", "DESCUENTO", "HORA"]];
+    const filas = [["GRUPO", "N", "CODIGO", "ALUMNO", "NOTA", "NOTA ORIGINAL", "ACIERTOS", "TOTAL", "INTENTOS", "SALIDAS", "CIERRES", "DESCUENTO", "HORA"]];
     alumnos.slice().sort((a, b) => String(a.grupo).localeCompare(String(b.grupo)) || (a.n || 0) - (b.n || 0)).forEach(a => {
       const r = res[a.codigo];
       filas.push([a.grupo, a.n, a.codigo, Aula.nombreBonito(a.nombre), r ? nota(r) : "", r ? r.nota : "", r ? r.aciertos : "", r ? r.total : "",
-        r ? r.intentos : "", r ? r.incidentes : "", r ? r.descuento || 0 : "", r ? fmtHora(r.hora) : "no rindió"]);
+        r ? r.intentos : "", r ? r.incidentes - (r.cierres || 0) : "", r ? r.cierres || 0 : "", r ? r.descuento || 0 : "", r ? fmtHora(r.hora) : "no rindió"]);
     });
     const texto = "﻿" + filas.map(f => f.map(esc).join(";")).join("\r\n");
     const a = document.createElement("a");
@@ -433,10 +624,10 @@ async function vistaDocente() {
 
   async function reiniciar(codigos, quien) {
     if (!codigos.length) return Aula.toast("Nada que reiniciar", "Nadie de ahí rindió todavía.", "warn");
-    if (!confirm(`¿Reiniciar el quiz de ${quien}? Se borrarán ${codigos.length} nota(s) y podrán rendirlo otra vez.`)) return;
+    if (!confirm(`¿Reiniciar el quiz de ${quien}? Se borra lo de ${codigos.length} alumno(s) (nota o intento a medias) y podrán rendirlo desde cero.`)) return;
     try {
       await Aula.api("quizReiniciar", { id: quiz.id, codigos });
-      codigos.forEach(c => delete res[c]); if (codigos.includes(sel)) sel = null;
+      codigos.forEach(c => { delete res[c]; delete curso[c]; }); if (codigos.includes(sel)) sel = null;
       det.replaceChildren(); lista(); Aula.toast("Reiniciado", codigos.length + " intento(s) borrados.");
     } catch (ex) { Aula.toast("No se pudo reiniciar", ex.message, "warn"); }
   }

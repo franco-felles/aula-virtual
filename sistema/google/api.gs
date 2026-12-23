@@ -16,9 +16,9 @@
    ========================================================== */
 
 const TOKEN_SEG = 6 * 60 * 60;
-const VERSION_API = 8;          // 8 = registro de envíos de enlace + documento (envioVer/envioRegistrar/envioLista) · 7 = poner una imagen en el documento del alumno (docImagen) · 2 = quizzes con mensaje por alternativa y RETRO · 3 = entregas en PDF · 4 = devolver evaluaciones (el alumno descarga su PDF corregido) · 5 = entregas en Excel · 6 = evaluaciones en HTML con revisión del docente (la web avisa si el Panel tiene una versión menor)
-const CAB_QUIZ = ["ID", "TITULO", "CLASE", "MOSTRAR", "ABIERTO", "NPREG", "PREGUNTAS", "ACTUALIZADO", "OCULTO", "REPETIR", "PUNTAJE", "ERRORES", "PENALIZAR", "RETRO"];
-const CAB_RES = ["QUIZ", "CODIGO", "ALUMNO", "GRUPO", "ACIERTOS", "TOTAL", "NOTA", "CORRECCION", "INCIDENTES", "HORA", "DETALLE", "INTENTOS", "DESCUENTO"];
+const VERSION_API = 9;          // 9 = quizzes: límite de veces (MAXINTENTOS) y retomar el intento si se cierra (quizIniciar/quizAvance) · 8 = registro de envíos de enlace + documento (envioVer/envioRegistrar/envioLista) · 7 = poner una imagen en el documento del alumno (docImagen) · 2 = quizzes con mensaje por alternativa y RETRO · 3 = entregas en PDF · 4 = devolver evaluaciones (el alumno descarga su PDF corregido) · 5 = entregas en Excel · 6 = evaluaciones en HTML con revisión del docente (la web avisa si el Panel tiene una versión menor)
+const CAB_QUIZ = ["ID", "TITULO", "CLASE", "MOSTRAR", "ABIERTO", "NPREG", "PREGUNTAS", "ACTUALIZADO", "OCULTO", "REPETIR", "PUNTAJE", "ERRORES", "PENALIZAR", "RETRO", "MAXINTENTOS"];
+const CAB_RES = ["QUIZ", "CODIGO", "ALUMNO", "GRUPO", "ACIERTOS", "TOTAL", "NOTA", "CORRECCION", "INCIDENTES", "HORA", "DETALLE", "INTENTOS", "DESCUENTO", "CIERRES"];
 
 function doGet() { return salida({ ok: true, app: "Aula Virtual", version: VERSION_API }); }
 
@@ -36,7 +36,7 @@ const ACCIONES = {
   login: apiLogin, loginDocente: apiLoginDocente, companero: apiCompanero, cambiarClave: apiCambiarClave,
   portal: apiPortal, clase: apiClase,
   quizLista: apiQuizLista, quizVer: apiQuizVer, quizGuardar: apiQuizGuardar, quizOpciones: apiQuizOpciones, quizBorrar: apiQuizBorrar,
-  quizRendir: apiQuizRendir, quizEnviar: apiQuizEnviar, quizCorregir: apiQuizCorregir, quizReiniciar: apiQuizReiniciar,
+  quizRendir: apiQuizRendir, quizIniciar: apiQuizIniciar, quizAvance: apiQuizAvance, quizEnviar: apiQuizEnviar, quizCorregir: apiQuizCorregir, quizReiniciar: apiQuizReiniciar,
   pasoVer: apiPasoVer, pasoFijar: apiPasoFijar, docImagen: apiDocImagen,
   envioVer: apiEnvioVer, envioRegistrar: apiEnvioRegistrar, envioLista: apiEnvioLista,
   tareaLista: apiTareaLista, tareaGuardar: apiTareaGuardar, tareaOpciones: apiTareaOpciones, tareaBorrar: apiTareaBorrar,
@@ -192,8 +192,9 @@ function apiPortal(req) {
 
 /** Quiz tal como sale en el portal o en una clase. Al alumno: quiénes de la sesión ya lo rindieron. */
 const quizParaLista = (q, s, res) => ({
-  id: q.id, titulo: q.titulo, clase: q.clase, abierto: q.abierto, oculto: q.oculto, repetir: q.repetir, npreg: q.npreg,
-  rendidos: s.rol === "docente" ? undefined : s.codigos.filter(c => res.some(r => r.QUIZ === q.id && r.CODIGO === c))
+  id: q.id, titulo: q.titulo, clase: q.clase, abierto: q.abierto, oculto: q.oculto, repetir: q.repetir, maxIntentos: q.maxIntentos, npreg: q.npreg,
+  rendidos: s.rol === "docente" ? undefined : s.codigos.filter(c => res.some(r => r.QUIZ === q.id && r.CODIGO === c)),
+  agotados: s.rol === "docente" ? undefined : s.codigos.filter(c => res.some(r => r.QUIZ === q.id && r.CODIGO === c && !puedeRepetir(q, r.INTENTOS)))
 });
 
 const TIPO_MIME = {
@@ -278,9 +279,10 @@ function apiClase(req) {
      OCULTO   los alumnos no lo ven en ningún lado
      ABIERTO  acepta respuestas (visible + cerrado = lo ven pero no pueden rendirlo; sí ven su nota)
      REPETIR  puede rendirlo otra vez (se queda la nota más alta)
+     MAXINTENTOS  con REPETIR: cuántas veces en total, contando la primera (0 o vacío = sin límite)
      PUNTAJE  al terminar ve su nota
      ERRORES  al terminar ve qué respondió bien y mal, y la respuesta correcta
-     PENALIZAR  descuenta 1 punto por cada vez que sale de la pestaña o minimiza
+     PENALIZAR  descuenta 1 punto por cada vez que sale de la pestaña, minimiza o cierra el quiz sin terminar
      RETRO    en la revisión ve el mensaje de cada alternativa (por qué está mal o bien). Necesita ERRORES.
    Cada pregunta: { id, tema, texto, alts: [..], msgs: [..] (mensaje de cada alternativa, opcional), correcta, puntos }
    Puntos: cada pregunta puede tener "puntos"; las que no tienen se reparten lo que falta para 20.
@@ -294,6 +296,10 @@ function tablaFija(nombre, cab) {
   if (nueva) estiloCabecera(sh, cab.length);
   return sh;
 }
+/** Límite de veces: 0 = sin límite; si hay límite, mínimo 2 (con 1 bastaría con apagar REPETIR). */
+const limiteVeces = v => { const n = Math.floor(Number(v) || 0); return n > 0 ? Math.max(2, n) : 0; };
+/** ¿Puede volver a rendirlo quien ya lleva esos intentos? */
+const puedeRepetir = (q, intentos) => q.repetir && q.abierto && (!q.maxIntentos || (Number(intentos) || 1) < q.maxIntentos);
 function quizzesTodos(fresco) {
   const leer = () => leerTabla(tablaFija("Quiz", CAB_QUIZ)).filas.filter(f => f.ID).map(f => {
     let preguntas = []; try { preguntas = JSON.parse(f.PREGUNTAS || "[]"); } catch (_) {}
@@ -302,12 +308,12 @@ function quizzesTodos(fresco) {
              oculto: SI_NO(f.OCULTO, !abierto),    // quizzes antiguos: cerrado = oculto, como antes
              repetir: SI_NO(f.REPETIR, false), puntaje: SI_NO(f.PUNTAJE, true), errores: SI_NO(f.ERRORES, false),
              penalizar: SI_NO(f.PENALIZAR, true), retro: SI_NO(f.RETRO, false),
-             npreg: preguntas.length, preguntas, _fila: f._fila };
+             maxIntentos: limiteVeces(f.MAXINTENTOS), npreg: preguntas.length, preguntas, _fila: f._fila };
   });
   return fresco ? leer() : datos("quiz", leer);
 }
 const quizResumen = q => ({ id: q.id, titulo: q.titulo, clase: q.clase, mostrar: q.mostrar, npreg: q.npreg,
-  abierto: q.abierto, oculto: q.oculto, repetir: q.repetir, puntaje: q.puntaje, errores: q.errores, penalizar: q.penalizar, retro: q.retro });
+  abierto: q.abierto, oculto: q.oculto, repetir: q.repetir, puntaje: q.puntaje, errores: q.errores, penalizar: q.penalizar, retro: q.retro, maxIntentos: q.maxIntentos });
 
 const redondear = (x, d) => { const f = Math.pow(10, d === undefined ? 2 : d); return Math.round(x * f) / f; };
 /** Puntos de cada pregunta del banco: las fijas conservan los suyos; las vacías se reparten lo que falta para 20. */
@@ -338,7 +344,7 @@ function resultadosTodos(fresco) {
 const leerDetalle = r => { try { return JSON.parse(r.DETALLE || "[]"); } catch (_) { return []; } };
 const resPublico = r => ({ codigo: r.CODIGO, alumno: r.ALUMNO, grupo: r.GRUPO, aciertos: r.ACIERTOS, total: r.TOTAL, nota: r.NOTA,
   correccion: r.CORRECCION === "" ? null : r.CORRECCION, incidentes: r.INCIDENTES, hora: r.HORA,
-  intentos: Number(r.INTENTOS) || 1, descuento: Number(r.DESCUENTO) || 0, detalle: leerDetalle(r) });
+  intentos: Number(r.INTENTOS) || 1, descuento: Number(r.DESCUENTO) || 0, cierres: Number(r.CIERRES) || 0, detalle: leerDetalle(r) });
 
 /** Lo que el ALUMNO puede ver de un intento, según las opciones del quiz. */
 function revisionDe(detalle, q) {
@@ -373,6 +379,7 @@ function escribirFila(sh, t, nFila, cambios) {
 function apiQuizLista(req) {
   sesionDe(req, "docente");
   const res = resultadosTodos();
+  limpiarEnCurso();
   return { quizzes: quizzesTodos().map(q => Object.assign(quizResumen(q), { rindieron: res.filter(r => r.QUIZ === q.id).length })),
            clases: clasesTodas().map(clasePublica), version: VERSION_API };
 }
@@ -382,13 +389,14 @@ function apiQuizVer(req) {
   const q = quizDe(req.id);
   return { quiz: Object.assign(quizResumen(q), { preguntas: q.preguntas }),
            resultados: resultadosTodos().filter(r => r.QUIZ === q.id).map(resPublico),
+           enCurso: enCursoDe(q.id),
            alumnos: alumnosTodos().filter(esActivo).map(pub), version: VERSION_API };
 }
 
 function filaQuiz(d, id, preguntas) {
   return { ID: id, TITULO: String(d.titulo || "").trim(), CLASE: normId(d.clase), MOSTRAR: Math.max(0, Number(d.mostrar) || 0),
            ABIERTO: !!d.abierto && !d.oculto, OCULTO: !!d.oculto, REPETIR: !!d.repetir, PUNTAJE: d.puntaje !== false, ERRORES: !!d.errores,
-           PENALIZAR: d.penalizar !== false, RETRO: !!d.retro && !!d.errores, NPREG: preguntas.length, PREGUNTAS: JSON.stringify(preguntas), ACTUALIZADO: new Date() };
+           PENALIZAR: d.penalizar !== false, RETRO: !!d.retro && !!d.errores, MAXINTENTOS: limiteVeces(d.maxIntentos), NPREG: preguntas.length, PREGUNTAS: JSON.stringify(preguntas), ACTUALIZADO: new Date() };
 }
 
 function apiQuizGuardar(req) {
@@ -437,6 +445,7 @@ function apiQuizOpciones(req) {
     if ("oculto" in o) { cambios.OCULTO = !!o.oculto; if (o.oculto) cambios.ABIERTO = false; }
     if ("abierto" in o) { cambios.ABIERTO = !!o.abierto; if (o.abierto) cambios.OCULTO = false; }
     ["repetir", "puntaje", "errores", "penalizar", "retro"].forEach(k => { if (k in o) cambios[k.toUpperCase()] = !!o[k]; });
+    if ("maxIntentos" in o) cambios.MAXINTENTOS = limiteVeces(o.maxIntentos);
     if (o.errores === false) cambios.RETRO = false;
     escribirFila(sh, t, f._fila, cambios);
     invalidarCache(["quiz"]);
@@ -454,6 +463,7 @@ function apiQuizBorrar(req) {
       const sh = tablaFija("Resultados", CAB_RES);
       leerTabla(sh).filas.filter(r => r.QUIZ === q.id).map(r => r._fila).sort((a, b) => b - a).forEach(n => sh.deleteRow(n));
     }
+    borrarEnCurso(q.id);
     invalidarCache(["quiz", "res"]);
   } finally { lock.releaseLock(); }
   return {};
@@ -466,45 +476,128 @@ function alumnoDeSesion(s, codigo) {
   return alumnosTodos().find(x => x.CODIGO === codigo);
 }
 
-/** Entrega las preguntas SIN la respuesta correcta. Guarda cuáles le tocaron para corregir después. */
+/* ---------- intento en curso ----------
+   Mientras el alumno rinde, su avance se guarda en las Propiedades del script (una por alumno y quiz), no en la hoja:
+   es rápido, no choca con los demás y sobrevive si cierra la pestaña, se apaga la PC o entra desde otra.
+   { i: ids de sus preguntas, o: orden de alternativas, r: lo que eligió (en orden), n: salidas, c: cierres, s: sello, t: hora }
+   sello = la ventana que lo tiene abierto. Si llega otro sello es que cerró y volvió: cuenta 1 cierre. */
+const claveCurso = (quiz, codigo) => `curso_${quiz}_${codigo}`;
+const props = () => PropertiesService.getScriptProperties();
+const DIAS_CURSO = 30;
+function leerCurso(quiz, codigo) { try { return JSON.parse(props().getProperty(claveCurso(quiz, codigo)) || "null"); } catch (_) { return null; } }
+function guardarCurso(quiz, codigo, x) { x.t = Date.now(); props().setProperty(claveCurso(quiz, codigo), JSON.stringify(x)); }
+/** Borra los intentos a medias de un quiz (todos, o solo los de esos códigos). */
+function borrarEnCurso(quiz, codigos) {
+  const p = props();
+  (codigos ? codigos.map(c => claveCurso(quiz, c)) : p.getKeys().filter(k => k.indexOf(`curso_${quiz}_`) === 0)).forEach(k => p.deleteProperty(k));
+}
+/** Los que quedaron a medias hace más de 30 días ya no sirven. */
+function limpiarEnCurso() {
+  const p = props(), todo = p.getProperties();
+  Object.keys(todo).filter(k => k.indexOf("curso_") === 0).forEach(k => {
+    let t = 0; try { t = JSON.parse(todo[k]).t || 0; } catch (_) {}
+    if (Date.now() - t > DIAS_CURSO * 86400000) p.deleteProperty(k);
+  });
+}
+/** Docente: quiénes lo tienen a medias. */
+function enCursoDe(quiz) {
+  const todo = props().getProperties(), pre = `curso_${quiz}_`;
+  return Object.keys(todo).filter(k => k.indexOf(pre) === 0).map(k => {
+    try { const x = JSON.parse(todo[k]); return { codigo: k.slice(pre.length), hechas: x.r.length, total: x.i.length, salidas: x.n, cierres: x.c, hora: new Date(x.t) }; }
+    catch (_) { return null; }
+  }).filter(Boolean);
+}
+/** Lo que ya respondió no cambia (no se puede volver atrás): solo se agregan las respuestas que faltaban. */
+function sumarRespuestas(x, respuestas) {
+  (respuestas || []).slice(x.r.length, x.i.length).forEach(e => x.r.push(e === null || e === undefined ? null : Number(e)));
+}
+
+/** Abre el quiz: dice qué le toca (empezar, retomar o ver su nota). Aún no entrega preguntas ni cuenta nada. */
 function apiQuizRendir(req) {
   const s = sesionDe(req, "alumno");
   const a = alumnoDeSesion(s, req.codigo);
   const q = quizDe(req.id);
   if (q.oculto) throw new Error("Este quiz no está disponible.");
-  const info = { titulo: q.titulo, repetir: q.repetir, puntaje: q.puntaje, errores: q.errores, penalizar: q.penalizar };
+  const info = { titulo: q.titulo, repetir: q.repetir, maxIntentos: q.maxIntentos, puntaje: q.puntaje, errores: q.errores, penalizar: q.penalizar };
   const previo = resultadosTodos().find(r => r.QUIZ === q.id && r.CODIGO === a.CODIGO);
   const prev = previo ? paraAlumno(q, resPublico(previo)) : null;
-  if (prev && (!q.repetir || !q.abierto)) return Object.assign(info, { yaRendido: prev, abierto: q.abierto });
+  if (prev && !puedeRepetir(q, prev.intentos)) return Object.assign(info, { yaRendido: prev, abierto: q.abierto });
   if (!q.abierto) throw new Error("Este quiz está cerrado.");
   const total = q.mostrar > 0 ? Math.min(q.mostrar, q.preguntas.length) : q.preguntas.length;
-  const elegidas = barajar(q.preguntas).slice(0, total);
-  const ids = elegidas.map(p => p.id), pts = puntosDe(q, ids);
-  cache().put(`ex_${req.token}_${q.id}_${a.CODIGO}`, JSON.stringify(ids), TOKEN_SEG);
-  return Object.assign(info, { previo: prev, preguntas: elegidas.map(p => ({
-    id: p.id, tema: p.tema, texto: p.texto, puntos: redondear(pts[p.id]), opciones: barajar(p.alts.map((t, i) => ({ i, texto: t })))
-  })) });
+  const x = leerCurso(q.id, a.CODIGO);
+  if (x) info.enCurso = { hechas: x.r.length, total: x.i.length, descuento: x.n + x.c };
+  return Object.assign(info, { previo: prev, total });
+}
+
+/** Empieza el intento o retoma el que quedó a medias (−1 si lo había cerrado). Entrega las preguntas SIN la correcta. */
+function apiQuizIniciar(req) {
+  const s = sesionDe(req, "alumno");
+  const a = alumnoDeSesion(s, req.codigo);
+  const q = quizDe(req.id), sello = String(req.sello || "");
+  if (!sello) throw new Error("Recarga la página e inténtalo de nuevo.");
+  if (q.oculto) throw new Error("Este quiz no está disponible.");
+  if (!q.abierto) throw new Error("Este quiz está cerrado.");
+  const previo = resultadosTodos().find(r => r.QUIZ === q.id && r.CODIGO === a.CODIGO);
+  if (previo && !puedeRepetir(q, previo.INTENTOS)) throw new Error("Ya usaste todas tus veces en este quiz.");
+  const porId = {}; q.preguntas.forEach(p => porId[p.id] = p);
+
+  let x = leerCurso(q.id, a.CODIGO);
+  if (x && !x.i.every(id => porId[id])) x = null;                          // el docente borró preguntas: empieza de nuevo
+  if (x) {
+    if (x.s !== sello) {
+      if (req.local && req.local.sello === x.s) sumarRespuestas(x, req.local.respuestas);   // lo último que no alcanzó a llegar
+      if (x.r.length < x.i.length) x.c++;                                  // si ya había respondido todo, solo faltaba enviar
+      x.s = sello;
+    }
+  } else {
+    const total = q.mostrar > 0 ? Math.min(q.mostrar, q.preguntas.length) : q.preguntas.length;
+    const elegidas = barajar(q.preguntas).slice(0, total);
+    x = { i: elegidas.map(p => p.id), o: elegidas.map(p => barajar(p.alts.map((_, k) => k))), r: [], n: 0, c: 0, s: sello };
+  }
+  x.i.forEach((id, k) => { if (x.o[k].length !== porId[id].alts.length) x.o[k] = barajar(porId[id].alts.map((_, j) => j)); });
+  guardarCurso(q.id, a.CODIGO, x);
+  const pts = puntosDe(q, x.i);
+  return { titulo: q.titulo, penalizar: q.penalizar, respuestas: x.r, salidas: x.n, cierres: x.c,
+    preguntas: x.i.map((id, k) => ({ id, tema: porId[id].tema, texto: porId[id].texto, puntos: redondear(pts[id]),
+      opciones: x.o[k].map(i => ({ i, texto: porId[id].alts[i] })) })) };
+}
+
+const OTRA_VENTANA = "Esta evaluación se abrió en otra ventana. Continúa allí.";
+
+/** Guarda el avance (tras cada respuesta o salida). Ligero: no lee la hoja. */
+function apiQuizAvance(req) {
+  const s = sesionDe(req, "alumno");
+  if (s.codigos.indexOf(req.codigo) < 0) throw new Error("Ese alumno no está en esta sesión.");
+  const x = leerCurso(req.id, req.codigo);
+  if (!x) return { sinIntento: true };                                     // ya se envió o el docente lo reinició
+  if (x.s !== req.sello) return { otraVentana: true };
+  sumarRespuestas(x, req.respuestas);
+  x.n = Math.max(x.n, Number(req.salidas) || 0);
+  guardarCurso(req.id, req.codigo, x);
+  return {};
 }
 
 function apiQuizEnviar(req) {
   const s = sesionDe(req, "alumno");
   const a = alumnoDeSesion(s, req.codigo);
-  const q = quizDe(req.id);
-  const clave = `ex_${req.token}_${q.id}_${a.CODIGO}`, raw = cache().get(clave);
-  if (!raw) throw new Error("El intento expiró. Vuelve a abrir el quiz.");
-  const ids = JSON.parse(raw);
+  const q = quizDe(req.id), sello = String(req.sello || "");
+  const claveEnviado = `env_${q.id}_${a.CODIGO}_${sello}`, yaEnviado = sello && cache().get(claveEnviado);
+  if (yaEnviado) return JSON.parse(yaEnviado);                             // reintento: ya se había guardado y se perdió la respuesta
+  const x = leerCurso(q.id, a.CODIGO);
+  if (!x) throw new Error("No hay un intento abierto. Vuelve a abrir el quiz.");
+  if (x.s !== sello) throw new Error(OTRA_VENTANA);
+  sumarRespuestas(x, req.respuestas);
+  const ids = x.i;
   const porId = {}; q.preguntas.forEach(p => porId[p.id] = p);
-  const resp = {}; (req.respuestas || []).forEach(r => resp[r.id] = r);
   const pts = puntosDe(q, ids);
-  const detalle = ids.map(id => {
-    const r = resp[id] || {}, p = porId[id];
-    return { id, orden: r.orden || [], elegida: r.elegida === undefined ? null : Number(r.elegida), ok: !!p && Number(r.elegida) === p.correcta,
-             pts: redondear(pts[id]) };
+  const detalle = ids.map((id, k) => {
+    const p = porId[id], e = x.r[k] === undefined ? null : x.r[k];
+    return { id, orden: x.o[k], elegida: e, ok: !!p && e !== null && e === p.correcta, pts: redondear(pts[id]) };
   });
   const aciertos = detalle.filter(d => d.ok).length, total = ids.length;
-  const incidentes = Math.max(0, Number(req.incidentes) || 0);
+  const salidas = Math.max(x.n, Number(req.salidas) || 0), cierres = x.c, incidentes = salidas + cierres;
   const bruta = redondear(ids.reduce((t, id, k) => t + (detalle[k].ok ? pts[id] : 0), 0), 1);
-  const descuento = q.penalizar ? incidentes : 0;                        // 1 punto por cada salida de la pestaña
+  const descuento = q.penalizar ? incidentes : 0;                        // 1 punto por cada salida o cierre
   const nota = Math.max(0, redondear(bruta - descuento, 1));
   let intentos = 1, mejor = null;
 
@@ -514,22 +607,26 @@ function apiQuizEnviar(req) {
     const previo = t.filas.find(r => r.QUIZ === q.id && r.CODIGO === a.CODIGO);
     const intento = { ACIERTOS: aciertos, TOTAL: total, NOTA: nota, DESCUENTO: descuento, HORA: new Date(), DETALLE: JSON.stringify(detalle) };
     if (previo) {
-      if (!q.repetir) throw new Error("Ya rendiste este quiz.");
-      intentos = (Number(previo.INTENTOS) || 1) + 1;
-      const cambios = { INTENTOS: intentos, INCIDENTES: (Number(previo.INCIDENTES) || 0) + incidentes };
+      // sin mirar "abierto": si el docente lo cierra mientras rinde, igual puede enviar lo que hizo
+      const llevaba = Number(previo.INTENTOS) || 1;
+      if (!q.repetir || (q.maxIntentos && llevaba >= q.maxIntentos)) throw new Error("Ya usaste todas tus veces en este quiz.");
+      intentos = llevaba + 1;
+      const cambios = { INTENTOS: intentos, INCIDENTES: (Number(previo.INCIDENTES) || 0) + incidentes, CIERRES: (Number(previo.CIERRES) || 0) + cierres };
       if (nota >= Number(previo.NOTA)) Object.assign(cambios, intento);          // se queda la nota más alta
       else mejor = Number(previo.NOTA);
       escribirFila(sh, t, previo._fila, cambios);
     } else {
       sh.appendRow(filaDesde(t.cab, Object.assign({ QUIZ: q.id, CODIGO: a.CODIGO, ALUMNO: a["APELLIDOS Y NOMBRES"], GRUPO: a.GRUPO,
-        CORRECCION: "", INCIDENTES: incidentes, INTENTOS: 1 }, intento)));
+        CORRECCION: "", INCIDENTES: incidentes, CIERRES: cierres, INTENTOS: 1 }, intento)));
     }
     invalidarCache(["res"]);
   } finally { lock.releaseLock(); }
-  cache().remove(clave);
   const out = paraAlumno(q, { aciertos, total, nota, intentos, detalle, descuento });
   if (q.puntaje && mejor != null) out.mejor = mejor;
-  return Object.assign(out, { repetir: q.repetir && q.abierto });
+  Object.assign(out, { repetir: puedeRepetir(q, intentos), maxIntentos: q.repetir ? q.maxIntentos : 0 });
+  try { cache().put(claveEnviado, JSON.stringify(out), 600); } catch (_) {}   // si es muy grande no se guarda: no pasa nada
+  borrarEnCurso(q.id, [a.CODIGO]);
+  return out;
 }
 
 function apiQuizCorregir(req) {
@@ -551,6 +648,7 @@ function apiQuizReiniciar(req) {
     const sh = tablaFija("Resultados", CAB_RES), t = leerTabla(sh);
     t.filas.filter(r => r.QUIZ === req.id && codigos.indexOf(r.CODIGO) >= 0)
       .map(r => r._fila).sort((a, b) => b - a).forEach(n => sh.deleteRow(n));
+    borrarEnCurso(String(req.id), codigos);
     invalidarCache(["res"]);
   } finally { lock.releaseLock(); }
   return {};

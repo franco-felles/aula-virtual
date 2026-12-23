@@ -235,7 +235,7 @@ function pintarPortal(r, s, docente) {
     const etiqueta = docente ? (q.oculto ? "OCULTO" : !q.abierto ? "CERRADO" : null) : (!q.abierto && !listo ? "CERRADO" : null);
     return carta({
       href: "eecc/quiz.html?id=" + q.id, cls: "ev" + (listo ? " hecha" : "") + (docente && q.oculto ? " oculta" : ""), tipo: q.clase ? "QUIZ" : "REPASO", id: q.npreg + " preg.",
-      num: q.clase ? "Q" : "R", sub: q.titulo, go: docente ? "Ver resultados" : listo ? (q.abierto && q.repetir ? "Rendido · intentar de nuevo" : "Ya rendido · ver nota") : q.abierto ? "Rendir" : "No disponible", nueva: !docente,
+      num: q.clase ? "Q" : "R", sub: q.titulo, go: docente ? "Ver resultados" : listo ? (q.abierto && q.repetir && !(q.agotados && q.agotados.length >= todos) ? "Rendido · intentar de nuevo" : "Ya rendido · ver nota") : q.abierto ? "Rendir" : "No disponible", nueva: !docente,
       extra: etiqueta ? el("span", "borrador", etiqueta) : null
     });
   };

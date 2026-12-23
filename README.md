@@ -89,10 +89,12 @@ El alumno no ve `m1c1`: ve lo que diga la ficha del `<head>`:
 
 - Cada quiz es una **EC virtual** (EC1–EC3 de una unidad, sale dentro de la carpeta de esa EC) o un **quiz de clase** (sale dentro de la carpeta de la clase). Sin clase, sale en el inicio.
 - Estado: **Oculto** (no lo ven) · **Cerrado** (lo ven, no pueden rendirlo, sí ven su nota) · **Abierto**. Se cambia desde la lista, sin entrar al editor.
-- Opciones por quiz: **repetir** (se queda la nota más alta), **ver su puntaje** al terminar (por defecto sí), **ver sus errores** con la respuesta correcta (por defecto no).
+- Opciones por quiz: **repetir** (se queda la nota más alta; eliges cuántas veces en total, de 2 a 10, o sin límite), **ver su puntaje** al terminar (por defecto sí), **ver sus errores** con la respuesta correcta (por defecto no).
 - Preguntas de 2 a 5 alternativas. Cada alumno recibe **10 al azar por defecto** (editable); preguntas y alternativas salen en orden aleatorio.
 - **Puntos por pregunta** (opcional): las que no tienen puntos se reparten lo que falta para 20. El editor avisa si faltan o sobran. Si al alumno le tocan solo algunas, su nota se ajusta a 20.
-- **Descuento por salir**: −1 punto por cada vez que cambia de pestaña o minimiza (activado por defecto). Se le advierte al empezar y se le avisa en el momento.
+- **Descuento por salir**: −1 punto por cada vez que cambia de pestaña, minimiza o cierra el quiz sin terminar (activado por defecto). Se le advierte al empezar, con una animación, y se le avisa en el momento.
+- **Pantalla completa**: el quiz entra al pulsar «Comenzar» y sale al terminar. Si el alumno sale con Esc, la pregunta se tapa hasta que vuelva (no descuenta). En iPhone no existe: funciona sin ella.
+- **Retomar**: el avance se guarda en el Panel tras cada respuesta. Si cierra, recarga o se apaga la PC, al volver a entrar (también desde otra PC) continúa en la misma pregunta. En resultados ves quién lo tiene a medias. Requiere `api.gs` versión **9** publicado como **Nueva versión**.
 - **Importar desde .txt**: botón «Subir archivo .txt» (o arrastrar). «Descargar plantilla» trae el formato explicado: `1.` pregunta, `a)` alternativas, `*` la correcta, `[2]` puntos, `TEMA:`, `TITULO:`, `MOSTRAR:`. También acepta el CSV del quiz antiguo.
 - El alumno **nunca recibe las respuestas correctas** mientras rinde: corrige el Panel. Se detecta el cambio de pestaña.
 - Las notas quedan en la pestaña **Resultados** del Panel y se pueden **descargar en CSV (Excel)** desde la página de resultados. La corrección de nota y el reinicio se hacen desde la web.
